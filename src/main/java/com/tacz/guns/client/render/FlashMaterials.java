@@ -7,6 +7,7 @@ import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.*;
 import net.minecraft.resources.Identifier;
 
@@ -21,6 +22,7 @@ public final class FlashMaterials {
     private record Pass(Layer layer, boolean clipped) {}
     private record Key(Pass pass, Identifier texture, int uvOffset) {}
     private static final Map<Pass, RenderPipeline> PIPELINES = new HashMap<>();
+    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
     private static final Map<Key, RenderType> TYPES = new HashMap<>();
 
     public static RenderType swirl(Identifier texture, boolean clipped, int uvOffset) {
@@ -49,6 +51,10 @@ public final class FlashMaterials {
             var setup = RenderSetup.builder(PIPELINES.computeIfAbsent(key.pass, FlashMaterials::pipeline))
                     .withTexture("Sampler0", texture).useLightmap();
             if (layer != Layer.SURFACE) setup.sortOnUpload(); // additive terrain faces need no depth sort
+            // Every layer blends, so with Improved Transparency (OIT) on, a world submit lands in the
+            // level OIT phase. Without a set, vanilla throws "Render type tacz_muzzle_surface does not
+            // have OIT pipelines set up" (surface light, third-person flashes, world Snowstorm swirls).
+            setup.setOitPipelines(OIT.computeIfAbsent(key.pass, FlashMaterials::oit));
             // Iris's synthesized ENTITY program samples UV1 even for emissive surfaces.
             // Bind the actual neutral overlay texel, never an unrelated or unbound sampler.
             if (layer == Layer.SURFACE) setup.useOverlay();
@@ -78,6 +84,17 @@ public final class FlashMaterials {
         IrisCompat.assignEmissivePipeline(pipeline);
         ScopePipelinePrewarm.touch(pipeline);
         return pipeline;
+    }
+    /** Same defines as {@link #pipeline}; only STRIP is alpha-blended, the rest add {@code rgb * a}. */
+    private static OitPipelineSet oit(Pass pass) {
+        var base = OitMaterials.entityBase(pass.clipped, pass.layer == Layer.SURFACE ? .001f : .1f)
+                .withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        boolean overlay = pass.layer == Layer.SURFACE;
+        if (!overlay) base.withShaderDefine("NO_OVERLAY");
+        if (pass.layer == Layer.SWIRL) base.withShaderDefine("APPLY_TEXTURE_MATRIX");
+        if (pass.layer != Layer.STRIP) OitMaterials.additive(base);
+        return OitMaterials.build("muzzle_" + pass.layer.name().toLowerCase(java.util.Locale.ROOT)
+                + (pass.clipped ? "_clipped" : ""), base, overlay, false);
     }
     public static void clearTextures() { TYPES.clear(); }
     private FlashMaterials() {}

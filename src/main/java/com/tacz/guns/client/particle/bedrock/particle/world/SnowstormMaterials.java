@@ -3,10 +3,12 @@ package com.tacz.guns.client.particle.bedrock.particle.world;
 import com.mojang.renderpearl.api.pipeline.*;
 import com.tacz.guns.client.particle.bedrock.particle.data.ParticleDescription;
 import com.tacz.guns.client.render.FlashMaterials;
+import com.tacz.guns.client.render.OitMaterials;
 import com.tacz.guns.client.render.scope.*;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.*;
 import net.minecraft.resources.Identifier;
 import java.util.HashMap;
@@ -18,6 +20,7 @@ public final class SnowstormMaterials {
     private record Pass(boolean emissive, boolean clipped, boolean hand) {}
     private record Key(Pass pass, Identifier texture) {}
     private static final Map<Pass, RenderPipeline> PIPELINES = new HashMap<>();
+    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
     private static final Map<Key, RenderType> TYPES = new HashMap<>();
 
     public static RenderType type(ParticleDescription desc, boolean clipped, boolean hand) {
@@ -29,7 +32,10 @@ public final class SnowstormMaterials {
             case PARTICLES_ADD, PARTICLES_EMISSIVE -> TYPES.computeIfAbsent(
                     new Key(new Pass(desc.getMaterial() == ParticleDescription.Material.PARTICLES_EMISSIVE, clipped, hand || clipped), texture), key -> {
                 var setup = RenderSetup.builder(PIPELINES.computeIfAbsent(key.pass, SnowstormMaterials::pipeline))
-                        .withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload();
+                        .withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload()
+                        // World particles are blended submits in the level storage; under Improved
+                        // Transparency they are drawn by the OIT phase and must carry a pipeline set.
+                        .setOitPipelines(OIT.computeIfAbsent(key.pass, SnowstormMaterials::oit));
                 if (clipped) setup.withTexture(ScopeBodyRenderTypes.maskSamplerName(), ScopeMaskTextureHandle.ID);
                 return RenderType.create("tacz_snowstorm", setup.createRenderSetup());
             });
@@ -54,6 +60,14 @@ public final class SnowstormMaterials {
         else IrisCompat.assignEntityPipeline(pipeline, pass.hand, false);
         ScopePipelinePrewarm.touch(pipeline);
         return pipeline;
+    }
+    /** Same lighting split as {@link #pipeline}; both materials are additive. */
+    private static OitPipelineSet oit(Pass pass) {
+        var base = OitMaterials.additive(OitMaterials.entityBase(pass.clipped, 0.1f));
+        if (pass.emissive) base.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        else base.withShaderDefine("PER_FACE_LIGHTING");
+        String name = "snowstorm_" + (pass.emissive ? "emissive" : "add") + (pass.clipped ? "_clipped" : pass.hand ? "_hand" : "_world");
+        return OitMaterials.build(name, base, true, !pass.emissive);
     }
     public static void clearTextures() { TYPES.clear(); }
     private SnowstormMaterials() {}
