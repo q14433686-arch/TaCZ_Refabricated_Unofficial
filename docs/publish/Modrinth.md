@@ -112,7 +112,7 @@ Original mod and default pack by the [TACZ Dev Team](https://github.com/MCModder
 
 | 字段 | 填什么 |
 |---|---|
-| **Version name / number** | 按所上传 JAR 填完整版本；26.3 当前开发构建为 `1.2.0+fabric.26.3.R1`。更新项目介绍不上传文件。 |
+| **Version name / number** | 按所上传 JAR 填完整版本；26.3 当前版本为 `1.2.0+fabric.26.3.R1-hotfix`。更新项目介绍不上传文件。 |
 | **Release channel** | 按文件的实际状态；CI 测试包不标为正式 Release。 |
 | **Loaders** | `Fabric` |
 | **Game versions** | 每个文件只勾选对应的 MC 版本。 |
