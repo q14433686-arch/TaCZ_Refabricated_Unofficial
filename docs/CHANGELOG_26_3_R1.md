@@ -1,5 +1,15 @@
 # TaCZ Refabricated · Minecraft 26.3 / Fabric
 
+## 1.2.0 R1-hotfix
+
+**Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25+ · Fabric API（本构建 0.160.7+26.3）· Forge Config API Port 26.3.0+**
+
+构建元数据：`1.2.0+fabric.26.3.R1-hotfix`（SemVer 核心仍为 `1.2.0`）。相对 `1.2.0+fabric.26.3.R1` 只有下面一项修复。
+
+| 玩家的变化 | 范围与依据 |
+|---|---|
+| **开启改进透明度（OIT）后开枪崩溃**：26.3 视频设置里开启改进透明度时，开枪触发 `Render type tacz_muzzle_surface does not have OIT pipelines set up` 并崩溃（玩家实测日志）。原因是 vanilla 把所有带混合的世界提交送进 OIT 阶段，而 TaCZ 自建的枪口补光、火光条／涡旋、Snowstorm 叠加粒子及其镜内裁剪版没有 OIT 管线。现为这些材质补上与常规管线同 define 的 OIT 三阶段管线（叠加类用 `OIT_ADDITIVE`）。另加兜底：若仍有遗漏的 `tacz_` 渲染类型，跳过该次绘制并记一次 `[TACZ OIT]` 警告，而不是让客户端崩溃。 | CI 编译与构建通过；维护者用该构建实机测试通过。兜底跳过绘制属于「绕开」，不是对遗漏材质的修复；日志出现 `[TACZ OIT]` 请提交 Issue。 |
+
 ## 1.2.0 R1
 
 **Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25+ · Fabric API（本构建 0.160.7+26.3）· Forge Config API Port 26.3.0+**
@@ -253,4 +263,4 @@
 
 - Sodium 0.9.2+mc26.3 下的高模与 PIP 未专项复测（Iris 测试均带 Sodium，无独立矩阵）。
 - 世界语境 GPU 高模烘焙（`MeshGpuWorld`）继承 26.2 状态，26.3 未单独跑 `MESH_LOADER.md` §5.2-bis 矩阵。
-- 26.3 OIT 对半透明附件/枪口火光的影响未系统评估（实机未见异常，但没有专门看）。
+- 26.3 OIT 对半透明附件/枪口火光的影响未系统评估。1.2.0 R1 曾因 TaCZ 自建混合材质缺 OIT 管线而在开启 OIT 时崩溃，已在 1.2.0 R1-hotfix 修复；OIT 开／关两态的逐项观感比对仍未系统做。
