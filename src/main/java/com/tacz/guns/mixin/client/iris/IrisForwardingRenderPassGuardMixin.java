@@ -35,4 +35,16 @@ public abstract class IrisForwardingRenderPassGuardMixin {
     private void tacz$skipDrawIndexedIndirect(GpuBufferSlice commands, int count, CallbackInfo ci) {
         if (IrisPhaseGuard.shouldSkipDraw(this)) ci.cancel();
     }
+
+    // multiDraw* 目前 TACZ 自己不用（PreparedRenderType 只走 drawIndexed），但被拒管线之后同一 pass 上的
+    // 任何绘制都会用到错误状态，所以一并拦。handler 只收 CallbackInfo，免得把 LWJGL PointerBuffer 拉进编译期。
+    @Inject(method = {
+            "multiDraw(Ljava/nio/IntBuffer;III)V",
+            "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
+            "multiDraw(Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;I)V",
+            "multiDrawIndexed(Lorg/lwjgl/PointerBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;I)V"
+    }, at = @At("HEAD"), cancellable = true, require = 0)
+    private void tacz$skipMultiDraw(CallbackInfo ci) {
+        if (IrisPhaseGuard.shouldSkipDraw(this)) ci.cancel();
+    }
 }

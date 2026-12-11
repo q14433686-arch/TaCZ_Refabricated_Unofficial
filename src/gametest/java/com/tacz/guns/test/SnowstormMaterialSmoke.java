@@ -62,6 +62,7 @@ final class SnowstormMaterialSmoke {
                 }
                 var images = new HashMap<String,BufferedImage>();
                 for (String name : MATERIALS) {
+                    long renderedBefore = ctx.computeOnClient(mc -> rt.rendered());
                     ctx.runOnClient(mc -> {
                         var def = new ParticleEffectDeserializer().parse(JsonParser.parseString(PROBE.formatted(name)), new ParticleMolangEnvironment());
                         var p = mc.gameRenderer.mainCamera().position().add(mc.player.getLookAngle().scale(1.7));
@@ -70,7 +71,15 @@ final class SnowstormMaterialSmoke {
                     ctx.waitTicks(3);
                     var image = read(ctx.takeScreenshot(prefix+name)); images.put(name,image);
                     int coverage = difference(base,image);
-                    if (coverage < 80) throw new AssertionError(prefix+name+": only "+coverage+" pixels differ from empty wall");
+                    if (coverage < 80) {
+                        // Diagnostics only (no behaviour change): which RenderType/pipeline the world path
+                        // resolved to, and what the probe window looks like in both frames.
+                        String type = ctx.computeOnClient(mc -> String.valueOf(com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials.type(
+                                new ParticleEffectDeserializer().parse(JsonParser.parseString(PROBE.formatted(name)), new ParticleMolangEnvironment()).getDescription(), false, false)));
+                        throw new AssertionError(prefix+name+": only "+coverage+" pixels differ from empty wall; type="+type
+                                +"; window mean base="+mean(base)+" image="+mean(image)
+                                +"; particle draws="+(ctx.computeOnClient(mc -> rt.rendered())-renderedBefore));
+                    }
                     ctx.runOnClient(mc -> rt.clear()); ctx.waitTicks(2);
                 }
                 int alphaVsBlend = difference(images.get("particles_alpha"),images.get("particles_blend"));
@@ -87,6 +96,11 @@ final class SnowstormMaterialSmoke {
     }
     static BufferedImage read(Path path) {
         try { return ImageIO.read(path.toFile()); } catch (IOException ex) { throw new UncheckedIOException(ex); }
+    }
+    private static String mean(BufferedImage a) {
+        long r=0,g=0,b=0,n=0; int cx=a.getWidth()/2, cy=a.getHeight()/2;
+        for(int y=cy-42;y<cy+42;y++)for(int x=cx-42;x<cx+42;x++){int p=a.getRGB(x,y);r+=p>>16&255;g+=p>>8&255;b+=p&255;n++;}
+        return "["+r/n+","+g/n+","+b/n+"]";
     }
     private static int difference(BufferedImage a, BufferedImage b) {
         int n=0, cx=a.getWidth()/2, cy=a.getHeight()/2;

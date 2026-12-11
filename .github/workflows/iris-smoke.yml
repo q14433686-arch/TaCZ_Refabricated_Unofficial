@@ -70,22 +70,26 @@ jobs:
             for i in failures[-3:]: print('::error::'+' '.join(lines[i:i+5])[:2500].replace('%','%25'))
             for i in [i for i,s in enumerate(lines) if re.search('com[.]tacz[.]guns[.]test[.]|PORT_|Heat capture|Pack lens|Caused by:|error:|AssertionError|Failed|Exception|requires ',s)][-16:]:
               print('::notice::'+' '.join(lines[i:i+5])[:1800].replace('%','%25'))
-          # GitHub keeps only ~10 annotations per type per step and artifact/log downloads are not
-          # always reachable, so also emit a few multi-line digests (one annotation each, %0A = newline).
-          def digest(title, rows, limit=60000):
-            body='%0A'.join(r[:600].replace('%','%25').replace('\r','') for r in rows)[:limit]
-            if body: print(f'::warning title={title}::'+body)
+          # GitHub keeps only ~10 annotations per type per step, each cut to ~4 KB, and artifact/log
+          # downloads are not always reachable: emit the log window before the failure as up to 9
+          # chunked multi-line warnings (%0A = newline), oldest chunk first.
+          def chunks(title, rows, n=9, size=3900):
+            rows=[r[:500].replace('%','%25').replace('\r','') for r in rows]
+            out=[]; cur=''
+            for r in reversed(rows):
+              if len(cur)+len(r)+3>size:
+                out.append(cur); cur=''
+                if len(out)>=n: break
+              cur=r+('%0A'+cur if cur else '')
+            if cur and len(out)<n: out.append(cur)
+            for k,body in enumerate(reversed(out)): print(f'::warning title={title} {k+1}/{len(out)}::'+body)
           log=Path('build/run/clientGameTest/logs/latest.log')
           if log.exists():
             lines=log.read_text(errors='replace').splitlines()
-            noise=re.compile('authlib|/player/attributes|Invalid tuning profile|Found (?:perfect|best) program match for minecraft:')
-            key=[s for s in lines if re.search(r'PORT_|\[TACZ|com\.tacz|/(?:WARN|ERROR)\]',s) and not noise.search(s)]
-            digest('latest.log TACZ/PORT/WARN digest (last 150)', key[-150:])
-            digest('latest.log tail (last 80)', lines[-80:])
-          for d in sorted(Path('build/run/clientGameTest/diagnostics').glob('*.txt'))[-2:] if Path('build/run/clientGameTest/diagnostics').exists() else []:
-            t=d.read_text(errors='replace').splitlines()
-            i=next((k for k,s in enumerate(t) if 'Render thread' in s),0)
-            digest(f'thread dump {d.name} (Render thread)', t[i:i+70])
+            fail=next((i for i,s in enumerate(lines) if 'AssertionError' in s), len(lines))
+            noise=re.compile(r'authlib|/player/attributes|Invalid tuning profile|TACZ Sound|program match for minecraft:|^\s+at ')
+            key=[s for s in lines[:fail+3] if re.search(r'PORT_|TACZ|com\.tacz|/(?:WARN|ERROR)\]|AssertionError',s) and not noise.search(s)]
+            chunks('log before failure', key)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
