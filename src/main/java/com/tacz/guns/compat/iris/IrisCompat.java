@@ -94,8 +94,21 @@ public final class IrisCompat {
     private static Object irisApiInstance;
     @Nullable
     private static Method mIsShaderPackInUse;
+    /** Iris ≤ 1.11.x（26.2 / 26.3 分支）：{@code public static final HandRenderer INSTANCE}，可直接缓存实例。 */
     @Nullable
     private static Object handRendererInstance;
+    /**
+     * Iris 1.12.x（26.3-new / 26.4 分支）：{@code INSTANCE} 被删掉，改为惰性单例
+     * {@code private static HandRenderer instance} + {@code getInstance()}，且会被
+     * {@code closeInstance()} 置空后重建（换光影包/重载资源时）—— <b>实例不能缓存</b>，
+     * 只能缓存这个字段句柄，每次现读。读字段而不是调 {@code getInstance()}，是为了不在
+     * Iris 还没建它时由我们的反射去「顺手」构造一个（构造会建 FeatureRenderDispatcher）。
+     */
+    @Nullable
+    private static java.lang.reflect.Field handRendererInstanceField;
+    /** 字段名再变时的兜底：只在上面两条都解析不到时使用。 */
+    @Nullable
+    private static Method mHandRendererGetInstance;
     @Nullable
     private static Method mHandRendererIsActive;
 
@@ -112,14 +125,112 @@ public final class IrisCompat {
             irisApiInstance = null;
             mIsShaderPackInUse = null;
         }
+        // 【2026-12 · Iris 1.12.x 崩溃根因】这里原先只认 getField("INSTANCE")。
+        // Iris 1.12.x（26.3-new 分支）删掉了该字段 → 解析失败被 catch 吞掉 →
+        // isHandRendererActive() 恒 false、isHandRenderingSolid() 恒 true，于是
+        // IRIS_HAND_PHASE_SPLIT_FIX 永远不生效，TACZ 视模（含钉在 HAND 上的
+        // tacz:pipeline/illuminated_cutout_hand、scope_* 管线）被提交进 Iris 的
+        // 半透明手部 pass。1.12 起 WorldRenderTargets 按 phase 校验 program 的
+        // attachment group，常量 HAND_CUTOUT 在 TRANSLUCENT phase 没有分组 →
+        // IllegalArgumentException("no attachment group for hand_cutout")，整帧崩溃。
+        // CI 的 Iris 回归用 1.11.6（仍有 INSTANCE），所以没测出来。
+        mHandRendererIsActive = null;
+        handRendererInstance = null;
+        handRendererInstanceField = null;
+        mHandRendererGetInstance = null;
+        Class<?> handRendererClass;
         try {
-            Class<?> handRendererClass = Class.forName("net.irisshaders.iris.pathways.HandRenderer");
-            handRendererInstance = handRendererClass.getField("INSTANCE").get(null);
-            mHandRendererIsActive = handRendererClass.getMethod("isActive");
-        } catch (Throwable ignored) {
-            handRendererInstance = null;
-            mHandRendererIsActive = null;
+            handRendererClass = Class.forName("net.irisshaders.iris.pathways.HandRenderer");
+        } catch (Throwable t) {
+            handRendererClass = null;
         }
+        if (handRendererClass != null) {
+            try {
+                mHandRendererIsActive = handRendererClass.getMethod("isActive");
+            } catch (Throwable ignored) {
+            }
+            try {
+                handRendererInstance = handRendererClass.getField("INSTANCE").get(null);
+            } catch (Throwable ignored) {
+            }
+            if (handRendererInstance == null) {
+                try {
+                    java.lang.reflect.Field f = handRendererClass.getDeclaredField("instance");
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                        f.setAccessible(true);
+                        handRendererInstanceField = f;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            if (handRendererInstance == null && handRendererInstanceField == null) {
+                try {
+                    Method m = handRendererClass.getMethod("getInstance");
+                    if (java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                        mHandRendererGetInstance = m;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        boolean resolved = mHandRendererIsActive != null && (handRendererInstance != null
+                || handRendererInstanceField != null || mHandRendererGetInstance != null);
+        if (resolved) {
+            GunMod.LOGGER.info("[TACZ Iris] Resolved Iris HandRenderer via {}.",
+                    handRendererInstance != null ? "static field INSTANCE"
+                            : handRendererInstanceField != null ? "lazy static field instance"
+                            : "static getInstance()");
+        } else if (FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS)) {
+            // 不再静默：解析不到 = 手部 pass 判定全部失效（相机 bob、镜内掩码、实心/半透明分遍都会错）。
+            GunMod.LOGGER.warn("[TACZ Iris] Cannot resolve Iris HandRenderer (class={}, isActive={}); "
+                            + "first-person hand-pass detection is disabled and Iris compatibility will be degraded. "
+                            + "Please report this line together with your Iris version.",
+                    handRendererClass != null, mHandRendererIsActive != null);
+        }
+    }
+
+    private static byte perPhaseAttachments = -1;
+
+    /**
+     * Iris 1.12.x 起引入 {@code net.irisshaders.iris.targets.WorldRenderTargets}：每个 program
+     * 只在注册过的 phase（OPAQUE/TRANSLUCENT/SHADOW）里有 attachment group，跨 phase 画即抛
+     * {@code IllegalArgumentException("no attachment group for …")}。TACZ 经
+     * {@code IrisApi.assignPipeline} 钉在 HAND 上的自建管线被映射成常量 {@code HAND_CUTOUT}，
+     * 在半透明手部 pass 里画就会整帧崩溃 —— 所以在这类 Iris 上视模必须只进实心手部 pass，
+     * 不能再交给 {@code IrisHandPhaseSplitFix} 配置项决定。
+     */
+    public static boolean irisEnforcesPerPhaseAttachments() {
+        if (perPhaseAttachments < 0) {
+            boolean present = false;
+            if (FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS)) {
+                try {
+                    Class.forName("net.irisshaders.iris.targets.WorldRenderTargets", false,
+                            IrisCompat.class.getClassLoader());
+                    present = true;
+                } catch (Throwable ignored) {
+                }
+            }
+            perPhaseAttachments = (byte) (present ? 1 : 0);
+        }
+        return perPhaseAttachments != 0;
+    }
+
+    /** 当前 Iris HandRenderer 实例；Iris 1.12.x 下可能为 null（尚未创建或已 closeInstance）。 */
+    @Nullable
+    private static Object currentHandRenderer() {
+        if (handRendererInstance != null) {
+            return handRendererInstance;
+        }
+        try {
+            if (handRendererInstanceField != null) {
+                return handRendererInstanceField.get(null);
+            }
+            if (mHandRendererGetInstance != null) {
+                return mHandRendererGetInstance.invoke(null);
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     /**
@@ -184,11 +295,57 @@ public final class IrisCompat {
      * 这里使用反射避免对 Iris 硬依赖。</p>
      */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+        return assignScopePipeline(pipeline, debugName, PinnedPass.VIEWMODEL);
+    }
+
+    /**
+     * 钉在 Iris HAND 系程序上的 TACZ 管线<b>实际在哪个 pass 里画</b>。
+     *
+     * <h2>为什么要区分（2026-12-12 开镜开枪崩溃，latest-4）</h2>
+     * Iris 1.12（{@code WorldRenderTargets}）按 phase 给每个程序登记 attachment group：
+     * {@code HAND_CUTOUT} 只在 OPAQUE，{@code HAND_TRANSLUCENT}（hand_water）只在 TRANSLUCENT，
+     * 跨 phase 画即抛 {@code no attachment group for …}。而 MC 26.3 按
+     * {@code RenderType#hasBlending()} 把提交分进实心/半透明 phase（{@code SubmitNodeCollection}），
+     * Iris 的世界 pass 在半透明 phase 用 TRANSLUCENT。于是：
+     * <ul>
+     *   <li>{@link #VIEWMODEL}：只在 Iris 手部<b>实心</b> pass 里画（1.12 上视模已强制不进半透明手部 pass，
+     *       见 {@code FirstPersonHandsAndItemsRendererMixin}）——无论有无混合都必须是 OPAQUE 程序 = {@code HAND}；</li>
+     *   <li>{@link #LEVEL}：作为世界提交在主世界渲染里画（开镜时第一人称射手的世界空间粒子/烟雾）——
+     *       有混合 → 半透明 phase → {@code HAND_TRANSLUCENT}；无混合 → 实心 phase → {@code HAND}。</li>
+     * </ul>
+     * 同一条管线不能同时属于两者 —— 两边共用的必须拆成两条（见 ScopeBodyRenderTypes 的 *World 变体）。
+     * Iris ≤ 1.11 没有按 phase 的校验，一律保持原来的 {@code HAND}，行为不变。</p>
+     */
+    public enum PinnedPass { VIEWMODEL, LEVEL }
+
+    static String handProgramFor(RenderPipeline pipeline, PinnedPass pass) {
+        if (pass == PinnedPass.LEVEL && irisEnforcesPerPhaseAttachments() && hasBlending(pipeline)) {
+            return "HAND_TRANSLUCENT";
+        }
+        return "HAND";
+    }
+
+    /** 与 {@code RenderType#calculateHasBlending} 同一判据 —— 它决定提交进哪个 phase。 */
+    private static boolean hasBlending(RenderPipeline pipeline) {
+        for (var state : pipeline.getColorTargetStates()) {
+            if (state != null && state.blendFunction().isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean assignScopePipeline(RenderPipeline pipeline, String debugName, PinnedPass pass) {
         if (!FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS)) {
             return false;
         }
         try {
-            if (!assignProgram(pipeline, "HAND")) return false;
+            String program = handProgramFor(pipeline, pass);
+            if (!assignProgram(pipeline, program)) return false;
+            if (!"HAND".equals(program)) {
+                // 诊断：非默认归类每条记一行（数量是个位数），排查 phase 问题时一眼可见。
+                GunMod.LOGGER.info("[TACZ Scope] Assigned {} to Iris {} ({} submit, blended).", debugName, program, pass);
+            }
             scopePipelineAssignSuccesses++;
             scopePipelinesAssigned = scopePipelineAssignSuccesses >= 2;
             if (!loggedScopePipelineAssign) {
@@ -296,18 +453,19 @@ public final class IrisCompat {
             return false;
         }
         resolveIrisHandles();
-        if (handRendererInstance == null || mHandRendererIsActive == null) {
+        Object handRenderer = currentHandRenderer();
+        if (handRenderer == null || mHandRendererIsActive == null) {
             return false;
         }
         try {
             // 刻意不做帧内缓存：这个值在一帧【内部】就会翻转
             // （Iris 的 HandRenderer 一帧进出两次），缓存了必错。
-            return (Boolean) mHandRendererIsActive.invoke(handRendererInstance);
+            return (Boolean) mHandRendererIsActive.invoke(handRenderer);
         } catch (Throwable ignored) {
             return false;
         }
     }
-    /** {@code HandRenderer.isRenderingSolid} 的句柄；实例复用上面缓存的 {@link #handRendererInstance}。 */
+    /** {@code HandRenderer.isRenderingSolid} 的句柄；实例经 {@link #currentHandRenderer()} 取（兼容 Iris 1.11 / 1.12）。 */
     @Nullable
     private static Method handIsRenderingSolidMethod;
     private static boolean handRenderingSolidResolved;
@@ -341,13 +499,14 @@ public final class IrisCompat {
                 handIsRenderingSolidMethod = null;
             }
         }
-        if (handRendererInstance == null || handIsRenderingSolidMethod == null) {
+        Object handRenderer = currentHandRenderer();
+        if (handRenderer == null || handIsRenderingSolidMethod == null) {
             // 解析不到就当作「在实心那遍」—— 保守值，让镜身退回纯 discard（透视 1×），
             // 而不是去采样一张可能还没着色的 colortex0（那就是黑镜片）。
             return true;
         }
         try {
-            return (Boolean) handIsRenderingSolidMethod.invoke(handRendererInstance);
+            return (Boolean) handIsRenderingSolidMethod.invoke(handRenderer);
         } catch (Throwable ignored) {
             return true;
         }
