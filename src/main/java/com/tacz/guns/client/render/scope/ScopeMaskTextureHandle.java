@@ -53,6 +53,21 @@ public final class ScopeMaskTextureHandle extends AbstractTexture {
      *
      * @return 绑定成功返回 true；掩码不可用时返回 false（调用方据此回退到普通渲染）
      */
+    /**
+     * 掩码 target 刚被重建（窗口尺寸变化，例如切全屏）时由 {@link ScopeMaskTarget} 调用。
+     *
+     * <p>镜身是在 submit 阶段 {@link #syncToMaskTarget()} 的，而掩码在稍后的 execute 阶段才画、
+     * 才可能触发重建；不在这里立刻改指向，本帧已排队的镜身 draw 会绑定到刚被销毁的旧纹理
+     * （Iris 1.12 Vulkan 下直接 {@code missing or closed sampler texture} 崩溃）。</p>
+     */
+    static void retarget(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        if (instance == null || target == null) {
+            return;
+        }
+        instance.texture = target.getColorTexture();
+        instance.textureView = target.getColorTextureView();
+    }
+
     public static boolean syncToMaskTarget() {
         var target = ScopeMaskTarget.current();
         if (target == null || !ScopeMaskTarget.isAvailable()) {

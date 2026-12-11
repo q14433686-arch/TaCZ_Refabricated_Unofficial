@@ -351,6 +351,16 @@ public final class IrisWorldShaderScopeMask {
         return 0;
     }
 
+    /**
+     * 每次 draw 由 Iris 解析（{@code TextureBinding.resolve}）。Iris 会对返回值做
+     * {@code isClosed()} 校验并<b>直接抛异常崩游戏</b>，所以这里绝不能返回已关闭的 view。
+     *
+     * <p>2026-12-12 崩溃（RawOutput-3）：切全屏后 {@link ScopeMaskTarget#getOrCreate()} 按新尺寸
+     * 重建掩码 target、销毁旧纹理；而本帧这次 draw 的资源表里 {@code ScopeMaskSampler} 仍是
+     * 重建前同步进 {@code ScopeMaskTextureHandle} 的旧 view —— 旧实现优先返回它，
+     * Iris 校验到 closed 即 {@code missing or closed sampler texture: tacz/scope_mask/body}。
+     * 现在优先取 {@link ScopeMaskTarget#current()}（总是活着的那张），并对每个候选做存活校验。</p>
+     */
     private static GpuTextureView view(boolean bodySampler) {
         int mode = currentMode();
         if (mode == (bodySampler ? 1 : 2)) {
@@ -362,33 +372,60 @@ public final class IrisWorldShaderScopeMask {
                 }
                 return mask;
             }
+            // 掩码这一帧不可用（正在重建）：本次 draw 不裁剪，落到下面的「关闭」常量。
         }
-        if (black == null || white == null) {
-            ensureConstants();
+        GpuTextureView constant = constantView(bodySampler);
+        if (constant != null) {
+            return constant;
         }
-        RenderTarget constant = bodySampler ? black : white;
-        if (constant != null && constant.getColorTextureView() != null) {
-            return constant.getColorTextureView();
-        }
-        // 常量纹理还没建出来（理论上 beginFrame 已建）：退回掩码会误裁，宁可借一张必定存在的纹理。
+        // 常量纹理不可用（几乎不可能：只在 pass 内首次被问到且建不出来时）。
+        // 退而求其次给一张活着的纹理，避免 Iris 抛异常崩游戏；代价是这一帧裁剪可能不对。
         if (!loggedConstantFallback) {
             loggedConstantFallback = true;
-            GunMod.LOGGER.warn("[TACZ Scope] Iris 1.12 scope-mask constant textures are missing; clipping disabled this frame.");
+            GunMod.LOGGER.warn("[TACZ Scope] Iris 1.12 scope-mask constant textures are missing; clipping may be wrong this frame.");
         }
-        GpuTextureView mask = maskView(MASK_SAMPLER);
-        // 只有黑/白都缺时才会走到这里；返回掩码给「准星」采样器 = 镜外准星被裁，
-        // 返回给「镜身」采样器 = 孔径内的枪被裁。二者都只发生在常量缺失的极端情况下。
-        return mask;
+        GpuTextureView other = constantView(!bodySampler);
+        if (other != null) {
+            return other;
+        }
+        return maskView(MASK_SAMPLER);
+    }
+
+    @Nullable
+    private static GpuTextureView constantView(boolean bodySampler) {
+        RenderTarget constant = bodySampler ? black : white;
+        if (constant == null || !usable(constant.getColorTextureView())) {
+            if (constant != null) {
+                // 被外部关掉了（理论上不会）：丢弃，下次重建。
+                if (bodySampler) black = null; else white = null;
+            }
+            ensureConstants();
+            constant = bodySampler ? black : white;
+        }
+        return constant != null && usable(constant.getColorTextureView()) ? constant.getColorTextureView() : null;
     }
 
     @Nullable
     private static GpuTextureView maskView(String key) {
+        // 先取掩码 target 的当前 view：它是唯一的所有者，重建后立刻指向新纹理。
+        RenderTarget target = ScopeMaskTarget.current();
+        if (target != null && usable(target.getColorTextureView())) {
+            return target.getColorTextureView();
+        }
         Map<?, ?> resources = currentResources;
-        if (resources != null && resources.get(key) instanceof TextureViewAndSampler bound && bound.view() != null) {
+        if (resources != null && resources.get(key) instanceof TextureViewAndSampler bound && usable(bound.view())) {
             return bound.view();
         }
-        RenderTarget target = ScopeMaskTarget.current();
-        return target == null ? null : target.getColorTextureView();
+        return null;
+    }
+
+    private static boolean usable(@Nullable GpuTextureView view) {
+        try {
+            return view != null && !view.isClosed() && !view.texture().isClosed()
+                    && (view.texture().usage() & com.mojang.renderpearl.api.textures.GpuTexture.USAGE_TEXTURE_BINDING) != 0;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static GpuSampler nativeSampler() {
