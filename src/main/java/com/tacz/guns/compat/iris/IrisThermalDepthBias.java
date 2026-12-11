@@ -29,12 +29,12 @@ public final class IrisThermalDepthBias implements AutoCloseable {
     }
 
     private static boolean hasCurrentGlContext() {
+        // LWJGL 的 GL capabilities 是线程局部的，只有 OpenGL 后端在渲染线程上调过
+        // GL.createCapabilities()；Vulkan 后端从不调用，此时 getCapabilities() 抛
+        // IllegalStateException。（26.3 编译期类路径上没有 org.lwjgl.glfw，不能用 glfwGetCurrentContext。）
         try {
-            if (org.lwjgl.glfw.GLFW.glfwGetCurrentContext() == 0L) return false;
-            // 有 GLFW 窗口上下文但没建 GL capabilities 的情况（理论上的混合后端）同样不能调 GL。
             return org.lwjgl.opengl.GL.getCapabilities() != null;
         } catch (Throwable t) {
-            // GL.getCapabilities() 在当前线程没有 capabilities 时抛 IllegalStateException。
             return false;
         }
     }
