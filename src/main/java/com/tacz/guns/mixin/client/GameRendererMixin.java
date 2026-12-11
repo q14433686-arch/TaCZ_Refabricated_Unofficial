@@ -269,6 +269,10 @@ public abstract class GameRendererMixin {
         IrisCompat.beginFrame();
         ScopeMaskRenderer.beginFrame();
         ScopePipRenderer.beginFrame();
+        // Iris 1.12 世界着色器镜内裁剪用的 1×1 黑/白常量纹理：只能在 pass 之外建，帧首正合适。
+        if (IrisCompat.irisEnforcesPerPhaseAttachments()) {
+            com.tacz.guns.compat.iris.IrisWorldShaderScopeMask.beginFrame();
+        }
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
         // 光影后置目镜框队列：帧首清空，残留快照绝不许画到下一帧

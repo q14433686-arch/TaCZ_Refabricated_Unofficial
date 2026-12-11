@@ -13,7 +13,9 @@
     "IrisFrontendRenderPassMixin",
     "IrisExtendedShaderMixin",
     "IrisScopeDimensionMixin",
-    "IrisShadowResolutionMixin"
+    "IrisShadowResolutionMixin",
+    "IrisWorldShaderMixin",
+    "IrisProgramSamplersMixin"
   ],
   "injectors": {
     "defaultRequire": 0
