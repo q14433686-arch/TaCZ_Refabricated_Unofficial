@@ -36,6 +36,7 @@ final class ScopeThermalMaterial {
             new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), DepthStencilState.DEFAULT.writeDepth(), 2f, 2f));
     private record Key(Identifier texture, boolean biased) {}
     private static final Map<Key, RenderType> TYPES = new HashMap<>();
+    private static boolean loggedBiased;
 
     private static RenderPipeline coverage(String location, DepthStencilState depth) {
         return RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
@@ -62,6 +63,10 @@ final class ScopeThermalMaterial {
         // Nonstandard model shaders without a base texture keep their existing replay.
         if (!(binding instanceof ThermalTextureBindingAccessor texture)) return model;
         boolean biased = com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack();
+        if (biased && !loggedBiased) {
+            loggedBiased = true;
+            com.tacz.guns.GunMod.LOGGER.info("[TACZ Scope] Thermal replay under a shader pack: using the depth-biased coverage pipeline (backend-applied, GL and Vulkan).");
+        }
         var type = TYPES.computeIfAbsent(new Key(texture.tacz$thermalTexture(), biased), key -> RenderType.create(
                 key.biased() ? "tacz_thermal_coverage_biased" : "tacz_thermal_coverage",
                 RenderSetup.builder(key.biased() ? COVERAGE_BIASED : COVERAGE).withTexture("Sampler0", key.texture()).createRenderSetup()));

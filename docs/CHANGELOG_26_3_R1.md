@@ -1,5 +1,20 @@
 # TaCZ Refabricated · Minecraft 26.3 / Fabric
 
+## 1.2.0 R1-hotfix2（草稿，未升号、未发布）
+
+**Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25+ · Fabric API（本构建 0.160.7+26.3）· Forge Config API Port 26.3.0+**
+
+构建元数据（待定）：`1.2.0+fabric.26.3.R1-hotfix2`。相对 `1.2.0+fabric.26.3.R1-hotfix`，只针对 **Iris 1.12.x（26.3-new）**，含 Vulkan 后端。玩家环境：Iris 1.12.3 + Sodium + Voxy，Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5，RX 7800 XT，Vulkan。CI 只有 Iris 1.11.6 / OpenGL，下列 Iris 1.12 路径以玩家实测为准。
+
+| 玩家的变化 | 范围与依据 |
+|---|---|
+| **开光影后开镜崩溃 `no attachment group for hand_cutout`**：Iris 1.12 的手部渲染器单例是懒加载的，旧代码拿不到它，于是视模也进了半透明手部 pass。现能正确解析该单例，视模只在实心手部 pass 画。 | 玩家实测不再崩溃。 |
+| **Vulkan 后端开热成像镜时 JVM 直接中止（`No context is current`）**：热成像重放调用了裸 GL。现在 Vulkan 上不碰 GL。 | 玩家实测不再崩溃。 |
+| **光影下镜片发暗、镜内裁剪失效**：Iris 1.12 换了世界着色器管线，旧的注入点全部失效。现移植到新的着色器创建与采样器路径，GLSL 先用 glslang 校验。 | 玩家确认镜片正常。 |
+| **切全屏或调整窗口后开镜崩溃**：遮罩纹理重建后，Iris 还拿着已关闭的旧纹理视图。现在每次绑定都取当前有效的视图，绝不把空的或已关闭的纹理交给 Iris。 | 已修复，待玩家确认。 |
+| **开镜开枪崩溃（`no attachment group for hand_cutout`，来自主世界半透明阶段）**：开镜时射手自己的世界粒子和烟雾，与视模共用绑定 Iris `HAND` 的管线；Iris 1.12 的 `HAND_CUTOUT` 只能在实心阶段画。现在按实际在哪个阶段画来绑定程序，带混合的世界提交改绑 `HAND_TRANSLUCENT`，共用管线拆成手部、世界两份。 | 玩家实测“基本胜利”。另加兜底 `IrisPhaseGuard`：仍有 TACZ 管线落在错误阶段时，跳过这批绘制并记一次 `[TACZ Iris] Skipping draws of …`，不让游戏崩溃。兜底属于绕开，不是修复；日志出现这一行请提交 Issue。 |
+| **热成像：史莱姆不被染色，移动目标分块地在冷热之间跳变（光影 + Vulkan）**：上面 Vulkan 修复的副作用。原先用 GL 的 polygon offset 抵消光影写入的深度与重放深度之间的差，Vulkan 上这层偏移被关掉了。现在偏移写进热成像重放管线的状态，GL 和 Vulkan 都由后端施加，数值与原先 GL 上的相同。 | CI 的史莱姆和运动采样检查在 Iris 1.11.6 / GL 上通过；Vulkan 待玩家确认。没有 `Sampler0` 的少数非标准模型在 Vulkan 上仍不加偏移。 |
+
 ## 1.2.0 R1-hotfix
 
 **Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25+ · Fabric API（本构建 0.160.7+26.3）· Forge Config API Port 26.3.0+**
