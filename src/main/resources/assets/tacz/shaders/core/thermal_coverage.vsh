@@ -22,10 +22,27 @@ layout(location = 2) in vec2 UV0;
 
 layout(location = 6) out vec2 texCoord0;
 
+// THERMAL_FACE_SHIFT（只对史莱姆、鸡，2026-12，移植自 26.2 线 MATCH_SHIFTED_FACE 的思路）：
+// Complementary Reimagined 的 FLICKERING_FIX 对 entityId 50084（Slime, Chicken）执行
+//     gl_Position.z -= 0.0001 + 0.00005 * pow2(TAA_JITTER);   // TAA 默认开、TAA_JITTER 默认 1 → 0.00015
+// 这是光影自己的正向 Z 裁剪空间（Iris DepthTransformer 先 iris_undoRevZ），Iris 随后换回反向 Z：
+// Vulkan（zZeroToOne）z' = 0.5 * (w - z)，GL z' = -z。两种后端的净效果相同：窗口深度朝相机方向多了
+// 0.5 * s / w。这里在原版（反向 Z）裁剪空间里加回同样的量：zZeroToOne 加 0.5 * s，否则加 s。
+// 偏移是常量、不乘 w，2 格处约 4e-5 的窗口深度，远大于上面的固定微调，所以只靠微调救不回这两种实体的正面。
+// s 取 0.0003（覆盖 TAA_JITTER 0–2），只用于这两种实体，配合 ≥ 场景深度的普通测试：
+// 偏移 = 朝相机，约等于放宽 0.3% 的距离（2 格 6 mm、100 格 30 cm），远小于一格墙。
+
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 #ifdef THERMAL_DEPTH_NUDGE
     gl_Position.z += 1.0e-6 * gl_Position.w;
+#endif
+#ifdef THERMAL_FACE_SHIFT
+#ifdef THERMAL_Z_ZERO_TO_ONE
+    gl_Position.z += 0.5 * 0.0003;
+#else
+    gl_Position.z += 0.0003;
+#endif
 #endif
     texCoord0 = UV0;
 }
