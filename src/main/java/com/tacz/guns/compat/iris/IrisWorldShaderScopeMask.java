@@ -384,11 +384,24 @@ public final class IrisWorldShaderScopeMask {
             loggedConstantFallback = true;
             GunMod.LOGGER.warn("[TACZ Scope] Iris 1.12 scope-mask constant textures are missing; clipping may be wrong this frame.");
         }
+        // 顺序有讲究：掩码 = 只在孔径内/外错裁；另一张常量 = 整条 draw 全部 discard。前者代价小。
+        GpuTextureView mask = maskView(MASK_SAMPLER);
+        if (mask != null) {
+            return mask;
+        }
         GpuTextureView other = constantView(!bodySampler);
         if (other != null) {
             return other;
         }
-        return maskView(MASK_SAMPLER);
+        // 最后一道：Iris 对 null 同样抛异常崩游戏，给一张原版必定存在的纹理（覆盖层纹理）。
+        try {
+            GpuTextureView overlay = net.minecraft.client.Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView();
+            if (usable(overlay)) {
+                return overlay;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     @Nullable
@@ -396,11 +409,10 @@ public final class IrisWorldShaderScopeMask {
         RenderTarget constant = bodySampler ? black : white;
         if (constant == null || !usable(constant.getColorTextureView())) {
             if (constant != null) {
-                // 被外部关掉了（理论上不会）：丢弃，下次重建。
+                // 被外部关掉了（理论上不会）：丢弃，下一帧帧首重建。
                 if (bodySampler) black = null; else white = null;
             }
-            ensureConstants();
-            constant = bodySampler ? black : white;
+            return null;
         }
         return constant != null && usable(constant.getColorTextureView()) ? constant.getColorTextureView() : null;
     }
@@ -443,27 +455,43 @@ public final class IrisWorldShaderScopeMask {
         }
     }
 
+    /**
+     * 只在帧首（{@link #beginFrame()}，不在任何 render pass 内）与加载期调用。
+     * 绝不在 draw 路径里调用：pass 内清屏会抛异常，那样每次 draw 都会新建一张纹理再丢掉。
+     */
     private static void ensureConstants() {
         if (constantsFailed || (black != null && white != null)) {
             return;
         }
+        if (black == null) {
+            black = createConstant("tacz_scope_mask_black", 0f);
+        }
+        if (white == null) {
+            white = createConstant("tacz_scope_mask_white", 1f);
+        }
+    }
+
+    @Nullable
+    private static RenderTarget createConstant(String label, float value) {
+        RenderTarget t = null;
         try {
-            var encoder = RenderSystem.getDevice().createCommandEncoder();
-            if (black == null) {
-                RenderTarget t = new TextureTarget("tacz_scope_mask_black", 1, 1, GpuFormat.RGBA8_UNORM, null);
-                encoder.clearColorTexture(t.getColorTexture(), new Vector4f(0f, 0f, 0f, 0f));
-                black = t;
+            t = new TextureTarget(label, 1, 1, GpuFormat.RGBA8_UNORM, null);
+            RenderSystem.getDevice().createCommandEncoder()
+                    .clearColorTexture(t.getColorTexture(), new Vector4f(value, value, value, value));
+            return t;
+        } catch (Throwable failure) {
+            if (t != null) {
+                try {
+                    t.destroyBuffers();
+                } catch (Throwable ignored) {
+                }
             }
-            if (white == null) {
-                RenderTarget t = new TextureTarget("tacz_scope_mask_white", 1, 1, GpuFormat.RGBA8_UNORM, null);
-                encoder.clearColorTexture(t.getColorTexture(), new Vector4f(1f, 1f, 1f, 1f));
-                white = t;
+            if (!(failure instanceof IllegalStateException)) {
+                // 不是「正处在 pass 里」这种下一帧就能好的情况：别每帧重试。
+                constantsFailed = true;
+                GunMod.LOGGER.warn("[TACZ Scope] Could not create Iris 1.12 scope-mask constant textures.", failure);
             }
-        } catch (IllegalStateException inPass) {
-            // 在 render pass 里被调到（例如 Iris 在某个 pass 中懒建管线）：下一帧帧首再建。
-        } catch (Throwable t) {
-            constantsFailed = true;
-            GunMod.LOGGER.warn("[TACZ Scope] Could not create Iris 1.12 scope-mask constant textures.", t);
+            return null;
         }
     }
 }

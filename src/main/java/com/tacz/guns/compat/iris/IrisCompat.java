@@ -295,11 +295,52 @@ public final class IrisCompat {
      * 这里使用反射避免对 Iris 硬依赖。</p>
      */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+        return assignScopePipeline(pipeline, debugName, PinnedPass.VIEWMODEL);
+    }
+
+    /**
+     * 钉在 Iris HAND 系程序上的 TACZ 管线<b>实际在哪个 pass 里画</b>。
+     *
+     * <h2>为什么要区分（2026-12-12 开镜开枪崩溃，latest-4）</h2>
+     * Iris 1.12（{@code WorldRenderTargets}）按 phase 给每个程序登记 attachment group：
+     * {@code HAND_CUTOUT} 只在 OPAQUE，{@code HAND_TRANSLUCENT}（hand_water）只在 TRANSLUCENT，
+     * 跨 phase 画即抛 {@code no attachment group for …}。而 MC 26.3 按
+     * {@code RenderType#hasBlending()} 把提交分进实心/半透明 phase（{@code SubmitNodeCollection}），
+     * Iris 的世界 pass 在半透明 phase 用 TRANSLUCENT。于是：
+     * <ul>
+     *   <li>{@link #VIEWMODEL}：只在 Iris 手部<b>实心</b> pass 里画（1.12 上视模已强制不进半透明手部 pass，
+     *       见 {@code FirstPersonHandsAndItemsRendererMixin}）——无论有无混合都必须是 OPAQUE 程序 = {@code HAND}；</li>
+     *   <li>{@link #LEVEL}：作为世界提交在主世界渲染里画（开镜时第一人称射手的世界空间粒子/烟雾）——
+     *       有混合 → 半透明 phase → {@code HAND_TRANSLUCENT}；无混合 → 实心 phase → {@code HAND}。</li>
+     * </ul>
+     * 同一条管线不能同时属于两者 —— 两边共用的必须拆成两条（见 ScopeBodyRenderTypes 的 *World 变体）。
+     * Iris ≤ 1.11 没有按 phase 的校验，一律保持原来的 {@code HAND}，行为不变。</p>
+     */
+    public enum PinnedPass { VIEWMODEL, LEVEL }
+
+    static String handProgramFor(RenderPipeline pipeline, PinnedPass pass) {
+        if (pass == PinnedPass.LEVEL && irisEnforcesPerPhaseAttachments() && hasBlending(pipeline)) {
+            return "HAND_TRANSLUCENT";
+        }
+        return "HAND";
+    }
+
+    /** 与 {@code RenderType#calculateHasBlending} 同一判据 —— 它决定提交进哪个 phase。 */
+    private static boolean hasBlending(RenderPipeline pipeline) {
+        for (var state : pipeline.getColorTargetStates()) {
+            if (state != null && state.blendFunction().isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean assignScopePipeline(RenderPipeline pipeline, String debugName, PinnedPass pass) {
         if (!FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS)) {
             return false;
         }
         try {
-            if (!assignProgram(pipeline, "HAND")) return false;
+            if (!assignProgram(pipeline, handProgramFor(pipeline, pass))) return false;
             scopePipelineAssignSuccesses++;
             scopePipelinesAssigned = scopePipelineAssignSuccesses >= 2;
             if (!loggedScopePipelineAssign) {

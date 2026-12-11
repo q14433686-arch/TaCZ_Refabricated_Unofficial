@@ -31,7 +31,9 @@ public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
         boolean apply = FabricLoader.getInstance().isModLoaded("iris");
         // Iris 1.12.x（26.3-new）专用钩子：老版本里同名类/方法签名不同，必须按渲染器代际闸住。
         if (apply && (mixinClassName.endsWith(".IrisWorldShaderMixin")
-                || mixinClassName.endsWith(".IrisProgramSamplersMixin"))) {
+                || mixinClassName.endsWith(".IrisProgramSamplersMixin")
+                || mixinClassName.endsWith(".IrisWorldRenderPassGuardMixin")
+                || mixinClassName.endsWith(".IrisForwardingRenderPassGuardMixin"))) {
             apply = isIris112Renderer();
             LOGGER.info("[TACZ Scope] Iris 1.12 renderer mixin {}: apply={}", mixinClassName, apply);
             return apply;
