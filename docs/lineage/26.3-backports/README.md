@@ -17,6 +17,8 @@ git log --oneline cc990c3..de43f82 -- src/main/java/cn/sh1rocu/tacz/compat/rei
 git show de43f82:docs/investigations/ORDINARY_CRAFTING_26_3.md
 ```
 
+> **R1-hotfix 之后的 Iris 1.12 / Vulkan 修复**（崩溃、镜片发黑、热成像深度）单独成册：[R1_HOTFIX_IRIS_VULKAN.md](R1_HOTFIX_IRIS_VULKAN.md)。它还覆盖 `26.4` 与 Renovated（NeoForge）。
+
 ## 分批移植：带走行为和测试，重写平台接口
 
 各线可以并行，表中顺序是**同一条线内**的依赖关系。HUD 的纯数值/存储部分可独立开始。
