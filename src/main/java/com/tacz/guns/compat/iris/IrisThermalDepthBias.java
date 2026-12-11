@@ -28,7 +28,20 @@ public final class IrisThermalDepthBias implements AutoCloseable {
         return IrisCompat.isUsingRenderPack() && hasCurrentGlContext() ? new IrisThermalDepthBias() : null;
     }
 
+    /** -1 = 未判定；后端在进程生命周期内不会变（切换需重启）。 */
+    private static byte glBackend = -1;
+
     private static boolean hasCurrentGlContext() {
+        if (glBackend < 0) {
+            boolean vulkan = false;
+            try {
+                String name = com.mojang.blaze3d.systems.RenderSystem.getDevice().getDeviceInfo().backendName();
+                vulkan = name != null && name.toLowerCase(java.util.Locale.ROOT).contains("vulkan");
+            } catch (Throwable ignored) {
+            }
+            glBackend = (byte) (vulkan ? 0 : 1);
+        }
+        if (glBackend == 0) return false;
         // LWJGL 的 GL capabilities 是线程局部的，只有 OpenGL 后端在渲染线程上调过
         // GL.createCapabilities()；Vulkan 后端从不调用，此时 getCapabilities() 抛
         // IllegalStateException。（26.3 编译期类路径上没有 org.lwjgl.glfw，不能用 glfwGetCurrentContext。）
