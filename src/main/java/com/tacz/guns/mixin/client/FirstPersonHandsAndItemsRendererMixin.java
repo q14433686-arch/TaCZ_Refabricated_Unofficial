@@ -182,9 +182,14 @@ public class FirstPersonHandsAndItemsRendererMixin {
         // 开启后：视模只提交实心遍，复刻 Iris 对普通实心物品的语义；
         // 枪口火光/抛壳/掩码登记均在实心遍完成（它们本就指派到 HAND program），
         // 画中画（PIP）在掩码之后合成，不依赖半透明遍的枪身提交。
-        if (RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null && RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
-                && IrisCompat.isHandRendererActive()
-                && !IrisCompat.isHandRenderingSolid()) {
+        // 【2026-12 · Iris 1.12.x】该遍在 Iris 1.12+ 上已不是「画两遍」的画质问题而是崩溃：
+        // WorldRenderTargets 按 phase 校验 program，钉在 HAND（常量 HAND_CUTOUT）上的
+        // TACZ 自建管线在半透明 phase 没有 attachment group →
+        // "no attachment group for hand_cutout"。因此在这类 Iris 上无视配置项强制跳过。
+        if (IrisCompat.isHandRendererActive()
+                && !IrisCompat.isHandRenderingSolid()
+                && (IrisCompat.irisEnforcesPerPhaseAttachments()
+                    || (RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null && RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()))) {
             return;
         }
 
