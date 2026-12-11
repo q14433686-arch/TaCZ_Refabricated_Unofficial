@@ -340,7 +340,12 @@ public final class IrisCompat {
             return false;
         }
         try {
-            if (!assignProgram(pipeline, handProgramFor(pipeline, pass))) return false;
+            String program = handProgramFor(pipeline, pass);
+            if (!assignProgram(pipeline, program)) return false;
+            if (!"HAND".equals(program)) {
+                // 诊断：非默认归类每条记一行（数量是个位数），排查 phase 问题时一眼可见。
+                GunMod.LOGGER.info("[TACZ Scope] Assigned {} to Iris {} ({} submit, blended).", debugName, program, pass);
+            }
             scopePipelineAssignSuccesses++;
             scopePipelinesAssigned = scopePipelineAssignSuccesses >= 2;
             if (!loggedScopePipelineAssign) {
