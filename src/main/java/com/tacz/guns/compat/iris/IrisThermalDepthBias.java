@@ -5,7 +5,12 @@ import org.lwjgl.opengl.GL11;
 /** Scoped OpenGL-only replay state. Shader-pack jitter makes equality against the
  * already-written entity depth unstable. Slope-scaled offset favours that same surface,
  * without disabling terrain occlusion or modifying the scene's depth attachment.
- * 26.3 uses reversed depth, so a positive offset moves toward the camera. */
+ * 26.3 uses reversed depth, so a positive offset moves toward the camera.
+ *
+ * <p>【2026-12 起只是 GL 上的补充】主路径（带 Sampler0 的模型，含史莱姆外壳）已改用
+ * {@code ScopeThermalMaterial} 里自带 depth bias 的管线，GL/Vulkan 都由后端从管线状态施加，
+ * 不再依赖这里。这里只剩一个作用：GL 上那些保留原管线重放的非标准节点（无 Sampler0 的模型、
+ * 非模型提交）也拿到同样的偏移。Vulkan 上没有可用的等价「全局偏移」，这些少数节点不加偏移。</p> */
 public final class IrisThermalDepthBias implements AutoCloseable {
     private static boolean replay;
     private final boolean enabled;
