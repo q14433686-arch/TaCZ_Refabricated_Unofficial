@@ -44,14 +44,14 @@
 
 | Minecraft | 状态 | Java | 源码分支 | 已发布的文件（不是本轮测试包） |
 |---|---|---|---|---|
-| **26.3** | 维护中 · 不定时更新 | 25 | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) | [1.2.0 R1-hotfix](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX) |
+| **26.3** | 维护中 · 不定时更新 | 25 | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) | [1.2.0 R1-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX-2) |
 | **1.21.11** | 维护中 · 不定时更新 | 21 | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/1.21.11%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
 | **26.2** | **封存** | 25 | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
 | **26.1.2** | **封存** | 25 | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.1.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
 
 四条线都需要对应 MC 版本的 Fabric API 和 Forge Config API Port。本文环境表和下方测试只对应 **26.3**。
 
-> 仓库源码已使用 R1-hotfix2 版本号；上表仍指向已发版的 1.2.0 R1-hotfix，R1-hotfix2 发版后更新。
+> 仓库源码已使用 R1-hotfix2 版本号；上表 26.3 条目已指向对应的已发布文件（`1.2.0+fabric.26.3.R1-hotfix2`）。
 
 ---
 
