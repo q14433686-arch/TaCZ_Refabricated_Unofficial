@@ -1,10 +1,10 @@
 # TaCZ Refabricated · Minecraft 26.3 / Fabric
 
-## 1.2.0 R1-hotfix2（草稿，未升号、未发布）
+## 1.2.0 R1-hotfix2
 
 **Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25+ · Fabric API（本构建 0.160.7+26.3）· Forge Config API Port 26.3.0+**
 
-构建元数据（待定）：`1.2.0+fabric.26.3.R1-hotfix2`。相对 `1.2.0+fabric.26.3.R1-hotfix`，只针对 **Iris 1.12.x（26.3-new）**，含 Vulkan 后端。玩家环境：Iris 1.12.3 + Sodium + Voxy，Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5，RX 7800 XT，Vulkan。CI 只有 Iris 1.11.6 / OpenGL，下列 Iris 1.12 路径以玩家实测为准。
+构建元数据：`1.2.0+fabric.26.3.R1-hotfix2`（SemVer 核心仍为 `1.2.0`）。相对 `1.2.0+fabric.26.3.R1-hotfix`，只针对 **Iris 1.12.x（26.3-new）**，含 Vulkan 后端。玩家环境：Iris 1.12.3 + Sodium + Voxy，Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5，RX 7800 XT，Vulkan。CI 只有 Iris 1.11.6 / OpenGL，下列 Iris 1.12 路径以玩家实测为准。
 
 | 玩家的变化 | 范围与依据 |
 |---|---|
@@ -13,7 +13,7 @@
 | **光影下镜片发暗、镜内裁剪失效**：Iris 1.12 换了世界着色器管线，旧的注入点全部失效。现移植到新的着色器创建与采样器路径，GLSL 先用 glslang 校验。 | 玩家确认镜片正常。 |
 | **切全屏或调整窗口后开镜崩溃**：遮罩纹理重建后，Iris 还拿着已关闭的旧纹理视图。现在每次绑定都取当前有效的视图，绝不把空的或已关闭的纹理交给 Iris。 | 已修复，待玩家确认。 |
 | **开镜开枪崩溃（`no attachment group for hand_cutout`，来自主世界半透明阶段）**：开镜时射手自己的世界粒子和烟雾，与视模共用绑定 Iris `HAND` 的管线；Iris 1.12 的 `HAND_CUTOUT` 只能在实心阶段画。现在按实际在哪个阶段画来绑定程序，带混合的世界提交改绑 `HAND_TRANSLUCENT`，共用管线拆成手部、世界两份。 | 玩家实测“基本胜利”。另加兜底 `IrisPhaseGuard`：仍有 TACZ 管线落在错误阶段时，跳过这批绘制并记一次 `[TACZ Iris] Skipping draws of …`，不让游戏崩溃。兜底属于绕开，不是修复；日志出现这一行请提交 Issue。 |
-| **热成像：史莱姆不被染色、鸡正对镜头的面不染色，移动目标分块地在冷热之间跳变（光影 + Vulkan）**：两个独立原因。① 上面 Vulkan 修复关掉了只能在 GL 上用的深度偏移，于是移动目标碎块化。现在热成像重放自带容差，GL 和 Vulkan 一致：管线的坡度深度偏移，加上顶点着色器里固定的窗口深度微调。② Complementary 的 `FLICKERING_FIX` 专门把**史莱姆和鸡**在裁剪空间里往相机挪一个常量（`gl_Position.z -= 0.0001 + 0.00005·TAA_JITTER²`），比任何“同一表面”的容差都大。26.2 线早有处理（`MATCH_SHIFTED_FACE`），26.3 移植时丢了。现在这两种实体的重放按 Iris 深度换算后的同一偏移挪过去。 | 只在开光影时生效。补偿只用于史莱姆和鸡，它们的遮挡判断放宽约 0.3% 距离（100 格约 30 cm）；不带该修正的光影包上同样只有这点影响。CI 只覆盖 Iris 1.11.6 / GL；Vulkan + Complementary 待玩家确认。没有 `Sampler0` 的少数非标准模型在 Vulkan 上仍不加容差。 |
+| **热成像：史莱姆不被染色、鸡正对镜头的面不染色，移动目标分块地在冷热之间跳变（光影 + Vulkan）**：两个独立原因。① 上面 Vulkan 修复关掉了只能在 GL 上用的深度偏移，于是移动目标碎块化。现在热成像重放自带容差，GL 和 Vulkan 一致：管线的坡度深度偏移，加上顶点着色器里固定的窗口深度微调。② Complementary 的 `FLICKERING_FIX` 专门把**史莱姆和鸡**在裁剪空间里往相机挪一个常量（`gl_Position.z -= 0.0001 + 0.00005·TAA_JITTER²`），比任何“同一表面”的容差都大。26.2 线早有处理（`MATCH_SHIFTED_FACE`），26.3 移植时丢了。现在这两种实体的重放按 Iris 深度换算后的同一偏移挪过去。 | 只在开光影时生效。补偿只用于史莱姆和鸡，它们的遮挡判断放宽约 0.3% 距离（100 格约 30 cm）；不带该修正的光影包上同样只有这点影响。玩家在 Vulkan + Complementary + Euphoria 上确认史莱姆、鸡已正常染色（CI 只覆盖 Iris 1.11.6 / GL）。没有 `Sampler0` 的少数非标准模型在 Vulkan 上仍不加容差。 |
 
 ## 1.2.0 R1-hotfix
 

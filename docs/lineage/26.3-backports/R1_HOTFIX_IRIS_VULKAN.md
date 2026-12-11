@@ -2,7 +2,7 @@
 
 > 写于 2026-12-02，26.3 线。来源：`26.3` 的 `1.2.0+fabric.26.3.R1-hotfix`（tag `26.3的mod文件_1.2.0_R1_HOTFIX` → `820a1065`），
 > 以及之后在工作分支 `arena/badd64dd-tacz-refabricated-unofficial` 上的修复，截至 `d16cd4e`。
-> 那些修复还没发版，草稿条目见 [CHANGELOG_26_3_R1.md](../../CHANGELOG_26_3_R1.md) 的 hotfix2 一节。
+> 这些修复随 `1.2.0+fabric.26.3.R1-hotfix2` 发布，见 [CHANGELOG_26_3_R1.md](../../CHANGELOG_26_3_R1.md#120-r1-hotfix2)。
 >
 > **这是交接单，不是兼容公告。** 和 [README](README.md) 的规则一样：每条接收线各自出 JAR、各自验证，
 > 然后回填 [交接账本](../HANDOFF_LEDGER.md)。**不要跨分支直接 cherry-pick**，这批改动大量依赖 Iris 1.12 的内部类名和 26.3 的渲染 API。
@@ -55,9 +55,9 @@
 | `2991a0a` | 开镜开火时崩：仍是 `hand_cutout` | 开镜后第一人称的世界粒子和烟会换成 clipped 材质。它们是带混合的世界提交，画在 TRANSLUCENT 阶段，却被指派到 Iris HAND，也就是只允许 OPAQUE 的 `HAND_CUTOUT`。修法是按**实际绘制的那一遍**来固定管线，并加一道阶段安全网 | `IrisCompat`（`PinnedPass`）、`IrisPhaseGuard`（新）、`ScopeBodyRenderTypes`、`SnowstormMaterials`、`IrisWorldRenderPassGuardMixin`、`IrisForwardingRenderPassGuardMixin` | Iris ≥ 1.12 | ✅ |
 | `c2765f1`、`d934f32`、`b732be6` | 无（加固和诊断） | 守卫也覆盖 `multiDraw*`；HAND_TRANSLUCENT 用了非默认指派时打一次日志；CI 失败时把日志摘要分块打印出来 | `IrisPhaseGuard`、CI | Iris ≥ 1.12 | 🔧 |
 | `b3ee261`、`817788c`、`f9cff37` | 光影下热成像里移动目标一块冷一块热地跳 | Vulkan 修复关掉了 GL polygon offset 之后，热成像重放就没有深度容差了。改成放进管线状态的坡度偏移 `DepthStencilState(…, 2, 2)`，GL 和 Vulkan 都认；再在 `thermal_coverage.vsh` 里加固定的 `z += 1e-6·w` 微调 | `ScopeThermalMaterial`、`thermal_coverage.vsh`（新） | 任何光影 | 🔧。**单靠这几个提交，修不好下面那一行** |
-| `d16cd4e` | 问题 6：热成像里史莱姆整只不发热；问题 7：鸡正对镜头的面是暗的 | 见 §5。Complementary 的 `FLICKERING_FIX` 只对史莱姆和鸡往相机方向挪了一个常量深度 | `ScopeThermalMaterial`（新增 `Variant.PACK_SHIFTED_FACE`）、`thermal_coverage.vsh`（`THERMAL_FACE_SHIFT`） | Complementary 系光影包，GL 和 Vulkan 都会有 | 🔧，**等玩家确认** |
+| `d16cd4e` | 问题 6：热成像里史莱姆整只不发热；问题 7：鸡正对镜头的面是暗的 | 见 §5。Complementary 的 `FLICKERING_FIX` 只对史莱姆和鸡往相机方向挪了一个常量深度 | `ScopeThermalMaterial`（新增 `Variant.PACK_SHIFTED_FACE`）、`thermal_coverage.vsh`（`THERMAL_FACE_SHIFT`） | Complementary 系光影包，GL 和 Vulkan 都会有 | ✅（2026-12-02 玩家确认） |
 
-问题 6 和 7 在 `f9cff37` 时 ❌：玩家 `latest-6.log` 里已经出现 depth-tolerant 那行日志，问题仍在。`d16cd4e` 是根据 §5 的根因补上的，**还没在 Vulkan + Complementary 上验证过**。CI 复现不了这个组合，原因见 CI 文档 §6。
+问题 6 和 7 在 `f9cff37` 时 ❌：玩家 `latest-6.log` 里已经出现 depth-tolerant 那行日志，问题仍在。`d16cd4e` 按 §5 的根因补上之后，玩家在同一环境确认修好（随 `1.2.0+fabric.26.3.R1-hotfix2` 发布）。CI 复现不了这个组合，原因见 CI 文档 §6。
 
 ---
 
@@ -155,4 +155,4 @@ gl_Position.z -= 0.0001 + 0.00005 * pow2(TAA_JITTER);   // TAA_JITTER 默认为 
 照 [README §如何交接结果](README.md#如何交接结果) 的格式回填 [HANDOFF_LEDGER](../HANDOFF_LEDGER.md)：目标 SHA、该线 JAR 和 CI 链接、无可选模组 / Iris / （有的话）Vulkan 三种实测结果、不适用项及原因。
 
 - §3 判定“不用搬”的条目要写明理由，比如“Iris 26.2 无此类”，**不要写“已通过”**；
-- 问题 6/7 在玩家确认之前一律保持 OPEN。
+- 问题 6/7 在 26.3 上已由玩家确认修好；在别的线上，要在那条线的真实 Vulkan/光影环境确认之后才能关闭。
