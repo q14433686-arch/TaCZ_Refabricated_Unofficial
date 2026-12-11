@@ -153,10 +153,10 @@ public final class IrisWorldShaderScopeMask {
                 + "uniform sampler2D " + BODY_SAMPLER + ";\n"
                 + "uniform sampler2D " + RETICLE_SAMPLER + ";\n\n";
         String branch = "\n    {\n"
-                + clipBlock(BODY_SAMPLER, "tacz_b", "tacz_bIn")
-                + "        if (tacz_bIn) discard;\n"
-                + clipBlock(RETICLE_SAMPLER, "tacz_r", "tacz_rIn")
-                + "        if (!tacz_rIn) discard;\n"
+                + clipBlock(BODY_SAMPLER, "tacz_b", "tacz_bInside")
+                + "        if (tacz_bInside) discard;\n"
+                + clipBlock(RETICLE_SAMPLER, "tacz_r", "tacz_rInside")
+                + "        if (!tacz_rInside) discard;\n"
                 + "    }\n";
         return source.substring(0, site[0]) + declarations
                 + source.substring(site[0], site[1] + 1) + branch
@@ -172,7 +172,7 @@ public final class IrisWorldShaderScopeMask {
                 + "        vec2 " + p + "S = texture(" + sampler + ", " + p + "Uv).rg;\n"
                 + "        bool " + inside + " = " + p + "S.r > 0.5;\n"
                 + "        if (" + inside + " && " + p + "S.g < 0.999) {\n"
-                + "            float " + p + "In = 0.0;\n"
+                + "            float " + p + "Hit = 0.0;\n"
                 + "            float " + p + "Tot = 0.0;\n"
                 + "            vec2 " + p + "Size = vec2(textureSize(" + sampler + ", 0));\n"
                 + "            for (int " + p + "R = 1; " + p + "R <= 3; " + p + "R++) {\n"
@@ -182,10 +182,10 @@ public final class IrisWorldShaderScopeMask {
                 + "                    vec2 " + p + "Off = vec2(cos(" + p + "A), sin(" + p + "A)) * " + p + "Rad;\n"
                 + "                    " + p + "Off.x *= " + p + "Size.y / max(" + p + "Size.x, 1.0);\n"
                 + "                    " + p + "Tot += 1.0;\n"
-                + "                    " + p + "In += texture(" + sampler + ", " + p + "Uv + " + p + "Off).r > 0.5 ? 1.0 : 0.0;\n"
+                + "                    " + p + "Hit += texture(" + sampler + ", " + p + "Uv + " + p + "Off).r > 0.5 ? 1.0 : 0.0;\n"
                 + "                }\n"
                 + "            }\n"
-                + "            float " + p + "D = " + p + "Tot > 0.0 ? " + p + "In / " + p + "Tot : 1.0;\n"
+                + "            float " + p + "D = " + p + "Tot > 0.0 ? " + p + "Hit / " + p + "Tot : 1.0;\n"
                 + "            if (" + p + "D < 1.0 - " + p + "S.g) " + inside + " = false;\n"
                 + "        }\n";
     }
