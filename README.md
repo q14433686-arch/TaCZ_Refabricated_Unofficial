@@ -14,7 +14,7 @@
 的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4-snapshot-4 Fabric**。直接上游的版本号为
 `0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R1`**。
 
-> **26.4-snapshot-4 实验版，未发布，尚待编译与实机验证。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
+> **26.4-snapshot-4 实验版，未正式发布，[Java 25 完整构建已通过](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49019444321)，尚待实机验证。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
 > 旧版 1.1.8 的进世界记录不代表本版已验证。
 > 移植与验证记录见 [`docs/PORT_26_4_SNAPSHOT_4.md`](docs/PORT_26_4_SNAPSHOT_4.md)。
 

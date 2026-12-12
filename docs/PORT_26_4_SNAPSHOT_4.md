@@ -7,7 +7,11 @@ resource and unit-test delta from `047fe17` to `31ebae5` on top of PR #108.
 Keep the snapshot client registries, borrowed texture handles and sound selection API.
 The built-in pack and converter use Loader's normalized `26.4-alpha.4`, not `26.3`.
 The 26.3 GameTest environment and runtime overrides were not imported.
-Build and runtime verification are pending for 1.2.0.
+[Java 25 CI at `64373a2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49019444321)
+passed `./gradlew build` including unit tests, mixin class inventory and language key parity.
+`python3 scripts/verify_120_resources.py` verified 4,176 bundled files and 229 indexes;
+246 known upstream reference gaps match the checked-in baseline. No client, dedicated
+server or shader runtime validation has been performed for this build.
 Upstream target is the existing `26.4` branch. Original Snapshot 3 port notes and
 historical verification remain in [PORT_26_4_SNAPSHOT_3.md](PORT_26_4_SNAPSHOT_3.md).
 
