@@ -238,10 +238,10 @@ public class CreativePackFilters {
                                 @Nullable Identifier logo, List<ItemStack> items) {
     }
 
-    private class ScrollButton extends Button {
+    private class ScrollButton extends FlatColorButton {
         private ScrollButton(int x, int y, int direction) {
             super(x, y, 20, 12, Component.literal(direction < 0 ? "▲" : "▼"),
-                    button -> scrollPacks(direction), DEFAULT_NARRATION);
+                    button -> scrollPacks(direction));
             setTooltip(Tooltip.create(Component.translatable(direction < 0
                     ? "gui.tacz.creative_pack_filter.previous" : "gui.tacz.creative_pack_filter.next")));
         }
