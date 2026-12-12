@@ -1,6 +1,8 @@
 package com.tacz.guns.resource;
 
 import com.google.gson.Gson;
+import com.tacz.guns.resource.convert.PackConversionRules;
+import com.tacz.guns.resource.convert.UniversalPackConverter;
 import net.fabricmc.loader.api.Version;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -33,6 +35,16 @@ class GunPackOverlayTest {
               {"directory":"wrong","minecraft":"[1.21.1]"},
               {"directory":"late","minecraft":">=26.1 <27"}]}}
             """;
+
+    @Test void bundledPackAndConverterUseLoaderSnapshotVersion() throws Exception {
+        var version = Version.parse(UniversalPackConverter.TARGET);
+        var pack = GunPackLoader.readMeta(Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun"));
+        var required = pack.getDependencies().get("minecraft");
+        assertTrue(GunPackVersions.matches(required, version));
+        assertFalse(GunPackVersions.matches(required, Version.parse("26.3")));
+        assertFalse(GunPackVersions.matches(required, Version.parse("26.4")));
+        assertNotNull(PackConversionRules.defaults());
+    }
 
     @Test void compatibilityNoticeOnlyForMismatchWithoutMatchingOverlay() throws Exception {
         var v=Version.parse("26.4-alpha.4");

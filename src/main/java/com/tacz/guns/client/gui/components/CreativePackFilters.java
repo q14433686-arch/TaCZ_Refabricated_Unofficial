@@ -39,8 +39,8 @@ public class CreativePackFilters {
     private final Map<CreativeModeTab, String> selections = new IdentityHashMap<>();
     private final List<PackFilterButton> buttons = new ArrayList<>();
     private final List<FilterOption> options = new ArrayList<>();
-    private Button previousButton;
-    private Button nextButton;
+    private ScrollButton previousButton;
+    private ScrollButton nextButton;
     private CreativeModeTab currentTab;
     private Collection<ItemStack> sourceItems;
     private long packInfoVersion = -1;
@@ -63,12 +63,8 @@ public class CreativePackFilters {
             buttons.add(button);
             add.accept(button);
         }
-        previousButton = Button.builder(Component.literal("▲"), button -> scrollPacks(-1))
-                .bounds(left - 24, top - 3, 20, 12)
-                .tooltip(Tooltip.create(Component.translatable("gui.tacz.creative_pack_filter.previous"))).build();
-        nextButton = Button.builder(Component.literal("▼"), button -> scrollPacks(1))
-                .bounds(left - 24, top + 127, 20, 12)
-                .tooltip(Tooltip.create(Component.translatable("gui.tacz.creative_pack_filter.next"))).build();
+        previousButton = new ScrollButton(left - 24, top - 3, -1);
+        nextButton = new ScrollButton(left - 24, top + 127, 1);
         add.accept(previousButton);
         add.accept(nextButton);
         updateTab(tab, true);
@@ -143,8 +139,8 @@ public class CreativePackFilters {
         currentTab = null;
         sourceItems = null;
         buttons.forEach(button -> button.setOption(null));
-        previousButton.visible = nextButton.visible = false;
-        previousButton.active = nextButton.active = false;
+        previousButton.update(false, false);
+        nextButton.update(false, false);
     }
 
     /**
@@ -220,9 +216,9 @@ public class CreativePackFilters {
             int optionIndex = packScroll + i;
             buttons.get(i).setOption(optionIndex < options.size() ? options.get(optionIndex) : null);
         }
-        previousButton.visible = nextButton.visible = maxScroll() > 0;
-        previousButton.active = packScroll > 0;
-        nextButton.active = packScroll < maxScroll();
+        int max = maxScroll();
+        previousButton.update(max > 0, packScroll > 0);
+        nextButton.update(max > 0, packScroll < max);
     }
 
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -240,6 +236,20 @@ public class CreativePackFilters {
 
     private record FilterOption(@Nullable String namespace, Component name, ItemStack icon,
                                 @Nullable Identifier logo, List<ItemStack> items) {
+    }
+
+    private class ScrollButton extends Button {
+        private ScrollButton(int x, int y, int direction) {
+            super(x, y, 20, 12, Component.literal(direction < 0 ? "▲" : "▼"),
+                    button -> scrollPacks(direction), DEFAULT_NARRATION);
+            setTooltip(Tooltip.create(Component.translatable(direction < 0
+                    ? "gui.tacz.creative_pack_filter.previous" : "gui.tacz.creative_pack_filter.next")));
+        }
+
+        private void update(boolean shown, boolean enabled) {
+            visible = shown;
+            active = shown && enabled;
+        }
     }
 
     private class PackFilterButton extends Button {

@@ -141,7 +141,9 @@ public final class SurfaceLights {
      * standard explosion visuals qualify (not arbitrary explosion-looking particle children). */
     public static void explosion(ClientboundExplodePacket packet) {
         if (!RenderConfig.EXPLOSION_SURFACE_LIGHT.get() || !ready()) return;
-        var kind=packet.explosionParticle().getType();
+        var particle = packet.explosionParticle().orElse(null);
+        if (particle == null) return;
+        var kind = particle.getType();
         if (kind!=ParticleTypes.EXPLOSION && kind!=ParticleTypes.EXPLOSION_EMITTER) return;
         if (!(packet.radius()>0) || !Float.isFinite(packet.radius()) || !nearBlast(packet.center())) return;
         explosionEvents++;
