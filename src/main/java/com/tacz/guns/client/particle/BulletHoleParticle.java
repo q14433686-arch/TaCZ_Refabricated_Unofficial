@@ -2,6 +2,11 @@ package com.tacz.guns.client.particle;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.config.client.RenderConfig;
+import com.tacz.guns.client.resource.GunDisplayInstance;
+import com.tacz.guns.client.resource.index.ClientAmmoIndex;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import javax.annotation.Nullable;
 import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.particles.BulletHoleOption;
 import net.fabricmc.api.EnvType;
@@ -17,10 +22,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -31,40 +38,44 @@ import org.joml.Quaternionf;
  */
 public class BulletHoleParticle extends SingleQuadParticle {
     private final Direction direction;
+    private final float surfaceOffset;
     private final BlockPos pos;
     private int uOffset;
     private int vOffset;
     private float textureDensity;
 
     public BulletHoleParticle(ClientLevel world, double x, double y, double z, Direction direction, BlockPos pos, String ammoId, String gunId, String gunDisplayId) {
+        this(world, x, y, z, direction, pos, ImpactStyle.resolve(ammoId, gunId, gunDisplayId));
+    }
+
+    private BulletHoleParticle(ClientLevel world, double x, double y, double z, Direction direction, BlockPos pos, ImpactStyle style) {
         super(world, x, y, z, getSpriteForPos(pos));
         this.direction = direction;
+        this.surfaceOffset = this.random.nextFloat() * .005f + .005f;
         this.pos = pos;
         this.lifetime = this.getLifetimeFromConfig(world);
         this.hasPhysics = false;
         this.gravity = 0.0F;
         this.quadSize = 0.05F;
-
-        BlockState state = world.getBlockState(pos);
-        if (state.is(ModBlocks.TARGET) || shouldRemove()) {
-            this.remove();
-        }
-        TimelessAPI.getGunDisplay(Identifier.parse(gunDisplayId), Identifier.parse(gunId)).ifPresent(gunIndex -> {
-            float[] gunTracerColor = gunIndex.getTracerColor();
-            if (gunTracerColor != null) {
-                this.rCol = gunTracerColor[0];
-                this.gCol = gunTracerColor[1];
-                this.bCol = gunTracerColor[2];
-            } else {
-                TimelessAPI.getClientAmmoIndex(Identifier.parse(ammoId)).ifPresent(ammoIndex -> {
-                    float[] ammoTracerColor = ammoIndex.getTracerColor();
-                    this.rCol = ammoTracerColor[0];
-                    this.gCol = ammoTracerColor[1];
-                    this.bCol = ammoTracerColor[2];
-                });
-            }
-        });
+        if (!style.decal() || world.getBlockState(pos).is(ModBlocks.TARGET) || shouldRemove()) remove();
+        float[] color = style.gun == null ? null : style.gun.getTracerColor();
+        if (color == null && style.ammo != null) color = style.ammo.getTracerColor();
+        if (color != null) setColor(color[0], color[1], color[2]);
         this.alpha = 0.9F;
+    }
+
+    private record ImpactStyle(@Nullable ClientAmmoIndex ammo, @Nullable GunDisplayInstance gun) {
+        static ImpactStyle resolve(String ammo, String gun, String display) {
+            var a = Identifier.tryParse(ammo);
+            var g = Identifier.tryParse(gun);
+            return new ImpactStyle(a == null ? null : TimelessAPI.getClientAmmoIndex(a).orElse(null),
+                    g == null ? null : TimelessAPI.getGunDisplay(Identifier.tryParse(display), g).orElse(null));
+        }
+
+        boolean decal() {
+            Boolean override = gun == null ? null : gun.getBulletHoleEnabled();
+            return override != null ? override : ammo == null || ammo.isBulletHoleEnabled();
+        }
     }
 
     private static TextureAtlasSprite getSpriteForPos(BlockPos pos) {
@@ -131,7 +142,7 @@ public class BulletHoleParticle extends SingleQuadParticle {
      * this.extractRotatedQuad(state, quaternion, red, green, blue, alphaFade);
      * </pre>
      *
-     * <p>看起来像是"传旋转 + 颜色"，但 26.2 的 {@code SingleQuadParticle} 里<b>没有</b>
+     * <p>看起来像是"传旋转 + 颜色"，但 {@code SingleQuadParticle} 里<b>没有</b>
      * 接收颜色的重载（反编译确认，只有三个）：</p>
      * <pre>
      * extractRotatedQuad(QuadParticleRenderState, Camera, Quaternionf, float partialTick)
@@ -147,9 +158,16 @@ public class BulletHoleParticle extends SingleQuadParticle {
      * 随着 {@code colorPercent} 衰减到 0，坐标也趋近摄像机原点，
      * 视觉上就是"逐渐变大后消失"，生命周期约 60 tick ≈ 3 秒 —— 与反馈逐条吻合。</p>
      *
-     * <p>正确做法：用带 Camera 的重载，让父类自己算出相机相对坐标；
+     * <p>正确做法：位置必须是相机相对坐标（无额外偏移时可用带 Camera 的重载）；
      * 颜色则通过 {@code rCol/gCol/bCol/alpha} 字段传递（父类 {@code extractRotatedQuad}
      * 内部用 {@code ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol)} 取值）。</p>
+     *
+     * <p>弹孔朝向修复同步自姊妹仓 TaCZ_Renovated 26.3 的 9e2ad58f0a97（经 26.2 R3-hotfix3 回移后
+     * 于 2026-10-21 同步回本线）：{@code Direction#getRotation()} 把局部 +Y 转到命中面法线，
+     * 但 {@code QuadParticleRenderState} 从 XY 平面四角（局部 +Z 法线）生成顶点。
+     * 因此先做 Rx(-90°) 的 +Z→+Y 基变换，末尾 Rz(180°) 保留原 XZ 四边形的 UV 走向。
+     * 原实现局部 Y 的 0.01×quadSize 防 z-fighting 偏移，改为沿命中面法线移动位置，
+     * 再把显式计算的相机相对坐标传入六参数重载，不能把颜色当成坐标。</p>
      */
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partialTicks) {
@@ -174,9 +192,16 @@ public class BulletHoleParticle extends SingleQuadParticle {
         this.bCol = baseB * colorPercent;
         this.alpha = baseA * fade;
         try {
-            // 使用方向四元数旋转四边形；位置交给带 Camera 的重载计算。
-            Quaternionf quaternion = this.direction.getRotation();
-            this.extractRotatedQuad(state, camera, quaternion, partialTicks);
+            // Direction 的局部 +Y 法线约定 → vanilla XY 四边形的局部 +Z 法线约定。
+            // 右乘基变换；Rz(180°) 对齐原 XZ 四边形的 UV 走向。
+            Quaternionf quaternion = this.direction.getRotation()
+                    .mul(new Quaternionf().rotationX(-Mth.HALF_PI).rotateZ(Mth.PI));
+            float offset = this.surfaceOffset;
+            Vec3 camPos = camera.position();
+            float x = (float) (Mth.lerp(partialTicks, this.xo, this.x) - camPos.x()) + this.direction.getStepX() * offset;
+            float y = (float) (Mth.lerp(partialTicks, this.yo, this.y) - camPos.y()) + this.direction.getStepY() * offset;
+            float z = (float) (Mth.lerp(partialTicks, this.zo, this.z) - camPos.z()) + this.direction.getStepZ() * offset;
+            this.extractRotatedQuad(state, quaternion, x, y, z, partialTicks);
         } finally {
             this.rCol = baseR;
             this.gCol = baseG;
@@ -196,32 +221,60 @@ public class BulletHoleParticle extends SingleQuadParticle {
     }
 
     private boolean shouldRemove() {
-        final BlockState blockState = this.level.getBlockState(this.pos);
+        return !attached(level, pos, x, y, z);
+    }
+
+    private static boolean attached(ClientLevel level, BlockPos pos, double x, double y, double z) {
+        final BlockState blockState = level.getBlockState(pos);
         if (blockState.isAir()) {
-            return true;
+            return false;
         } else {
             // 阻止弹孔在与方块不构成有效附着时继续渲染
-            VoxelShape shape = blockState.getCollisionShape(this.level, this.pos);
+            VoxelShape shape = blockState.getCollisionShape(level, pos);
             if (shape.isEmpty()) {
-                return true;
+                return false;
             }
             AABB baseBlockBoundingBox = shape.bounds();
-            AABB blockBoundingBox = baseBlockBoundingBox.move(this.pos);
+            AABB blockBoundingBox = baseBlockBoundingBox.move(pos);
             boolean intersects = blockBoundingBox.intersects(
-                    this.x - 0.1, this.y - 0.1, this.z - 0.1,
-                    this.x + 0.1, this.y + 0.1, this.z + 0.1);
-            return !intersects;
+                    x - 0.1, y - 0.1, z - 0.1,
+                    x + 0.1, y + 0.1, z + 0.1);
+            return intersects;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BulletHoleOption> {
-        public Provider() {
+        private final java.util.Set<SoundEvent> soundsThisTick = new java.util.HashSet<>();
+        private long lastTick = Long.MIN_VALUE;
+        private java.lang.ref.WeakReference<ClientLevel> lastLevel = new java.lang.ref.WeakReference<>(null);
+
+        private void playStep(ClientLevel level, BlockState state, Vec3 at) {
+            var player = Minecraft.getInstance().player;
+            if (player == null || player.distanceToSqr(at) > 64 * 64) return;
+            if (level != lastLevel.get() || level.getGameTime() != lastTick) {
+                lastTick = level.getGameTime();
+                lastLevel = new java.lang.ref.WeakReference<>(level);
+                soundsThisTick.clear();
+            }
+            var sound = state.getSounds(level).stepSound().map(net.minecraft.core.Holder::value).orElse(null);
+            if (sound != null && soundsThisTick.add(sound)) level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.BLOCKS,
+                    0.6F, 0.9F + level.getRandom().nextFloat() * 0.2F, false);
         }
 
         @Override
         public BulletHoleParticle createParticle(@NotNull BulletHoleOption option, @NotNull ClientLevel world, double x, double y, double z, double pXSpeed, double pYSpeed, double pZSpeed, RandomSource random) {
-            return new BulletHoleParticle(world, x, y, z, option.getDirection(), option.getPos(), option.getAmmoId(), option.getGunId(), option.getGunDisplayId());
+            var pos = option.getPos();
+            var state = world.getBlockState(pos);
+            if (state.is(ModBlocks.TARGET) || !attached(world, pos, x, y, z)) return null;
+            var style = ImpactStyle.resolve(option.getAmmoId(), option.getGunId(), option.getGunDisplayId());
+            var hit = new Vec3(x, y, z);
+            // Keep the existing network codec and the server's separate incendiary particle. A
+            // disabled decal must not suppress sound, fragments or a pack's custom impact effect.
+            HitSurfaceParticleSpawner.spawn(world, hit, option.getDirection(), state, style.ammo, style.gun, option.isIncendiary());
+            playStep(world, state, hit);
+            return style.decal() && RenderConfig.BULLET_HOLE_PARTICLE_LIFE.get() > 0
+                    ? new BulletHoleParticle(world, x, y, z, option.getDirection(), pos, style) : null;
         }
     }
 }

@@ -93,6 +93,8 @@ public final class ScopeMaskTarget {
                 target = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);
                 lastWidth = w;
                 lastHeight = h;
+                // 已排队的镜身 draw 仍会经 TextureManager 取句柄里的 view：立刻改指新纹理。
+                ScopeMaskTextureHandle.retarget(target);
             }
             return target;
         } catch (Exception e) {

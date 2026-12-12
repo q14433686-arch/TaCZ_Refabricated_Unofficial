@@ -29,12 +29,28 @@ public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         boolean apply = FabricLoader.getInstance().isModLoaded("iris");
+        // Iris 1.12.x（26.3-new）专用钩子：老版本里同名类/方法签名不同，必须按渲染器代际闸住。
+        if (apply && (mixinClassName.endsWith(".IrisWorldShaderMixin")
+                || mixinClassName.endsWith(".IrisProgramSamplersMixin")
+                || mixinClassName.endsWith(".IrisWorldRenderPassGuardMixin")
+                || mixinClassName.endsWith(".IrisForwardingRenderPassGuardMixin"))) {
+            apply = isIris112Renderer();
+            LOGGER.info("[TACZ Scope] Iris 1.12 renderer mixin {}: apply={}", mixinClassName, apply);
+            return apply;
+        }
         if (!loggedDecision) {
             loggedDecision = true;
             LOGGER.info("[TACZ Scope] Iris compat mixin decision: apply={}, firstMixin={}, firstTarget={}",
                     apply, mixinClassName, targetClassName);
         }
         return apply;
+    }
+
+    /** 按资源探测，不加载 Iris 类（mixin 阶段加载目标包里的类会破坏后续变换）。 */
+    private static boolean isIris112Renderer() {
+        ClassLoader loader = IrisCompatMixinPlugin.class.getClassLoader();
+        return loader.getResource("net/irisshaders/iris/targets/WorldRenderTargets.class") != null
+                && loader.getResource("net/irisshaders/iris/pipeline/transform/WorldShaderTransformer.class") != null;
     }
 
     @Override

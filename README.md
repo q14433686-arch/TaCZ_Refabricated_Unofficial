@@ -12,11 +12,10 @@
 
 本分支把 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)
 的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4-snapshot-4 Fabric**。直接上游的版本号为
-`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.1.8+fabric.26.4.R1`**。
+`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R1`**。
 
-> **本分支是 26.4-snapshot-4 实验性移植，尚未发布。** 基于 `26.3` 分支；
-> Snapshot 4 build and client initialization passed; the contributor confirmed world entry and stable operation.
-> Gameplay, dedicated servers, shaders and optional integrations still need testing.
+> **26.4-snapshot-4 实验版，未发布，尚待编译与实机验证。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
+> 旧版 1.1.8 的进世界记录不代表本版已验证。
 > 移植与验证记录见 [`docs/PORT_26_4_SNAPSHOT_4.md`](docs/PORT_26_4_SNAPSHOT_4.md)。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
@@ -29,8 +28,8 @@
 
 | Minecraft | 源码分支 |
 |---|---|
-| **26.4-snapshot-4**（实验性，无 Release） | 当前工作分支 `port/26.4-snapshot-3` (PR #108 targets `26.4`) |
-| **26.3**（移植中，无构建） | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) |
+| **26.4-snapshot-4**（实验性，无 Release） | `26.4` · 1.2.0 R1 |
+| **26.3**（[1.2.0 R1-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX-2)） | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) |
 | **26.2** | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) |
 | **26.1.2** | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) |
 | **1.21.11** | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) |
@@ -52,7 +51,7 @@
 | Java | **25+** |
 | Fabric API | 需要安装；R1 构建使用 **0.162.3+26.4** |
 | Forge Config API Port | **26.3.0 (experimental; requires the dependency override below)** |
-| 本 mod | **`1.1.8+fabric.26.4.R1`** |
+| 本 mod | **`1.2.0+fabric.26.4.R1`** |
 
 这里只提供 Fabric 构建，不能与 Forge / NeoForge 版 TaCZ 或 LRTactical 混装。
 
@@ -62,6 +61,7 @@ R1 暂时继承以下 26.3 可选集成编译依赖（并非硬依赖）；尚�
 |---|---|---|
 | JEI | 编译 pin **31.8.0.48**（beta） | 内置 Ammo Query 与工作台类别 |
 | REI | 编译 pin **26.3.823**（+ Architectury **22.0.3**） | 内置 Ammo Query 与工作台类别 |
+| Controllable | 编译 pin **0.26.2+26.3** | 可选手柄集成，未随包分发 |
 | Zoomify | 编译 pin **2.16.3+26.3** | 开镜时按缩放倍率修正 FOV |
 | Shoulder Surfing Reloaded | 编译 pin **26.3-5.2.0+fabric** | 第三人称肩视准星与举枪状态兼容 |
 | Carry On | 建议 **>=2.12.0**（26.3 正式版） | A/B/C 多格工作台的搬运兼容 |
@@ -81,7 +81,7 @@ R1 暂时继承以下 26.3 可选集成编译依赖（并非硬依赖）；尚�
 - 远程枪包同步完成后合并请求并刷新已安装的 recipe viewer，避免首轮注册早于网络 cache 时
   显示陈旧类别/查询数据。
 
-**26.3 R1-hotfix**（移植基线）的变更清单见 [`docs/CHANGELOG_26_3_R1.md`](docs/CHANGELOG_26_3_R1.md)：
+**26.3 R1-hotfix**（旧版 1.1.8 历史基线）的变更清单见 [`docs/CHANGELOG_26_3_R1.md`](docs/CHANGELOG_26_3_R1.md)：
 渲染底层 renderpearl 迁移、第一人称拆分、shaderc 着色器、Iris 26.3 裁剪判定重做、26.3 战利品表/配方 codec/
 配方同步行为修复，以及 REI / Zoomify / Shoulder Surfing Reloaded / Carry On 26.3 兼容恢复。以下为 26.2 线的历史 release 摘要
 （26.2 R2 详情见 [`docs/archive/CHANGELOG_26_2_R2.md`](docs/archive/CHANGELOG_26_2_R2.md)）：
@@ -278,7 +278,7 @@ ScopePipAllowShaderPacks = true   # 默认 false 是保守默认，不是已知�
 4. 把三个 mod 的 `.jar` 放入 `.minecraft/mods/`；
 5. 启动游戏。第三方枪包按下一节安装。
 
-不要只看文件名中的 `1.1.8`：还必须核对 Minecraft 版本与加载器。
+不要只看文件名中的 `1.2.0`：还必须核对 Minecraft 版本与加载器。
 
 ---
 
@@ -332,7 +332,7 @@ gunpack.meta.json
 
 ### 版本约束
 
-枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.1.8`
+枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.2.0`
 作为 SemVer 核心，`+fabric.26.4.R1` 是构建元数据，不参与 Fabric 的版本先后比较。
 一个枪包最终是否通过检查，仍取决于它写下的完整谓词，不能笼统理解为“所有旧包都兼容”。
 

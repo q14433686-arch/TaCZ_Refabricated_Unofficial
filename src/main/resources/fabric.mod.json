@@ -7,7 +7,7 @@
   ],
   "version": "${version}",
   "name": "[UNOFFICIAL] TaCZ Refabricated (26.4 Snapshot 4 R1)",
-  "description": "Unofficial Fabric port of Timeless & Classics Guns: Zero, based on upstream 1.1.8-hotfix and the 26.3 branch. Targets Minecraft 26.4-snapshot-4. Experimental snapshot port: Snapshot 4 build and client initialization verified; the contributor confirmed world entry and stable operation; gameplay, dedicated servers and optional integrations need further testing. Forge Config API Port 26.3.0 currently requires a Minecraft dependency override. Not affiliated with or endorsed by the TACZ Dev Team. The 1.1.8 SemVer core preserves existing gun-pack version requirements.",
+  "description": "An unofficial Fabric port of Timeless & Classics Guns: Zero for Minecraft 26.4-snapshot-4 (experimental). Includes selected features from upstream TaCZ 1.2.0-hotfix; compatibility with individual gun packs varies. Not affiliated with or endorsed by the TACZ Dev Team. Build: ${version}.",
   "authors": [
     "Sh1roCu"
   ],

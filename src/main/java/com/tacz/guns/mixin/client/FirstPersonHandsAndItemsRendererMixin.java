@@ -7,6 +7,7 @@ import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat;
 import com.tacz.guns.compat.iris.IrisCompat;
+import com.tacz.guns.compat.ysm.YsmCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -161,6 +162,15 @@ public class FirstPersonHandsAndItemsRendererMixin {
             return;
         }
 
+        // 【YSM 适配】外部渲染器（Yes Steve Model）声明「这一帧的枪我自己画」时不重复提交。
+        // YSM 在玩家模型定位点（tac_pistol / tac_rifle）上用 ItemRenderer#renderStatic 画枪；
+        // 若它的第一人称手臂接管没有取消掉 vanilla 的 submitArmWithItem，就会与本视模叠成两把枪。
+        // 该标志默认 false，只有 YSM 主动调用 YsmCompat.setExternalGunRender(true) 时才生效，
+        // 且每个客户端 tick 结束都会被复位 —— 没有调用方时行为与改动前完全一致。
+        if (YsmCompat.isExternalGunRenderActive()) {
+            return;
+        }
+
         // 【光影枪身闪烁 · 实验开关】Iris 26.x HandRenderer 一帧跑两遍手部 pass：
         // renderSolid（→ gbuffers_hand）与 renderTranslucent（→ gbuffers_hand_water）。
         // Iris 对实心物品的半透明遍取消放在 submitArmWithItem 的 HEAD
@@ -172,9 +182,14 @@ public class FirstPersonHandsAndItemsRendererMixin {
         // 开启后：视模只提交实心遍，复刻 Iris 对普通实心物品的语义；
         // 枪口火光/抛壳/掩码登记均在实心遍完成（它们本就指派到 HAND program），
         // 画中画（PIP）在掩码之后合成，不依赖半透明遍的枪身提交。
-        if (RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null && RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
-                && IrisCompat.isHandRendererActive()
-                && !IrisCompat.isHandRenderingSolid()) {
+        // 【2026-12 · Iris 1.12.x】该遍在 Iris 1.12+ 上已不是「画两遍」的画质问题而是崩溃：
+        // WorldRenderTargets 按 phase 校验 program，钉在 HAND（常量 HAND_CUTOUT）上的
+        // TACZ 自建管线在半透明 phase 没有 attachment group →
+        // "no attachment group for hand_cutout"。因此在这类 Iris 上无视配置项强制跳过。
+        if (IrisCompat.isHandRendererActive()
+                && !IrisCompat.isHandRenderingSolid()
+                && (IrisCompat.irisEnforcesPerPhaseAttachments()
+                    || (RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null && RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()))) {
             return;
         }
 
