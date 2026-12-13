@@ -1,7 +1,6 @@
 package com.tacz.guns.client.renderer.crosshair;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -44,6 +43,6 @@ record RingBand(Matrix3x2f pose, float ix, float iy, float ox, float oy, int col
         }
     }
 
-    @Override public RenderPipeline pipeline() { return GuiPipeline.DEFAULT; }
+    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
     @Override public TextureSetup textureSetup() { return TextureSetup.noTexture(); }
 }

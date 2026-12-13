@@ -201,7 +201,9 @@ public final class ScopePipRenderer {
         if (cached != null) return cached;
         var samplers = BindGroupLayout.builder().withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
         if (lens) samplers.withUniform("HeatSampler", UniformType.COMBINED_IMAGE_SAMPLER);
-        var builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+        var builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withDepthStencilState(Optional.empty()).withCull(false)
+                .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES)
                 .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID,
                         lens ? "pipeline/scope_lens_composite" : "pipeline/scope_pip_composite"))
                 .withVertexShader("core/screentriangle")
@@ -209,7 +211,7 @@ public final class ScopePipRenderer {
                 .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
                 .withBindGroupLayout(samplers.build())
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR));
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR));
         if (lens) return lensPipeline = builder.withShaderDefine("TACZ_SCOPE_LENS").build();
         return compositePipeline = builder.build();
     }
@@ -231,7 +233,7 @@ public final class ScopePipRenderer {
     /** PIP 合成管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
         try {
-            ScopePipelinePrewarm.touch(compositePipeline(false));
+            ScopePipelinePrewarm.touch(compositePipeline(false), RenderPassLayouts.COLOR_ONLY.subpass(0));
         } catch (Throwable ignored) {
             // compositePipeline 是刻意懒构建的（类注释 188 行一带）：构建失败交给
             // 原 catch 路径自我停用，预热本身也必须哑巴。

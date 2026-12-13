@@ -11,8 +11,8 @@ import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
+import com.tacz.guns.client.render.OitMaterials;
+import com.tacz.guns.client.render.OitMaterials.Stages;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -52,8 +52,8 @@ public final class IlluminatedMaterials {
     private static Body classify(RenderType original, Identifier texture) {
         if (texture == null) return null;
         boolean outline = original.outline().isPresent();
-        if (original.pipeline() == RenderPipelines.ENTITY_CUTOUT && original == RenderTypes.entityCutout(texture, outline)) return Body.CUTOUT;
-        if (original.pipeline() == RenderPipelines.ENTITY_TRANSLUCENT && original == RenderTypes.entityTranslucent(texture, outline)) return Body.TRANSLUCENT;
+        if (original == RenderTypes.entityCutout(texture, outline)) return Body.CUTOUT;
+        if (original == RenderTypes.entityTranslucent(texture, outline)) return Body.TRANSLUCENT;
         return ScopeBodyRenderTypes.isClippedBody(original, texture) ? Body.CLIPPED : null;
     }
 
@@ -66,18 +66,19 @@ public final class IlluminatedMaterials {
     /** The preview collector changes cutout to translucent. Keep the illuminated variant there too. */
     public static RenderType preview(RenderType original, Identifier texture) {
         RenderType translucent = RenderTypes.entityTranslucent(texture);
-        return PIPELINES.containsValue(original.pipeline()) ? forBody(translucent, false) : translucent;
+        return TYPES.containsValue(original) ? forBody(translucent, false) : translucent;
     }
 
     private static RenderType create(Key key) {
-        var setup = RenderSetup.builder(PIPELINES.computeIfAbsent(key.pass, IlluminatedMaterials::pipeline))
+        var setup = OitMaterials.setup(PIPELINES.computeIfAbsent(key.pass, IlluminatedMaterials::pipeline),
+                    key.pass.body == Body.TRANSLUCENT ? Translucent.OIT : null)
                 .withTexture("Sampler0", key.texture).useOverlay().useLightmap();
         if (key.pass.body == Body.CLIPPED) {
             setup.withTexture(ScopeBodyRenderTypes.maskSamplerName(), ScopeMaskTextureHandle.ID);
         } else {
             setup.affectsCrumbling();
             if (key.outline) setup.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
-            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload().setOitPipelines(Translucent.OIT);
+            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload();
         }
         return RenderType.create("tacz_illuminated_body", setup.createRenderSetup());
     }
@@ -86,7 +87,7 @@ public final class IlluminatedMaterials {
         boolean clipped = pass.body == Body.CLIPPED;
         String name = (clipped ? "scope_body_illuminated" : "illuminated_" + (pass.body == Body.TRANSLUCENT ? "translucent" : "cutout"))
                 + (pass.hand ? "_hand" : "_world");
-        var builder = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
                 .withLocation(Identifier.fromNamespaceAndPath("tacz", "pipeline/" + name))
                 .withShaderDefine("ALPHA_CUTOUT", .1f).withShaderDefine("NO_CARDINAL_LIGHTING")
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withCull(false)
@@ -103,13 +104,8 @@ public final class IlluminatedMaterials {
     }
 
     private static final class Translucent {
-        // Alpha and depth stages do not shade colours. Only replace the accumulation stage.
-        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
-                RenderPipelines.OIT_ENTITY.transmittancePipeline(),
-                RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET, RenderPipelines.OIT_ACCUMULATE_SNIPPET)
-                        .withLocation(Identifier.fromNamespaceAndPath("tacz", "pipeline/oit_illuminated_body"))
-                        .withCull(false).withShaderDefine("NO_CARDINAL_LIGHTING")
-                        .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(BindGroupLayouts.SAMPLER2).build());
+        private static final Stages OIT = OitMaterials.build("illuminated_body",
+                OitMaterials.entityBase(false, .1f).withShaderDefine("NO_CARDINAL_LIGHTING"), true, true);
     }
 
     public static void clearTextures() { TYPES.clear(); }

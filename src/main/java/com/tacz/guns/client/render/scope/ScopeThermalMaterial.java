@@ -1,12 +1,12 @@
 package com.tacz.guns.client.render.scope;
 
+import com.tacz.guns.client.render.OitMaterials;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -61,7 +61,7 @@ final class ScopeThermalMaterial {
     private static boolean loggedBiased, loggedShifted;
 
     private static RenderPipeline coverage(String location, String vertexShader, boolean faceShift, DepthStencilState depth) {
-        var builder = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET);
+        var builder = RenderPipeline.builder(OitMaterials.ENTITY);
         if (!"tacz:core/scope_body".equals(vertexShader)) builder.withShaderDefine("THERMAL_DEPTH_NUDGE");
         if (faceShift) {
             builder.withShaderDefine("THERMAL_FACE_SHIFT");
@@ -125,7 +125,7 @@ final class ScopeThermalMaterial {
                     case PACK -> "tacz_thermal_coverage_biased";
                     case PACK_SHIFTED_FACE -> "tacz_thermal_coverage_shifted";
                 },
-                RenderSetup.builder(switch (key.variant()) {
+                RenderSetup.nonOitBuilder(switch (key.variant()) {
                     case NATIVE -> COVERAGE;
                     case PACK -> COVERAGE_BIASED;
                     case PACK_SHIFTED_FACE -> COVERAGE_SHIFTED;

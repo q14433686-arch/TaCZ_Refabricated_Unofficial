@@ -133,7 +133,7 @@ public final class ScopeMaskRenderer {
             // （对照 ColorTargetState 的两个构造：单参版是「带 blend」，
             //  三参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
             .withColorTargetState(new ColorTargetState(
-                    Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_ALL))
+                    Optional.empty(), ColorTargetState.WRITE_ALL))
             // 掩码 target 是 useDepth=false 建的 —— 它【没有深度附件】。
             //
             // 这里必须传 Optional.empty() 而不是一个 DepthStencilState 实例。
@@ -292,7 +292,7 @@ public final class ScopeMaskRenderer {
 
     /** 掩码管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
-        ScopePipelinePrewarm.touch(MASK_PIPELINE);
+        ScopePipelinePrewarm.touch(MASK_PIPELINE, RenderPassLayouts.COLOR_ONLY.subpass(0));
     }
 
     public static void setInHandPass(boolean value) {

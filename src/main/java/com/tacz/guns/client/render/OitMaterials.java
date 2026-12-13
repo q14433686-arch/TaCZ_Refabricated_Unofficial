@@ -8,38 +8,12 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.resources.Identifier;
 
-/**
- * OIT ("Improved Transparency") pipeline sets for TaCZ's own blended entity-format materials.
- *
- * <h2>Why every blended world material needs one</h2>
- * With the 26.3 transparency option on, {@code SubmitNodeCollection} routes <b>every</b> submit whose
- * {@code RenderType#hasBlending()} is true (translucent models, custom geometry, ...) into the single
- * {@code oitTranslucent} phase of the level storage. {@code LevelRenderer#executeOit} then draws that phase
- * three times (depth bounds / transmittance / accumulate) through
- * {@code PreparedRenderType#drawFromBufferOit}, which throws
- * {@code IllegalStateException: Render type X does not have OIT pipelines set up} when the render setup
- * has no {@link OitPipelineSet}. The hand/screen storage never enables OIT, so viewmodel-only materials
- * were never affected; world submits (muzzle surface light, third-person flashes, world Snowstorm
- * particles, detached local muzzle effects) were.
- *
- * <h2>Recipe</h2>
- * Mirrors vanilla 26.3 {@code RenderPipelines.OIT_ENTITY_SNIPPET} / {@code OIT_ENERGY_SWIRL}:
- * <ul>
- *   <li>The base snippet must <b>not</b> declare a colour target. {@code RenderPipeline.Builder#withSnippet}
- *       keeps the <i>first</i> colour target it sees, so a base target would override the OIT stage's
- *       float render-target formats.</li>
- *   <li>{@code ALPHA_CUTOUT} is declared exactly once (Guava's ImmutableMap rejects duplicate defines),
- *       which is why the vanilla OIT entity snippet (it already bakes 0.1) is not reused.</li>
- *   <li>Overlay/lightmap samplers are only added to the accumulate stage: the alpha-only stages compile
- *       the vertex shader without {@code Sampler1}/{@code Sampler2}.</li>
- *   <li>Additive materials define {@code OIT_ADDITIVE}: they add {@code rgb * a} during accumulation and
- *       contribute nothing to transmittance - the OIT equivalent of {@code SRC_ALPHA, ONE}.</li>
- * </ul>
- * Both {@code minecraft:core/entity} and {@code tacz:core/scope_body} implement the OIT defines.
- */
+/** Shared 26.4 entity layouts and per-stage transparency pipelines. */
 public final class OitMaterials {
     private static final Identifier ENTITY_SHADER = Identifier.parse("minecraft:core/entity");
     private static final Identifier SCOPE_BODY_SHADER = Identifier.parse("tacz:core/scope_body");
@@ -79,18 +53,40 @@ public final class OitMaterials {
      * @param overlay  the shader samples the overlay texture (i.e. {@code NO_OVERLAY} is not defined)
      * @param lightmap the shader samples the lightmap (i.e. {@code EMISSIVE} is not defined)
      */
-    public static OitPipelineSet build(String name, RenderPipeline.Builder base, boolean overlay, boolean lightmap) {
-        OitPipelineSet set = OitPipelineSet.builder("tacz_" + name, base)
-                .withAccumulateModifier(accumulate -> {
-                    if (overlay) accumulate.withBindGroupLayout(BindGroupLayouts.SAMPLER1);
-                    if (lightmap) accumulate.withBindGroupLayout(BindGroupLayouts.SAMPLER2);
-                })
-                .build();
-        ScopePipelinePrewarm.touch(set.depthBoundsPipeline());
-        ScopePipelinePrewarm.touch(set.transmittancePipeline());
-        ScopePipelinePrewarm.touch(set.accumulatePipeline());
-        return set;
+    public static Stages build(String name, RenderPipeline.Builder base, boolean overlay, boolean lightmap) {
+        var snippet = base.buildSnippet();
+        var pipelines = new java.util.EnumMap<OitStage, RenderPipeline>(OitStage.class);
+        for (var stage : OitStage.values()) {
+            var stageSnippet = switch (stage) {
+                case DEPTH_BOUNDS -> RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
+                case TRANSMITTANCE -> RenderPipelines.OIT_TRANSMITTANCE_SNIPPET;
+                case ACCUMULATE -> RenderPipelines.OIT_ACCUMULATE_SNIPPET;
+            };
+            var builder = RenderPipeline.builder(snippet, stageSnippet).withLocation(Identifier.parse(
+                    "tacz:pipeline/oit_" + stage.name().toLowerCase(java.util.Locale.ROOT) + "_" + name));
+            if (stage == OitStage.ACCUMULATE) {
+                if (overlay) builder.withBindGroupLayout(BindGroupLayouts.SAMPLER1);
+                if (lightmap) builder.withBindGroupLayout(BindGroupLayouts.SAMPLER2);
+            }
+            var pipeline = builder.build();
+            ScopePipelinePrewarm.touch(pipeline, stage.subpass());
+            pipelines.put(stage, pipeline);
+        }
+        return new Stages(pipelines);
     }
+
+    public record Stages(java.util.Map<OitStage, RenderPipeline> pipelines) {}
+
+    public static RenderSetup.RenderSetupBuilder setup(RenderPipeline regular, Stages oit) {
+        // Vanilla requests the regular pipeline with a null stage.
+        return oit == null ? RenderSetup.nonOitBuilder(regular)
+                : RenderSetup.builder(stage -> stage == null ? regular : oit.pipelines().get(stage));
+    }
+
+    public static final RenderPipeline.Snippet ENTITY = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.LIGHTING).withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2).withVertexShader(ENTITY_SHADER).withFragmentShader(ENTITY_SHADER)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS).buildSnippet();
 
     /** Convenience for additive (glow) materials. */
     public static RenderPipeline.Builder additive(RenderPipeline.Builder base) {

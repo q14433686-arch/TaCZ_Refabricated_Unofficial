@@ -78,7 +78,7 @@ public final class ScopeThermalCapture {
         // Exotic model materials may explicitly draw through terrain. Only replay ordinary
         // depth-tested bodies; never turn a see-through material into a heat source.
         if (node instanceof ModelFeatureRenderer.Submit model) {
-            DepthStencilState depth = model.renderType().pipeline().getDepthStencilState();
+            DepthStencilState depth = model.renderType().prepare().pipelineProvider().apply(null).getDepthStencilState();
             if (depth == null || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
                     || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, true))) return;
             node = ScopeThermalMaterial.coverage(model);

@@ -13,7 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
+import com.tacz.guns.client.render.OitMaterials.Stages;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -129,7 +129,7 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderPipeline buildPipeline(String name, boolean mask, boolean invert, boolean emissive) {
-        var builder = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
                 .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/" + name))
                 .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
@@ -210,7 +210,7 @@ public final class ScopeBodyRenderTypes {
             flashTranslucentClippedPipeline("pipeline/scope_flash_translucent_clipped_world");
 
     private static RenderPipeline flashTranslucentClippedPipeline(String path) {
-        return RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        return RenderPipeline.builder(OitMaterials.ENTITY)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, path))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
@@ -307,7 +307,7 @@ public final class ScopeBodyRenderTypes {
      */
 
     private static RenderPipeline finalReticlePipeline(boolean emissive) {
-        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        var b = RenderPipeline.builder(OitMaterials.ENTITY)
                 .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
                 .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
@@ -324,13 +324,13 @@ public final class ScopeBodyRenderTypes {
     private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
     public static RenderType finalReticle(Identifier texture, boolean emissive) {
         return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
-                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                RenderSetup.nonOitBuilder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
                         .withTexture("Sampler0", texture).withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                         .useLightmap().useOverlay().createRenderSetup()));
     }
 
     private static final RenderPipeline FINAL_OCULAR_RING_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            RenderPipeline.builder(OitMaterials.ENTITY)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_final_ocular_ring"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
@@ -529,8 +529,7 @@ public final class ScopeBodyRenderTypes {
         ensureIrisCompatibility();
         return ARM_CACHE.computeIfAbsent(skinTexture,
                 tex -> RenderType.create("tacz_scope_arm_clipped",
-                        RenderSetup.builder(FLASH_TRANSLUCENT_CLIPPED_PIPELINE)
-                                .setOitPipelines(ClippedFlashOit.TRANSLUCENT)
+                        OitMaterials.setup(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, ClippedFlashOit.TRANSLUCENT)
                                 .withTexture("Sampler0", tex)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
@@ -555,9 +554,7 @@ public final class ScopeBodyRenderTypes {
         ensureIrisCompatibility();
         return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
-                        RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                // Also reached by world-space Snowstorm swirls (vanilla path, no Iris pack).
-                                .setOitPipelines(ClippedFlashOit.SWIRL)
+                        OitMaterials.setup(FLASH_SWIRL_CLIPPED_PIPELINE, ClippedFlashOit.SWIRL)
                                 .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
@@ -657,8 +654,8 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker,
-                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
-        var builder = RenderSetup.builder(pipeline)
+                                     @org.jetbrains.annotations.Nullable Stages oit) {
+        var builder = OitMaterials.setup(pipeline, oit)
                 // Sampler0 = 瞄具自身贴图。r52 教训：管线声明的每个 sampler
                 // 都必须在这里绑定，少一个就在 drawIndexed 时抛 Missing sampler。
                 .withTexture("Sampler0", tex);
@@ -672,7 +669,6 @@ public final class ScopeBodyRenderTypes {
             // 管线声明了就必须绑（同一条 r52 教训）。
             builder = builder.withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID);
         }
-        if (oit != null) builder = builder.setOitPipelines(oit);
         return RenderType.create(name,
                 builder
                         // useLightmap/useOverlay 提供 Sampler2/Sampler1，
@@ -688,9 +684,9 @@ public final class ScopeBodyRenderTypes {
      * Lazy holder: built on first use, after this class's mask layout exists.
      */
     private static final class ClippedFlashOit {
-        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
+        static final Stages TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
                 OitMaterials.entityBase(true, 0.1F).withShaderDefine("PER_FACE_LIGHTING"), true, true);
-        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
+        static final Stages SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
                 OitMaterials.additive(OitMaterials.entityBase(true, 0.1F))
                         .withShaderDefine("EMISSIVE").withShaderDefine("NO_OVERLAY")
                         .withShaderDefine("NO_CARDINAL_LIGHTING").withShaderDefine("APPLY_TEXTURE_MATRIX"),

@@ -34,12 +34,15 @@ public final class DisplayRackHighlight {
     private static class Material {
         static final RenderType LINES = create();
         private static RenderType create() {
-            var pipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+            var pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                    .withVertexShader("core/rendertype_lines").withFragmentShader("core/rendertype_lines")
+                    .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.LINES)
                     .withLocation(Identifier.parse("tacz:pipeline/rack_cell_outline"))
                     .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                     .withColorTargetState(ColorTargetState.DEFAULT).build();
             IrisCompat.assignRackOutlinePipeline(pipeline);
-            return RenderType.create("tacz_rack_cell_outline", RenderSetup.builder(pipeline).createRenderSetup());
+            return RenderType.create("tacz_rack_cell_outline", RenderSetup.nonOitBuilder(pipeline).createRenderSetup());
         }
     }
 

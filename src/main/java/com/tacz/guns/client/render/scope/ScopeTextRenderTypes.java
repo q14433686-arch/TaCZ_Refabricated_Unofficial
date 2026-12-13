@@ -100,7 +100,10 @@ public final class ScopeTextRenderTypes {
      * 属于可接受降级 —— 不为极小众场景翻倍管线数量。</p>
      */
     private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
+            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_clipped"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
@@ -117,7 +120,10 @@ public final class ScopeTextRenderTypes {
                     .build();
 
     private static final RenderPipeline FINAL_TEXT_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
+            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_final"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
@@ -176,7 +182,7 @@ public final class ScopeTextRenderTypes {
     private static final Map<Identifier, RenderType> FINAL_PAGE_CACHE = new HashMap<>();
     public static RenderType finalText(Identifier pageId) {
         return FINAL_PAGE_CACHE.computeIfAbsent(pageId, id -> RenderType.create("tacz_scope_text_final",
-                RenderSetup.builder(FINAL_TEXT_PIPELINE).withTexture("Sampler0", id)
+                RenderSetup.nonOitBuilder(FINAL_TEXT_PIPELINE).withTexture("Sampler0", id)
                         .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID).withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID)
                         .useLightmap().createRenderSetup()));
     }
@@ -184,7 +190,7 @@ public final class ScopeTextRenderTypes {
         ensureIrisCompatibility();
         return PAGE_CACHE.computeIfAbsent(pageId,
                 id -> RenderType.create("tacz_scope_text_clipped",
-                        RenderSetup.builder(CLIPPED_TEXT_PIPELINE)
+                        RenderSetup.nonOitBuilder(CLIPPED_TEXT_PIPELINE)
                                 .withTexture("Sampler0", id)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 // 管线声明了标记采样器就必须绑（同一张掩码纹理）。

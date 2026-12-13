@@ -78,6 +78,10 @@ public final class ScopePipelinePrewarm {
      * {@code prewarmCompiledPipelines()} 里逐条调用。
      */
     public static void touch(@Nullable RenderPipeline pipeline) {
+        touch(pipeline, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH.subpass(0));
+    }
+
+    public static void touch(@Nullable RenderPipeline pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass subpass) {
         if (pipeline == null) {
             return;
         }
@@ -89,7 +93,7 @@ public final class ScopePipelinePrewarm {
         try {
             // var：getCompiledPipeline 的确切返回类型（CompiledRenderPipeline /
             // BackendRenderPipeline）随版本漂移过，var 写法天然免疫。
-            var compiled = RenderSystem.getCompiledPipeline(pipeline);
+            var compiled = RenderSystem.getCompiledPipeline(pipeline, subpass);
             setState(pipeline, compiled != null ? "OK" : "PENDING");
         } catch (Throwable t) {
             // 编译硬失败（比如着色器源缺失 —— 崩溃日志里见过的

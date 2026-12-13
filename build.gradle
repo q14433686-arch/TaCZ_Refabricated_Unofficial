@@ -340,12 +340,16 @@ publishing {
 }
 // Temporary 26.4 API signature inventory for the port.
 tasks.named('compileJava') {
+    options.compilerArgs += ['-Xmaxerrs','350']
     doFirst {
         def cp = classpath.asPath
-        def args = ['javap','-classpath',cp,'-public'] + '''net.minecraft.client.renderer.rendertype.RenderSetup net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder net.minecraft.client.renderer.rendertype.PreparedRenderType net.minecraft.client.renderer.rendertype.RenderType net.minecraft.client.renderer.pipeline.RenderPipelineVariant net.minecraft.client.renderer.oit.OitStage net.minecraft.client.gui.GuiPipeline net.minecraft.client.gui.render.state.GuiElementRenderState net.minecraft.commands.arguments.SerializableArgument$ParseContext net.minecraft.commands.arguments.ParticleArgument net.minecraft.client.renderer.pipeline.RenderPipelines$EntityParameters net.minecraft.client.renderer.pipeline.RenderPipelines$TextParameters net.minecraft.client.renderer.pipeline.RenderPipelines$LinesParameters com.mojang.renderpearl.api.pipeline.ColorTargetState net.minecraft.client.renderer.BindGroupLayouts'''.tokenize()
-        def proc = new ProcessBuilder(args).redirectErrorStream(true).start()
-        proc.in.text.readLines().findAll{it.contains('public ') || it.contains('Error:')}.collect{it.replaceAll(/(\w+\.){2,}/,'').replace('public ','').replace('static final ','')}.collate(3).each{println it.join(' ')}
-        def mix = new ProcessBuilder(['javap','-classpath',cp,'-p','net.minecraft.client.gui.Hud','net.minecraft.client.renderer.GameRenderer','net.minecraft.client.renderer.LevelRenderer','net.minecraft.client.gui.screens.inventory.AbstractContainerScreen','net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen','net.minecraft.client.renderer.feature.FeatureRenderDispatcher','net.minecraft.client.gui.screens.Screen']).redirectErrorStream(true).start()
-        mix.in.text.readLines().findAll{it =~ /extractSlot|extractRenderState\(|extractCrosshair|renderLevel\(|renderItemInHand|render\(|extractBackground|extractLabels|renderAllFeatures|extractContents|mouseScrolled|selectTab|executeSolid|lambda\$addMainPass/}.each{println it.replaceAll(/(\w+\.){2,}/,'')}
+        def mix = new ProcessBuilder(['javap','-classpath',cp,'-p','net.minecraft.client.gui.Hud','net.minecraft.client.renderer.GameRenderer','net.minecraft.client.renderer.LevelRenderer','net.minecraft.client.gui.screens.inventory.AbstractContainerScreen','net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen','net.minecraft.client.renderer.feature.FeatureRenderDispatcher','net.minecraft.client.gui.screens.Screen','net.minecraft.client.renderer.rendertype.RenderSetup','net.minecraft.client.renderer.rendertype.RenderType','net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding','net.minecraft.commands.arguments.ParticleArgument','net.minecraft.client.renderer.state.gui.GuiElementRenderState','net.minecraft.client.renderer.pipeline.RenderPipelines','net.minecraft.commands.arguments.SerializableArgument']).redirectErrorStream(true).start()
+        mix.in.text.readLines().findAll{it =~ /extractSlot|extractRenderState\(|extractCrosshair|renderLevel\(|renderItemInHand|render\(|extractBackground|extractLabels|renderAllFeatures|extractContents|mouseScrolled|selectTab|executeSolid|lambda.addMainPass|pipelineProvider|private final .*RenderSetup|TextureBinding|ParseContext|GuiPipeline|SNIPPET/}.each{println it.replaceAll(/(\w+\.){2,}/,'')}
+        def proc = new ProcessBuilder(['javap','-classpath',cp,'-p','-c','net.minecraft.client.renderer.pipeline.RenderPipelines','net.minecraft.client.renderer.rendertype.RenderSetup','net.minecraft.client.renderer.rendertype.PreparedRenderType']).redirectErrorStream(true).start()
+        def show=false
+        proc.in.text.readLines().findAll{line ->
+          if(line.startsWith('  ') && !line.startsWith('   ')) show = line =~ / entity\(| text\(| lines\(| finishDynamicPipeline\(|nonOitBuilder|drawFromBufferOit/
+          show && line.contains('//')
+        }.collect{it.split('//').last().replaceAll(/L[^;]+;/,'').replaceAll(/(\w+\/)+/,'').replaceAll(/Method |Field |RenderPipeline.Builder.|RenderPipelines.|InterfaceMethod /,'')}.collate(6).each{println it.join('|')}
     }
 }
