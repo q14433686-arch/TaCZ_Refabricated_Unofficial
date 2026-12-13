@@ -1,4 +1,4 @@
-commit: 65ec3853750aeb75f90d443c426fe0ea238e8c19
+commit: 715db9cff1869ed1c37f77d9dc3c445ffa956067
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -14,78 +14,115 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.19.7
 
 > Task :compileJava
-final class RenderSetup {   String toString();   static RenderSetup$RenderSetupBuilder builder(Function<OitStage, RenderPipeline>);
-  static RenderSetup$RenderSetupBuilder nonOitBuilder(RenderPipeline);   List<PreparedRenderType$Texture> prepareTextures(TextureManager, SamplerCache, GpuTextureView, GpuTextureView); class RenderSetup$RenderSetupBuilder {
-  RenderSetup$RenderSetupBuilder withTexture(String, Identifier);   RenderSetup$RenderSetupBuilder withTexture(String, Identifier, Supplier<GpuSampler>);   RenderSetup$RenderSetupBuilder useLightmap();
-  RenderSetup$RenderSetupBuilder useOverlay();   RenderSetup$RenderSetupBuilder affectsCrumbling();   RenderSetup$RenderSetupBuilder sortOnUpload();
-  RenderSetup$RenderSetupBuilder setLayeringTransform(LayeringTransform);   RenderSetup$RenderSetupBuilder setTextureTransform(TextureTransform);   RenderSetup$RenderSetupBuilder setOutline(RenderSetup$OutlineProperty);
-  RenderSetup$RenderSetupBuilder setOutline(RenderSetup$OutlineProperty, String);   RenderSetup$RenderSetupBuilder withForcedSolidModelPhase();   RenderSetup createRenderSetup();
-final class PreparedRenderType extends Record {   PreparedRenderType(String, Function<OitStage, RenderPipeline>, GpuBufferSlice, List<PreparedRenderType$Texture>);   void drawFromBuffer(StagedVertexBuffer$ExecuteInfo, RenderPass);
-  void drawFromBufferOit(StagedVertexBuffer$ExecuteInfo, OitStage, RenderPass);   final String toString();   final int hashCode();
-  final boolean equals(Object);   String name();   Function<OitStage, RenderPipeline> pipelineProvider();
-  GpuBufferSlice dynamicTransforms();   List<PreparedRenderType$Texture> textures(); class RenderType {
-  int BIG_BUFFER_SIZE;   int SMALL_BUFFER_SIZE;   int TRANSIENT_BUFFER_SIZE;
-  static RenderType create(String, RenderSetup);   String toString();   boolean hasBlending();
-  PreparedRenderType prepare();   VertexFormat format();   PrimitiveTopology primitiveTopology();
-  Optional<RenderType> outline();   boolean isOutline();   boolean affectsCrumbling();
-  boolean canConsolidateConsecutiveGeometry();   boolean sortOnUpload();   boolean forceSolidModelPhase();
-Error: class not found: RenderPipelineVariant final class OitStage extends Enum<OitStage> {   OitStage DEPTH_BOUNDS;
-  OitStage TRANSMITTANCE;   OitStage ACCUMULATE;   static OitStage[] values();
-  static OitStage valueOf(String);   RenderPassLayout$Subpass subpass(); final class GuiPipeline {
-  GuiPipeline DEFAULT;   GuiPipeline INVERT;   GuiPipeline TEXT_HIGHLIGHT;
-  GuiPipeline TEXTURED;   GuiPipeline TEXTURED_PREMULTIPLIED_ALPHA;   GuiPipeline OPAQUE_TEXTURED_BACKGROUND;
-  GuiPipeline NAUSEA_OVERLAY;   GuiPipeline VIGNETTE;   GuiPipeline CROSSHAIR;
-  GuiPipeline MOJANG_LOGO;   GuiPipeline TEXT;   GuiPipeline TEXT_GRAYSCALE;
-  GuiPipeline END_PORTAL;   static GuiPipeline of(GuiRenderPipelineVariant);   static GuiPipeline of(Supplier<RenderPipeline>);
-  RenderPipeline pipeline();   int getSortKey();   static void updateSortKeySeed();
-Error: class not found: GuiElementRenderState Error: class not found: SerializableArgument$ParseContext class ParticleArgument implements SerializableArgument<ParticleOptions> {
-  ParticleArgument INSTANCE;   SerializableArgument$Type<ParticleArgument> TYPE;   DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE;
-  DynamicCommandExceptionType ERROR_INVALID_OPTIONS;   SerializableArgument$Type<ParticleArgument> type();   static ArgumentType<ParticleOptions> particle();
-  static ParticleOptions getParticle(CommandContext<?>, String);   ParticleOptions parse(StringReader, ParseContext) throws CommandSyntaxException;   Collection<String> getExamples();
-  CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext>, SuggestionsBuilder);   Object parse(StringReader, ParseContext) throws CommandSyntaxException; final class RenderPipelines$EntityParameters extends Record {
-  RenderPipelines$EntityParameters(EntityRenderPipelineVariant, OitStage);   final String toString();   final int hashCode();
-  final boolean equals(Object);   EntityRenderPipelineVariant variant();   OitStage oitStage();
-final class RenderPipelines$TextParameters extends Record {   RenderPipelines$TextParameters(TextRenderPipelineVariant, OitStage);   final String toString();
-  final int hashCode();   final boolean equals(Object);   TextRenderPipelineVariant variant();
-  OitStage oitStage(); final class RenderPipelines$LinesParameters extends Record {   RenderPipelines$LinesParameters(LineRenderPipelineVariant, OitStage);
-  final String toString();   final int hashCode();   final boolean equals(Object);
-  LineRenderPipelineVariant variant();   OitStage oitStage(); final class ColorTargetState extends Record {
-  int WRITE_RED;   int WRITE_GREEN;   int WRITE_BLUE;
-  int WRITE_ALPHA;   int WRITE_COLOR;   int WRITE_ALL;
-  int WRITE_NONE;   ColorTargetState DEFAULT;   int MAX_COLOR_TARGETS;
-  ColorTargetState(BlendFunction);   ColorTargetState(Optional<BlendFunction>, int);   boolean writeRed();
-  boolean writeGreen();   boolean writeBlue();   boolean writeAlpha();
-  final String toString();   final int hashCode();   final boolean equals(Object);
-  Optional<BlendFunction> blendFunction();   int writeMask(); class BindGroupLayouts {
-  BindGroupLayout DYNAMIC_TRANSFORMS;   BindGroupLayout PROJECTION;   BindGroupLayout CHUNK_SECTION;
-  GpuFormat TERRAIN_VERTEX_TEXEL_FORMAT;   BindGroupLayout TERRAIN_INFO;   BindGroupLayout FOG;
-  BindGroupLayout GLOBALS;   BindGroupLayout LIGHTING;   BindGroupLayout SAMPLER0;
-  BindGroupLayout SAMPLER1;   BindGroupLayout SAMPLER2;   BindGroupLayout SKY_SAMPLER;
-  BindGroupLayout CLOUDS_SAMPLER;   BindGroupLayout SAMPLER0_SAMPLER2;   BindGroupLayout SAMPLER0_SAMPLER1;
-  BindGroupLayout SAMPLER0_SAMPLER1_SAMPLER2;   BindGroupLayout CLOUD_INFO;   BindGroupLayout DISSOLVE_MASK_SAMPLER;
-  BindGroupLayout IN_SAMPLER;   BindGroupLayout IN_SAMPLER_IN_DEPTH_SAMPLER;   BindGroupLayout SKY_OCCLUDER_INFO;
-  BindGroupLayout LIGHTMAP_INFO;   BindGroupLayout SPRITE_ANIMATION_INFO;   BindGroupLayout SPRITE;
-  BindGroupLayout CURRENT_SPRITE_NEXT_SPRITE;   BindGroupLayout GLINT_SAMPLER;   BindGroupLayout DEPTH_BOUNDS_SAMPLER;
-  BindGroupLayout WATER_MASK_SAMPLER;   BindGroupLayout OIT_COEFFS_DEPTH_BOUNDS_SAMPLER;   BindGroupLayout ACCUMULATE_OIT_COEFFS_DEPTH_BOUNDS_SAMPLER;
+  public void extractRenderState(GuiGraphicsExtractor);
+  private void extractCrosshair(GuiGraphicsExtractor);
+  private void extractSlot(GuiGraphicsExtractor, int, int, Player, ItemStack, int);
+  private void renderItemInHand(CameraRenderState, PlayerRenderState, GpuTextureView);
+  public void render();
+  public void renderLevel();
+  private static String lambda$renderItemInHand$0();
+  public void render(GraphicsResourceAllocator, boolean, CameraRenderState, GpuBufferSlice, boolean);
+  private void executeSolid(ChunkSectionsToRender, ChunkSectionsToRender$ImprovedFogTextures, FeatureRenderDispatcher$PreparedFrame, RenderPass, boolean);
+  private void lambda$addMainPass$0(GpuBufferSlice, FeatureRenderDispatcher$PreparedFrame, boolean, ChunkSectionsToRender, boolean, boolean);
+  private static String lambda$addMainPass$1(boolean);
+  public void extractRenderState(GuiGraphicsExtractor);
+  public void extractContents(GuiGraphicsExtractor);
+  protected void extractSlots(GuiGraphicsExtractor);
+  protected void extractLabels(GuiGraphicsExtractor);
+  protected void extractLabels(GuiGraphicsExtractor);
+  private void selectTab(CreativeModeTab);
+  public boolean mouseScrolled(double, double, double, double);
+  public void extractRenderState(GuiGraphicsExtractor);
+  public void extractBackground(GuiGraphicsExtractor);
+  public static void renderAllFeatures(RenderPass, FeatureRenderDispatcher$PreparedFrame);
+  public void extractRenderState(GuiGraphicsExtractor);
+  public void extractBackground(GuiGraphicsExtractor);
+  protected static void extractBackgroundScreen(GuiGraphicsExtractor, Screen);
+  private static void lambda$extractBackgroundScreen$0(Screen, GuiGraphicsExtractor);
+  final Function<OitStage, RenderPipeline> pipelineProvider;
+  final Map<String, RenderSetup$TextureBinding> textures;
+  private RenderSetup(Function<OitStage, RenderPipeline>, Map<String, RenderSetup$TextureBinding>, boolean, boolean, LayeringTransform, TextureTransform, RenderSetup$OutlineProperty, String, boolean, boolean, boolean);
+  private final RenderSetup state;
+  private RenderType lambda$new$0(RenderSetup$TextureBinding);
+final class RenderSetup$TextureBinding extends Record {
+  RenderSetup$TextureBinding(Identifier, Supplier<GpuSampler>);
+  public ParticleOptions parse(StringReader, ParseContext) throws CommandSyntaxException;
+  public Object parse(StringReader, ParseContext) throws CommandSyntaxException;
+  public abstract GuiPipeline pipeline();
+  public static final RenderPipeline$Snippet GLOBALS_SNIPPET;
+  public static final RenderPipeline$Snippet MATRICES_FOG_SNIPPET;
+  public static final RenderPipeline$Snippet OIT_SNIPPET;
+  public static final RenderPipeline$Snippet OIT_DEPTH_BOUNDS_SNIPPET;
+  public static final RenderPipeline$Snippet OIT_TRANSMITTANCE_SNIPPET;
+  public static final RenderPipeline$Snippet OIT_ACCUMULATE_SNIPPET;
+  public static final RenderPipeline$Snippet GLINT_SNIPPET;
+  public static final RenderPipeline$Snippet IMPROVED_FOG_SNIPPET;
+  public static final RenderPipeline$Snippet CLOUDS_IN_FOG_SNIPPET;
+  public static final RenderPipeline$Snippet OUTLINE_SNIPPET;
+  public static final RenderPipeline$Snippet ANIMATE_SPRITE_SNIPPET;
+  public abstract T parse(StringReader, ParseContext) throws CommandSyntaxException;
+ class IllegalArgumentException| InvokeDynamic #18:makeConcatWithConstants:()| IllegalArgumentException."<init>":()V| Consumer.accept:()V| 1.$SwitchMap$net$minecraft$client$renderer$oit$OitStage:[I| OitStage.ordinal:()I
+ 1 to 3| OIT_DEPTH_BOUNDS_SNIPPET:| withSnippet:()| OIT_TRANSMITTANCE_SNIPPET:| withSnippet:()| OIT_ACCUMU
+ withSnippet:()| Consumer.accept:()V| Consumer.accept:()V| Consumer.accept:()V| Consumer.accept:()V| OitStage.name:()
+ | String.to)| InvokeDynamic #19:makeConcatWithConstants:()| String| InvokeDynamic #20:makeConcatWithConstants:()| String
+ InvokeDynamic #21:makeConcatWithConstants:()| with)| build:()| finishDynamicPipeline:(Z)| finishDynamicPipeline:(Z)| finishDynamicPipeline:(Z)
+ String entity| InvokeDynamic #24:apply:()| dynamicPipeline:()| String text| InvokeDynamic #29:apply:()| dynamicPipeline:()
+ String lines| InvokeDynamic #33:apply:()| dynamicPipeline:()| class RenderSetup$RenderSetupBuilder| InvokeDynamic #1:apply:()| RenderSetup$RenderSetupBuilder."<init>":()V
+ pipelineProvider:| Function.apply:()| class RenderPipeline| class IllegalStateException| name:| InvokeDynamic #1:makeConcatWithConstants:()
+ IllegalStateException."<init>":()V| draw:()V
+warning: unknown enum constant Level.FULL
+  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+warning: unknown enum constant Level.FULL
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:232: error: method readParticle in class ParticleArgument cannot be applied to given types;
+                    particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
+                                                                ^
+  required: TagParser<O>,StringReader,ParticleType<T>,Provider
+  found:    StringReader,Frozen
+  reason: cannot infer type-variable(s) T,O
+    (actual and formal argument lists differ in length)
+  where O,T are type-variables:
+    O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+    T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+2 warnings
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122405529.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122537690.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
-* Where:
-Build file '/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle' line: 349
-
 * What went wrong:
 Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Could not get unknown property 'addMainPass' for task ':compileJava' of type org.gradle.api.tasks.compile.JavaCompile.
+> Compilation failed; see the compiler output below.
+  warning: unknown enum constant Level.FULL
+    reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+  warning: unknown enum constant Level.FULL
+  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:232: error: method readParticle in class ParticleArgument cannot be applied to given types;
+                      particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
+                                                                  ^
+    required: TagParser<O>,StringReader,ParticleType<T>,Provider
+    found:    StringReader,Frozen
+    reason: cannot infer type-variable(s) T,O
+      (actual and formal argument lists differ in length)
+    where O,T are type-variables:
+      O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+      T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+  Note: Some input files use or override a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use unchecked or unsafe operations.
+  Note: Recompile with -Xlint:unchecked for details.
+  1 error
+  2 warnings
 
 * Try:
-> Run with --info or --debug option to get more log output.
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 * Exception is:
 org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
@@ -117,19 +154,61 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: groovy.lang.MissingPropertyException: Could not get unknown property 'addMainPass' for task ':compileJava' of type org.gradle.api.tasks.compile.JavaCompile.
-	at org.gradle.internal.metaobject.AbstractDynamicObject.getMissingProperty(AbstractDynamicObject.java:91)
-	at org.gradle.internal.metaobject.AbstractDynamicObject.getProperty(AbstractDynamicObject.java:63)
-	at org.gradle.api.tasks.compile.JavaCompile_Decorated.getProperty(Unknown Source)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64$_closure68.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:349)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64$_closure68.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:349)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
-	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.doExecute(AbstractTask.java:813)
-	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.lambda$execute$0(AbstractTask.java:800)
-	at org.gradle.internal.code.DefaultUserCodeApplicationContext$DefaultApplication.reapply(DefaultUserCodeApplicationContext.java:211)
-	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.execute(AbstractTask.java:800)
-	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.execute(AbstractTask.java:776)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+warning: unknown enum constant Level.FULL
+  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+warning: unknown enum constant Level.FULL
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:232: error: method readParticle in class ParticleArgument cannot be applied to given types;
+                    particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
+                                                                ^
+  required: TagParser<O>,StringReader,ParticleType<T>,Provider
+  found:    StringReader,Frozen
+  reason: cannot infer type-variable(s) T,O
+    (actual and formal argument lists differ in length)
+  where O,T are type-variables:
+    O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+    T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+2 warnings
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$0(JavaCompile.java:213)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:78)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:49)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:231)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:172)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:157)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
@@ -235,7 +314,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 41s
+BUILD FAILED in 51s
 1 actionable task: 1 executed
 
 == job status: failure ==
