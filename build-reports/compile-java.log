@@ -1,4 +1,4 @@
-commit: 2dd53ac31493f0173c3e122d7a6bd2f7c0b5c948
+commit: c910915a6bac0e29b166b10b445f3cac91cdc443
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -14,119 +14,6 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.19.7
 
 > Task :compileJava
-assets/minecraft/shaders/core/entity.vsh
-layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec2 UV0; layout(location = 3) in ivec2 UV1; layout(location = 4) in ivec2 UV2; layout(location = 5) in vec3 Normal;
-assets/minecraft/shaders/core/rendertype_lines.vsh
-layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec3 Normal; layout(location = 3) in float LineWidth;
-assets/minecraft/shaders/core/screentriangle.vsh
-
-assets/minecraft/shaders/core/text.vsh
-layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec2 UV0; layout(location = 3) in ivec2 UV2;
-assets/minecraft/shaders/include/animation_sprite.glsl
-assets/minecraft/shaders/include/chunksection.glsl
-assets/minecraft/shaders/include/dynamictransforms.glsl
-assets/minecraft/shaders/include/fog.glsl
-assets/minecraft/shaders/include/fullscreen_triangle.glsl
-assets/minecraft/shaders/include/globals.glsl
-assets/minecraft/shaders/include/light.glsl
-assets/minecraft/shaders/include/matrix.glsl
-assets/minecraft/shaders/include/oit.glsl
-assets/minecraft/shaders/include/oit_add_transmittance.glsl
-assets/minecraft/shaders/include/oit_common.glsl
-assets/minecraft/shaders/include/oit_depth_bounds.glsl
-assets/minecraft/shaders/include/oit_depth_sample.glsl
-assets/minecraft/shaders/include/oit_sample.glsl
-assets/minecraft/shaders/include/projection.glsl
-assets/minecraft/shaders/include/sample_lightmap.glsl
-assets/minecraft/shaders/include/terrainglobals.glsl
-assets/minecraft/shaders/include/texture_sampling.glsl
-public interface ParseContext extends PermissionSetSupplier,PermissionContextOwner {|  public abstract HolderGetter$Provider holderGetters();|  public abstract FeatureFlagSet enabledFeatures();|  public abstract <T extends Validatable> ValidationWrapper<T> getOrCreateValidationWrapper(Holder<T>, ContextKeySet) throws CommandSyntaxException;
-class ParseContext$Simple|class ParseContext$Simple|public interface SerializableArgument<T> {|  public abstract T parse(StringReader, ParseContext) throws CommandSyntaxException;
-  public abstract SerializableArgument$Type<? extends SerializableArgument<T>> type();|class SerializableArgument$ContextfulBrigadierWrapper|class SerializableArgument$BrigadierWrapper|class SerializableArgument$BrigadierWrapper
-class SerializableArgument$Type|public interface SerializableArgument$BrigadierWrapper<T> extends ArgumentType<T> {|  public abstract SerializableArgument<T> argument();|class SuggestionContext
-public class ParticleArgument implements SerializableArgument<ParticleOptions> {|holderGetters:()HolderGetter$Provider;|PARTICLE_TYPE:ResourceKey;|HolderGetter$Provider.lookupOrThrow:(ResourceKey;)HolderGetter;
-readParticleType:(StringReader;HolderGetter;)ParticleType;|VALUE_PARSER:TagParser;|readParticle:(TagParser;StringReader;ParticleType;HolderGetter$Provider;)ParticleOptions;|getOps:()DynamicOps;
-HolderGetter$Provider.createSerializationContext:(DynamicOps;)RegistryOps;|canRead:()Z|peek:()C|parseAsArgument:(StringReader;)Object;
-emptyMap:()Object;|codec:()MapCodec;|codec:()Codec;|parse:(DynamicOps;Object;)DataResult;
-ERROR_INVALID_OPTIONS:DynamicCommandExceptionType;|requireNonNull:(Object;)Object;|InvokeDynamic #1:apply:(DynamicCommandExceptionType;)Function;|getOrThrow:(Function;)Object;
-class ParticleOptions|class SuggestionContext|parse:(StringReader;ParseContext;)ParticleOptions;|class ParticleArgument
-"<init>":()V|INSTANCE:ParticleArgument;|INSTANCE:ParticleArgument;|singletonType:(SerializableArgument;)SerializableArgument$Type;
-TYPE:SerializableArgument$Type;|String angry_villager|String minecraft:angry_villager|String block{block_state:dirt}
-of:(Object;Object;Object;)List;|EXAMPLES:Collection;|class DynamicCommandExceptionType|InvokeDynamic #2:apply:()Function;
-"<init>":(Function;)V|ERROR_UNKNOWN_PARTICLE:DynamicCommandExceptionType;|class DynamicCommandExceptionType|InvokeDynamic #3:apply:()Function;
-"<init>":(Function;)V|ERROR_INVALID_OPTIONS:DynamicCommandExceptionType;|INSTANCE:NbtOps;|create:(DynamicOps;)TagParser;
-VALUE_PARSER:TagParser;|  public static final PermissionSet NO_PERMISSIONS;|  public static final PermissionSet ALL_PERMISSIONS;|  public abstract boolean hasPermission(Permission);
-InvokeDynamic #0:hasPermission:()PermissionSet;|NO_PERMISSIONS:PermissionSet;|InvokeDynamic #1:hasPermission:()PermissionSet;|ALL_PERMISSIONS:PermissionSet;
-withDefaultNamespace:(String;)Identifier;|withVertexShader:(Identifier;)RenderPipeline$Builder;|RGB32_FLOAT:GpuFormat;|POSITION_FORMAT:GpuFormat;
-RGBA8_UNORM:GpuFormat;|COLOR_FORMAT:GpuFormat;|RG32_FLOAT:GpuFormat;|UV0_FORMAT:GpuFormat;
-RG16_SINT:GpuFormat;|UV1_FORMAT:GpuFormat;|RG16_SINT:GpuFormat;|UV2_FORMAT:GpuFormat;
-RG32_FLOAT:GpuFormat;|UV3_FORMAT:GpuFormat;|RGBA8_SNORM:GpuFormat;|NORMAL_FORMAT:GpuFormat;
-R32_FLOAT:GpuFormat;|LINE_WIDTH_FORMAT:GpuFormat;|RGB32_SINT:GpuFormat;|CHUNK_POSITION_FORMAT:GpuFormat;
-R32_FLOAT:GpuFormat;|CHUNK_VISIBILITY_FORMAT:GpuFormat;|RG32_SINT:GpuFormat;|CHUNK_BUFFER_OFFSETS_FORMAT:GpuFormat;
-builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
-UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|BLOCK:VertexFormat;|builder:(I)VertexFormat$Builder;
-String ChunkPosition|CHUNK_POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String ChunkVisibility
-CHUNK_VISIBILITY_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String BufferStartOffsets|CHUNK_BUFFER_OFFSETS_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|CHUNK_DATA_INSTANCED:VertexFormat;|builder:(I)VertexFormat$Builder;
-String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
-COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV1|UV1_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
-NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|ENTITY:VertexFormat;
-builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
-UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV1|UV1_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String UV3|UV3_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
-NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|ENTITY_GLINT_SPECIAL:VertexFormat;
-builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String UV0|UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
-COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|PARTICLE:VertexFormat;|builder:(I)VertexFormat$Builder;
-String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;
-POSITION:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
-POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal|NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_NORMAL:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
-POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_LIGHTMAP:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
-POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX:VertexFormat;|builder:(I)VertexFormat$Builder;
-String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
-UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;
-String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
-COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_TEX_LIGHTMAP:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
-POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;
-POSITION_TEX_LIGHTMAP_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
-NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX_COLOR_NORMAL:VertexFormat;
-builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String LineWidth
-LINE_WIDTH_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_LINE_WIDTH:VertexFormat;
-builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
-String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
-NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String LineWidth|LINE_WIDTH_FORMAT:GpuFormat;
-VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_NORMAL_LINE_WIDTH:VertexFormat;|  public abstract MapCodec<T> codec();
-  public abstract StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();|public interface SerializableArgument$ContextFree<T> extends SerializableArgument<T> {|  public abstract T parse(StringReader) throws CommandSyntaxException;|parse:(StringReader;)Object;
-  public abstract SerializableArgument$Type<? extends SerializableArgument$ContextFree<T>> type();|class SerializableArgument$ContextFreeBrigadierWrapper|public final class SerializableArgument$ContextFreeBrigadierWrapper<T> extends Record implements SerializableArgument$BrigadierWrapper<T> {|argument:SerializableArgument$ContextFree;
-SerializableArgument$ContextFree.parse:(StringReader;)Object;|argument:SerializableArgument$ContextFree;|SerializableArgument$ContextFree.parse:(StringReader;)Object;|public final class SerializableArgument$ContextfulBrigadierWrapper<T> extends Record implements SerializableArgument$BrigadierWrapper<T> {
-grabParseContext:()ParseContext;|parse:(StringReader;Object;)Object;|class ParseContext|class ParseContext
-argument:SerializableArgument;|parse:(StringReader;ParseContext;)Object;|class UnsupportedOperationException|valueOf:(Object;)String;
-InvokeDynamic #0:makeConcatWithConstants:(String;)String;|"<init>":(String;)V|public final class SerializableArgument$Type<A extends SerializableArgument<?>> extends Record {|public class SerializableArgumentTypes {
-COMMAND_ARGUMENT_TYPE:Registry;|byNameCodec:()Codec;|InvokeDynamic #0:apply:()Function;|InvokeDynamic #1:apply:()Function;
-dispatch:(Function;Function;)Codec;|CODEC:Codec;|COMMAND_ARGUMENT_TYPE:ResourceKey;|registry:(ResourceKey;)StreamCodec;
-InvokeDynamic #0:apply:()Function;|InvokeDynamic #2:apply:()Function;|dispatch:(Function;Function;)StreamCodec;|STREAM_CODEC:StreamCodec;
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
@@ -135,7 +22,7 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 2 warnings
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797123142509.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797123248126.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
@@ -145,7 +32,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 42s
+BUILD SUCCESSFUL in 56s
 1 actionable task: 1 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 
