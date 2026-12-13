@@ -1,4 +1,4 @@
-commit: 490bdd0d7eef4708c947420056938291d8b5212b
+commit: b12db5381c67f575f36032317952d043be6129d3
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -31,134 +31,29 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :configureLaunch
 > Task :processGametestResources
 > Task :gametestClasses
+> Task :runGameTest FAILED
 
-> Task :runGameTest
-[01:10:12] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.4 with Fabric Loader 0.20.1
-[01:10:12] [main/INFO] (FabricLoader/Mappings) Mappings not present!
-[01:10:12] [main/WARN] (FabricLoader/Resolution) Warnings were found!
- - Mod 'Forge Config API Port' (forgeconfigapiport) 26.4.2 recommends any version of modmenu, which is missing!
-	 - You should install any version of modmenu for the optimal experience.
-[01:10:12] [main/INFO] (FabricLoader) Loading 49 mods:
-	- fabric-advancement-api-v1 1.0.11+766e951b72
-	- fabric-api 0.169.3+26.4
-	- fabric-api-base 2.1.2+59cb0b3b72
-	- fabric-api-lookup-api-v1 2.0.31+24b2efa972
-	- fabric-biome-api-v1 20.2.8+2519ef3672
-	- fabric-block-api-v1 3.2.0+766e951b72
-	- fabric-block-getter-api-v2 2.0.15+42ae23a172
-	- fabric-command-api-v2 4.0.4+0d7d78ed72
-	- fabric-content-registries-v0 16.0.1+10acde1b72
-	- fabric-convention-tags-v2 4.12.4+f30078ad72
-	- fabric-crash-report-info-v1 1.0.11+24b2efa972
-	- fabric-creative-tab-api-v1 5.0.32+766e951b72
-	- fabric-data-attachment-api-v1 2.2.52+69b0445972
-	- fabric-data-generation-api-v1 28.0.14+a287670172
-	- fabric-debug-api-v1 1.0.12+dc58e40672
-	- fabric-dimensions-v1 5.1.29+766e951b72
-	- fabric-entity-events-v1 6.0.11+766e951b72
-	- fabric-events-interaction-v0 5.3.22+766e951b72
-	- fabric-game-rule-api-v1 5.0.4+a287670172
-	- fabric-gametest-api-v1 4.0.53+24b2efa972
-	- fabric-item-api-v1 15.0.6+766e951b72
-	- fabric-lifecycle-events-v1 4.1.15+766e951b72
-	- fabric-loot-api-v3 4.0.19+766e951b72
-	- fabric-menu-api-v1 2.0.47+a287670172
-	- fabric-message-api-v1 7.1.4+766e951b72
-	- fabric-mod-protocol-api-v1 1.0.5+7459749272
-	- fabric-networking-api-v1 6.4.9+baf6b6fc72
-	- fabric-object-builder-api-v1 25.0.17+766e951b72
-	- fabric-particles-v1 5.0.41+766e951b72
-	- fabric-permission-api-v1 2.0.6+25a25de172
-	- fabric-recipe-api-v1 10.0.24+766e951b72
-	- fabric-registry-sync-v0 8.1.13+e21f894972
-	- fabric-rendering-fluids-v1 7.0.2+9745379772
-	- fabric-resource-conditions-api-v1 7.0.3+a287670172
-	- fabric-resource-loader-v0 3.3.36+4fc5413f72
-	- fabric-resource-loader-v1 3.1.8+3a27814372
-	- fabric-serialization-api-v1 2.0.13+c31dc04672
-	- fabric-tag-api-v1 2.1.20+24b2efa972
-	- fabric-transfer-api-v1 8.0.40+e9f5732772
-	- fabric-transitive-access-wideners-v1 9.0.8+fae1020b72
-	- fabricloader 0.20.1
-	- forgeconfigapiport 26.4.2
-	   |-- com_electronwill_night-config_core 3.9.0
-	   \-- com_electronwill_night-config_toml 3.9.0
-	- java 25
-	- minecraft 26.4
-	- mixinextras 0.5.5
-	- tacz 1.2.0+fabric.26.4.R1
-	- tacz_port_test 1.0.0
-[01:10:12] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
-[01:10:12] [main/INFO] (tacz) [TACZ Scope] Iris compat mixin config loaded: package=com.tacz.guns.mixin.client.iris, irisLoaded=false
-[01:10:13] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[01:10:20] [main/WARN] (CommonConfig) Configuration file ./config/forgeconfigapiport.toml is not correct. Correcting
-[01:10:20] [main/INFO] (CommonConfig) Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
-[01:10:20] [main/INFO] (CommonConfig) Incorrect key [disableConfigWatcher] was corrected from null to false
-[01:10:20] [main/INFO] (CommonConfig) Incorrect key [logUntranslatedConfigurationWarnings] was corrected from null to true
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:melee_cool_down for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:reload_state for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:aiming_progress for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:draw_cool_down for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:is_aiming for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:sprint_time for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:is_bolting for minecraft:living_entity
-[01:10:21] [main/INFO] (tacz) Registered synced data key tacz:throwable_using for minecraft:living_entity
-[01:10:21] [main/INFO] (lrtactical) LRTactical (unofficial 26.2 port) initialized
-[01:10:21] [main/INFO] (tacz) [TACZ Recipe Sync] Opted 22 vanilla recipe serializer(s) into Fabric recipe sync (so dedicated servers without JEI still send vanilla-type recipes to client JEI).
-[01:10:21] [main/ERROR] (Minecraft) Failed to load properties from file: server.properties
-
+> Task :runGameTestSummary
+[01:12:51] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.4 with Fabric Loader 0.20.1
+[01:12:58] [main/ERROR] (Minecraft) Failed to load properties from file: server.properties
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
-	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
-	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
-	at java.base/java.nio.file.Files.newByteChannel(Files.java:357)
-	at java.base/java.nio.file.Files.newByteChannel(Files.java:399)
-	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:371)
-	at java.base/java.nio.file.Files.newInputStream(Files.java:154)
-	at knot//net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:62)
-	at knot//net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:161)
-	at knot//net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12)
-	at knot//net.minecraft.server.Main.main(Main.java:118)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[01:10:21] [main/WARN] (Minecraft) Failed to load eula.txt
-[01:10:21] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
-[01:10:21] [main/INFO] (FabricGameTestRunner) Starting test server
-[01:10:22] [main/INFO] (tacz) Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz/tacz_default_gun
-[01:10:22] [main/INFO] (tacz) Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz
-[01:10:22] [main/INFO] (tacz) Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz
-[01:10:24] [main/WARN] (Minecraft) Failed to load vanilla datapack, bit oops
-
-java.util.concurrent.ExecutionException: java.lang.UnsupportedOperationException: Invalid argument type: com.mojang.brigadier.arguments.BoolArgumentType@81a132c
+[01:12:58] [main/WARN] (Minecraft) Failed to load eula.txt
+[01:13:00] [main/WARN] (Minecraft) Failed to load vanilla datapack, bit oops
+java.util.concurrent.ExecutionException: java.lang.UnsupportedOperationException: Invalid suggestion type: com.tacz.guns.command.sub.UniversalConvertCommand$$Lambda/0x00000000871d5678@7fdb892f
 	at java.base/java.util.concurrent.CompletableFuture.wrapInExecutionException(CompletableFuture.java:345)
-	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:440)
-	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2094)
-	at knot//net.minecraft.gametest.framework.GameTestServer.create(GameTestServer.java:145)
-	at knot//net.fabricmc.fabric.impl.gametest.FabricGameTestRunner.lambda$runHeadlessServer$0(FabricGameTestRunner.java:61)
-	at knot//net.minecraft.server.MinecraftServer.spin(MinecraftServer.java:319)
-	at knot//net.fabricmc.fabric.impl.gametest.FabricGameTestRunner.runHeadlessServer(FabricGameTestRunner.java:61)
-	at knot//net.minecraft.server.Main.handler$zjf000$fabric-gametest-api-v1$main(Main.java:1043)
-	at knot//net.minecraft.server.Main.main(Main.java:173)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-Caused by: java.lang.UnsupportedOperationException: Invalid argument type: com.mojang.brigadier.arguments.BoolArgumentType@81a132c
-	at knot//net.minecraft.commands.arguments.SerializableArgument.castOrThrow(SerializableArgument.java:63)
-	at knot//net.minecraft.commands.Commands.handler$zzl000$fabric-command-api-v2$validateArgumentType(Commands.java:571)
-	at knot//net.minecraft.commands.Commands.argument(Commands.java)
-	at knot//com.tacz.guns.command.sub.AttachmentLockCommand.get(AttachmentLockCommand.java:25)
-	at knot//com.tacz.guns.command.RootCommand.register(RootCommand.java:18)
-	at knot//com.tacz.guns.init.CommandRegistry.lambda$onServerStaring$0(CommandRegistry.java:9)
-	at knot//net.minecraft.commands.Commands.handler$zzl000$fabric-command-api-v2$fabric_addCommands(Commands.java:554)
-	at knot//net.minecraft.commands.Commands.registerVanillaCommands(Commands.java:302)
-	at knot//net.minecraft.commands.Commands.lambda$createVanilla$0(Commands.java:178)
-	at knot//net.minecraft.commands.Commands.<init>(Commands.java:171)
+Caused by: java.lang.UnsupportedOperationException: Invalid suggestion type: com.tacz.guns.command.sub.UniversalConvertCommand$$Lambda/0x00000000871d5678@7fdb892f
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.cloneNode(CommandBox.java:156)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.discoverNodes(CommandBox.java:141)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.discoverNodes(CommandBox.java:129)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.discoverNodes(CommandBox.java:129)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.discoverNodes(CommandBox.java:129)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.convert(CommandBox.java:112)
+	at knot//net.minecraft.commands.CommandBox$NodeConverter.convert(CommandBox.java:99)
+	at knot//net.minecraft.commands.SuggestionBox.fromFullTree(SuggestionBox.java:132)
+	at knot//net.minecraft.commands.Commands.<init>(Commands.java:173)
 	at knot//net.minecraft.commands.Commands.createVanilla(Commands.java:178)
 	at knot//net.minecraft.server.ReloadableServerResources.<init>(ReloadableServerResources.java:45)
 	at knot//net.minecraft.server.ReloadableServerResources.lambda$loadResources$2(ReloadableServerResources.java:89)
@@ -171,14 +66,44 @@ Caused by: java.lang.UnsupportedOperationException: Invalid argument type: com.m
 	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
 	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
 
-> Task :runGameTest FAILED
 > Task :downloadAssets
 > Task :configureClientLaunch
 > Task :deleteGameTestRunDir UP-TO-DATE
 > Task :installClientSmokeConfig
+
 > Task :runClientGameTest FAILED
+n/m/mesa/mesa-vulkan-drivers_26.0.8-1ubuntu0.3_amd64v3.deb  404  Not Found [IP: 91.189.91.83 443]
+E: Unable to fetch some archives, maybe run apt update or try with --fix-missing?
+::warning::Image mirror failed or stalled; retrying official Ubuntu archive with bounded budgets
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following additional packages will be installed:
+  libdisplay-info3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1
+  libgl1-mesa-dri libglx-mesa0 libxcb-dri3-0 libxcb-glx0 libxcb-present0
+  libxcb-randr0 libxcb-render0 libxcb-shape0 libxcb-shm0 libxcb-sync1
+  libxcb-xfixes0 libxcb1 libxv1 libxxf86dga1 mesa-libgallium
+Suggested packages:
+  mesa-utils
+Recommended packages:
+  luit
+The following NEW packages will be installed:
+  libdisplay-info3 libflite1 libxcb-shape0 libxv1 libxxf86dga1
+  mesa-vulkan-drivers vulkan-tools x11-utils
+The following packages will be upgraded:
+  libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libgbm1 libgl1-mesa-dri
+  libglx-mesa0 mesa-libgallium
+The following packages will be DOWNGRADED:
+  libxcb-dri3-0 libxcb-glx0 libxcb-present0 libxcb-randr0 libxcb-render0
+  libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb1
+8 upgraded, 8 newly installed, 9 downgraded, 0 to remove and 197 not upgraded.
+E: Packages were downgraded and -y was used without --allow-downgrades.
+
+
 > Task :stopSmokeDisplay
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797124147379.json
+> Task :runClientGameTestSummary
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797124325985.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
@@ -338,7 +263,7 @@ Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/
 2: Task failed with an exception.
 -----------
 * Where:
-Build file '/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle' line: 377
+Build file '/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle' line: 396
 
 * What went wrong:
 Execution failed for task ':runClientGameTest' (registered by plugin 'fabric-loom').
@@ -387,8 +312,8 @@ Caused by: org.gradle.api.GradleException: Mesa setup failed
 	at org.gradle.internal.instrumentation.api.groovybytecode.MethodHandleInvocation.callNext(MethodHandleInvocation.java:63)
 	at org.gradle.internal.classpath.intercept.DefaultCallSiteDecorator$1.intercept(DefaultCallSiteDecorator.java:88)
 	at org.gradle.internal.instrumentation.api.groovybytecode.AbstractCallInterceptor.interceptMethodHandle(AbstractCallInterceptor.java:66)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure17$_closure72.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:377)
-	at build_1xuydquisrha81uorfjpb33xa$_run_closure17$_closure72.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure18$_closure79.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:396)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure18$_closure79.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
 	at org.codehaus.groovy.reflection.CachedMethod.invoke(CachedMethod.java:343)
@@ -511,7 +436,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 36s
-12 actionable tasks: 11 executed, 1 up-to-date
+BUILD FAILED in 1m 11s
+14 actionable tasks: 13 executed, 1 up-to-date
 
 == job status: failure ==
