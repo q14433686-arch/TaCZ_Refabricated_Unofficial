@@ -15,7 +15,7 @@
 `0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R1`**。
 
 > **目标为 Minecraft 26.4 正式版，模组 R1 尚未发布。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
-> 快照版的构建和进世界记录不适用于正式版，尚待验证。
+> [26.4 正式版 Java 25 构建与单元测试通过](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49048115172)（`c910915`）。尚未实测进世界、独立服务器或光影；快照版的实机记录不适用于此版本。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated)

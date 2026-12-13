@@ -1,8 +1,10 @@
+> **Historical only.** For Minecraft 26.4 release, use the [current installation instructions](../README.md#5-安装). Do not apply the snapshot FCAP override.
+
 # Experimental Minecraft 26.4 Snapshot 4 update
 
 Target: Minecraft `26.4-snapshot-4`, Fabric Loader `0.19.5`, Java 25,
 Fabric API `0.162.3+26.4`, Loom `1.18-SNAPSHOT`, Gradle `9.7.0`.
-Current source: `1.2.0+fabric.26.4.R1` (unpublished). Applied the 26.3 main-source,
+Historical Snapshot 4 source: `1.2.0+fabric.26.4.R1` (unpublished). Applied the 26.3 main-source,
 resource and unit-test delta from `047fe17` to `31ebae5` on top of PR #108.
 Keep the snapshot client registries, borrowed texture handles and sound selection API.
 The built-in pack and converter use Loader's normalized `26.4-alpha.4`, not `26.3`.
