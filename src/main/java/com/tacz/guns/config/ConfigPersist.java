@@ -2,7 +2,7 @@ package com.tacz.guns.config;
 
 import com.tacz.guns.GunMod;
 import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 
 import javax.annotation.Nullable;
 import java.util.Map;

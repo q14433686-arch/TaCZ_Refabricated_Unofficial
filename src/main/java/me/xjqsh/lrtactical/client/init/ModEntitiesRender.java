@@ -142,14 +142,14 @@ public final class ModEntitiesRender {
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(
                         me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "using_progress"),
-                (graphics, deltaTracker) ->
+                graphics ->
                         me.xjqsh.lrtactical.client.overlay.UsingProgressOverlay.render(
-                                graphics, deltaTracker.getRealtimeDeltaTicks()));
+                                graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(
                         me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "blindness"),
-                (graphics, deltaTracker) ->
+                graphics ->
                         me.xjqsh.lrtactical.client.overlay.BlindnessOverlay.render(
-                                graphics, deltaTracker.getRealtimeDeltaTicks()));
+                                graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
     }
 }

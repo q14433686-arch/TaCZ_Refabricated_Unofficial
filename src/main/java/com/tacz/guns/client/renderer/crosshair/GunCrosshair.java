@@ -16,7 +16,7 @@ import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
 import com.tacz.guns.util.time.GunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** HUD and editor share one floating-point origin. Hit markers and optics have separate renderers. */

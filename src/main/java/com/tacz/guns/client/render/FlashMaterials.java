@@ -7,8 +7,8 @@ import com.tacz.guns.client.render.scope.ScopeMaskTextureHandle;
 import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.*;
 import net.minecraft.resources.Identifier;
 

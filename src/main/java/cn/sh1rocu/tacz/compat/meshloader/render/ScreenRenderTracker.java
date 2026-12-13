@@ -42,9 +42,9 @@ public final class ScreenRenderTracker {
     /** 在 {@code TaczMeshyIntegration.onClientSetup()} 里调一次。 */
     public static void register() {
         ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            ScreenEvents.beforeExtract(screen).register((scr, graphics, mouseX, mouseY, tickProgress) ->
+            ScreenEvents.beforeExtract(screen).register((scr, graphics) ->
                     extractingScreen = true);
-            ScreenEvents.afterExtract(screen).register((scr, graphics, mouseX, mouseY, tickProgress) ->
+            ScreenEvents.afterExtract(screen).register((scr, graphics) ->
                     extractingScreen = false);
         });
     }

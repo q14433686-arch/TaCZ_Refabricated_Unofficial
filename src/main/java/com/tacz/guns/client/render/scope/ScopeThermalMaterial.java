@@ -6,7 +6,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;

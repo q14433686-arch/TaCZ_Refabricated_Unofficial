@@ -1,7 +1,7 @@
 package com.tacz.guns.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.tacz.guns.inventory.AmmoStorageEntry;
 import com.tacz.guns.inventory.AmmoStorageMenu;

@@ -8,7 +8,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.pipeline.OitPipelineSet;
 import net.minecraft.resources.Identifier;
 
 /**
