@@ -20,7 +20,7 @@ public class TypeButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor gui) {
         int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
         if (isSelected) {
             gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 0, (float) vOffset, this.width, this.height, 256, 256);

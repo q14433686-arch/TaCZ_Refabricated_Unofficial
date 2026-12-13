@@ -41,8 +41,8 @@ public class ClothConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        this.extractBackground(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        this.extractBackground(gui);
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;
@@ -50,7 +50,7 @@ public class ClothConfigScreen extends Screen {
             gui.centeredText(this.font, line, centerX, lineY, 0xFFFFFFFF);
             lineY += 9;
         }
-        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(gui);
     }
 
     private void openUrl(String url) {

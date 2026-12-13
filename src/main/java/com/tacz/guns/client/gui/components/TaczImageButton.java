@@ -65,7 +65,7 @@ public class TaczImageButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor gui) {
         int v = this.yTexStart;
         if (!this.isActive()) {
             v = this.yTexStart + this.yDiffTex * 2;

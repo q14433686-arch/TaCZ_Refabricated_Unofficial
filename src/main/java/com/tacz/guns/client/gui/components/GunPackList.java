@@ -155,7 +155,10 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
+        int pMouseX = pGuiGraphics.mouseX();
+        int pMouseY = pGuiGraphics.mouseY();
+        float pPartialTick = pGuiGraphics.deltaTracker().getGameTimeDeltaPartialTick(false);
         this.extractListBackground(pGuiGraphics);
         pGuiGraphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x80000000);
         int i = this.scrollBarX();
@@ -199,10 +202,10 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
+        public void extractContent(GuiGraphicsExtractor pGuiGraphics, boolean pHovering) {
             this.widget.setX(this.getX());
             this.widget.setY(this.getY());
-            this.widget.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.widget.extractRenderState(pGuiGraphics);
         }
 
         @Override
@@ -279,7 +282,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void extractContents(GuiGraphicsExtractor pGuiGraphics) {
             Minecraft minecraft = Minecraft.getInstance();
             Font font = minecraft.font;
             Identifier sprite;

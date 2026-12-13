@@ -23,7 +23,7 @@ public class ResultButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor gui) {
         if (isSelected) {
             if (isHoveredOrFocused()) {
                 gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, 52, 229, this.width + 2, this.height + 2, 256, 256);

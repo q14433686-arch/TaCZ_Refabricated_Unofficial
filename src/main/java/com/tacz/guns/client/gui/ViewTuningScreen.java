@@ -364,13 +364,13 @@ public final class ViewTuningScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor gui) {
         // No panorama, full-screen tint or blur: the world and actual held model are the preview.
         gui.fill(X - 4, top - 2, X + W + 4, top + 226, 0xDD172028);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         if (!isCurrentAccount()) return;
         Component heading = !invalid.isEmpty() ? label("invalid") : saveFailed ? label("save_failed") : !crosshairTab ? title
                 : target.scope == Scope.DEFAULT ? label("editing_default") : label("value", label("scope." + key(target.scope)), target.name(target.key()));
@@ -415,7 +415,7 @@ public final class ViewTuningScreen extends Screen {
             hint(gui, label("model_hint"), top + 102);
             status(gui, top + 163);
         }
-        super.extractRenderState(gui, mouseX, mouseY, delta);
+        super.extractRenderState(gui);
     }
 
     private void status(GuiGraphicsExtractor gui, int y) {

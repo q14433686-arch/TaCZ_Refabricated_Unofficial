@@ -50,7 +50,7 @@ public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
     public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
         button.setX(x + entryWidth - 150);
         button.setY(y);
-        button.extractRenderState(graphics, mouseX, mouseY, delta);
+        button.extractRenderState(graphics);
         super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
     }
 }

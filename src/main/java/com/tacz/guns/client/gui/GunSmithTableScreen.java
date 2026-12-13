@@ -567,8 +567,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         if (!emptyByHandFilterMessage.isEmpty()) {
             int y = emptyByHandFilterMessageY;
             for (var line : emptyByHandFilterMessage) {
@@ -853,7 +855,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    protected void extractLabels(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+    protected void extractLabels(@NotNull GuiGraphicsExtractor gui) {
     }
 
     /**
@@ -873,8 +875,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
      * 这里与之对齐。
      */
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(gui, mouseX, mouseY, partialTick);
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui) {
+        super.extractBackground(gui);
         // 【贴图尺寸必须是 256×256】
         //
         // 26.2 的 blit 多了末尾两个「贴图总尺寸」参数，而 1.21.1 的

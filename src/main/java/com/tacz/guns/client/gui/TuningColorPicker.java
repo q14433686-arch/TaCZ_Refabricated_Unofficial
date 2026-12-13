@@ -79,7 +79,7 @@ final class TuningColorPicker {
             this.rgb = rgb;
             setTooltip(Tooltip.create(name));
         }
-        @Override protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {
+        @Override protected void extractContents(GuiGraphicsExtractor gui) {
             int x = getX(), y = getY(), w = getWidth();
             gui.fill(x + 1, y + 1, x + w - 1, y + 15, 0xFF000000 | rgb);
             gui.outline(x, y, w, 16, isHoveredOrFocused() ? -1 : 0xFF64747E);
@@ -105,8 +105,8 @@ final class TuningColorPicker {
             String number = channel == 0 ? Math.round(value * 360) + "°" : Math.round(value * 100) + "%";
             setMessage(label("value", label(CHANNELS[channel]), number));
         }
-        @Override public void extractWidgetRenderState(GuiGraphicsExtractor gui, int mx, int my, float dt) {
-            super.extractWidgetRenderState(gui, mx, my, dt);
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor gui) {
+            super.extractWidgetRenderState(gui);
             int x = getX() + 4, y = getY() + getHeight() - 4, width = getWidth() - 8;
             for (int i = 0; i < width; i += 4) {
                 float f = i / (float) (width - 1);

@@ -16,7 +16,7 @@ public class RefitUnloadButton extends Button implements IComponentTooltip {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX(), y = getY();
         if (isHoveredOrFocused()) {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, 0, 0, width, height, 80, 80, 160, 80);

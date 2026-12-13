@@ -39,7 +39,7 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (this.isHoveredOrFocused()) {
             Font font = Minecraft.getInstance().font;
             int yOffset = this.getY() + 20;

@@ -25,7 +25,7 @@ public class CrosshairDropdown {
                 this.textFieldWidget.setWidth(width - 4 - 20);
                 this.textFieldWidget.setEditable(this.getParent().isEditable());
                 this.textFieldWidget.setTextColor(this.getPreferredTextColor());
-                this.textFieldWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+                this.textFieldWidget.extractRenderState(graphics);
 
                 Identifier location = CrosshairType.getTextureLocation(this.value);
                 graphics.blit(location, x + width - 18, y + 2, 0, 0, 16, 16, 16, 16);

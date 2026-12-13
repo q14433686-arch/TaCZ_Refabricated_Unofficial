@@ -134,7 +134,7 @@ public final class HitSurfaceParticleSpawner {
         boolean hasArguments = trimmedName.indexOf('{') >= 0 || trimmedName.indexOf(' ') >= 0;
         if (hasArguments) {
             try {
-                return ParticleArgument.readParticle(new StringReader(trimmedName), level.registryAccess());
+                return ParticleArgument.particle().parse(new StringReader(trimmedName));
             } catch (CommandSyntaxException ignored) {
                 return null;
             }
@@ -157,7 +157,7 @@ public final class HitSurfaceParticleSpawner {
             return null;
         }
         try {
-            return ParticleArgument.readParticle(new StringReader(trimmedName), level.registryAccess());
+            return ParticleArgument.particle().parse(new StringReader(trimmedName));
         } catch (CommandSyntaxException ignored) {
             return null;
         }
