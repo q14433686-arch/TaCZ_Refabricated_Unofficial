@@ -15,8 +15,8 @@
 `0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R1`**。
 
 > **目标为 Minecraft 26.4 正式版，模组 R1 尚未发布。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
-> [26.4 正式版 Java 25 构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49049934138)和 [Fabric GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/blob/c6792b8/build-reports/compile-java.log) 已通过（`4604789`）。服务端验证默认包 229 个索引、202 个配方及工作台合成；客户端在 Mesa 软件 Vulkan 下进入单人世界、同步数据、检查模型及动画状态机、手持截图并退出。截图不等于逐像素画质验证；未覆盖独立服多人联机、Iris 光影或实体显卡。
-> 复测：`./gradlew runGameTest`；有 Vulkan 显示环境时运行 `./gradlew -PtaczClientSmoke runClientGameTest`，截图位于 `build/run/clientGameTest/screenshots/`。
+> [26.4 正式版 Java 25 构建及 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49052967022) 已通过（`8cfd40a`）。服务端验证默认包 229 个索引、202 个配方及工作台合成。客户端分别在 Mesa Vulkan 和 OpenGL 下进入单人世界，验证数据同步、模型和动画状态机、改装界面开关、背包同键及鼠标改绑，保存手持和界面截图。未覆盖逐像素画质、独立服多人联机、Iris 光影或实体显卡。
+> 复测：`./gradlew runGameTest`；客户端 `./gradlew -PtaczClientSmoke runClientGameTest`。Ubuntu CI 在 Xvfb 下分别执行 `bash scripts/run_client_smoke.sh Vulkan` 和 `bash scripts/run_client_smoke.sh OpenGL`，后者模拟 Vulkan 驱动不可用。每次核对实际后端，日志和截图分存于 `build/smoke/`。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated)
