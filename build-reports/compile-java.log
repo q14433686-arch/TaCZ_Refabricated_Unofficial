@@ -1,4 +1,4 @@
-commit: aab2f5e36add45d2dc0496cd2fe4359a1f4a3fab
+commit: 65ec3853750aeb75f90d443c426fe0ea238e8c19
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -14,449 +14,78 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.19.7
 
 > Task :compileJava
-net/minecraft/client/renderer/RenderPassLayouts.class
-net/minecraft/world/inventory/Slot$Section.class
-Compiled from "RenderPassLayouts.java"
-public class RenderPassLayouts {
-  public static final RenderPassLayout COLOR_ONLY;
-  public static final RenderPassLayout DEPTH_ONLY;
-  public static final RenderPassLayout COLOR_DEPTH;
-  public static final RenderPassLayout WATER_MASK;
-  public static final RenderPassLayout OIT;
-  public static final RenderPassLayout$Subpass OIT_DEPTH_BOUNDS_SUBPASS;
-  public static final RenderPassLayout$Subpass OIT_DEPTH_BOUNDS_CULL_SUBPASS;
-  public static final RenderPassLayout$Subpass OIT_TRANSMITTANCE_SUBPASS;
-  public static final RenderPassLayout$Subpass OIT_ACCUMULATE_SUBPASS;
-  public static final RenderPassLayout$Subpass OIT_COMPOSITE_SUBPASS;
-  public RenderPassLayouts();
-public class BuiltInClientRegistries {
-  public static final Registry<MapCodec<? extends ConditionalItemModelProperty>> CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE;
-  public static final Registry<MapCodec<? extends ItemModel$Unbaked>> ITEM_MODEL_TYPE;
-  public static final Registry<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCE_TYPE;
-  public static final Registry<ParticleProvider<?>> PARTICLE_PROVIDER;
-  public static final Registry<MapCodec<? extends RangeSelectItemModelProperty>> RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE;
-  public static final Registry<SelectItemModelProperty$Type<?, ?>> SELECT_ITEM_MODEL_PROPERTY_TYPE;
-  public static final Registry<MapCodec<? extends SpecialModelRenderer$Unbaked<?>>> SPECIAL_MODEL_RENDERER_TYPE;
-public final class Slot$Section extends Enum<Slot$Section> {
-  public static final Slot$Section EQUIPMENT;
-  public static final Slot$Section CONTAINER;
-  public static final Slot$Section INPUT;
-  public static final Slot$Section SECOND_INPUT;
-  public static final Slot$Section FUEL;
-  public static final Slot$Section RESULT;
-  public static final Slot$Section INVENTORY;
-  public static final Slot$Section HOTBAR;
-  public static final Slot$Section DESTROY_ITEM;
-  public static Slot$Section[] values();
-  public static Slot$Section valueOf(String);
-Compiled from "ParticleArgument.java"
-public class ParticleArgument implements SerializableArgument<ParticleOptions> {
-  public static final ParticleArgument INSTANCE;
-  public static final SerializableArgument$Type<ParticleArgument> TYPE;
-  public SerializableArgument$Type<ParticleArgument> type();
-  public static ArgumentType<ParticleOptions> particle();
-  public static ParticleOptions getParticle(CommandContext<?>, String);
-  public ParticleOptions parse(StringReader, ParseContext) throws CommandSyntaxException;
-Compiled from "RenderPass.java"
-public interface RenderPass extends UncheckedAutoCloseable {
-  public abstract RenderPassLayout layout();
-  public abstract RenderPassLayout$Subpass activeSubpass();
-  public abstract void nextSubpass();
-  public abstract void setPipeline(CompiledRenderPipeline);
-  public abstract <T> void drawMultipleIndexed(Collection<RenderPass$Draw<T>>, Collection<String>, T);
-Compiled from "RenderPassLayout.java"
-public class RenderPassLayout {
-  public static RenderPassLayout$Builder builder(String);
-  public static RenderPassLayout simple(String, GpuFormat, int);
-  public static RenderPassLayout simple(String, GpuFormat, int, GpuFormat);
-  public static RenderPassLayout simple(String, GpuFormat, ..);
-  public List<RenderPassLayout$Subpass> subpasses();
-  public RenderPassLayout$Subpass subpass(int);
-public interface CommandEncoder {
-  public default RenderPass createRenderPass(Supplier<String>, RenderPassLayout, GpuTextureView, Optional<Vector4fc>);
-  public default RenderPass createRenderPass(Supplier<String>, RenderPassLayout, GpuTextureView, Optional<Vector4fc>, GpuTextureView, OptionalDouble);
-  public default RenderPass createRenderPass(Supplier<String>, RenderPassLayout, GpuTextureView, Optional<Vector4fc>, GpuTextureView, OptionalDouble, RenderPass$RenderArea);
-  public default RenderPass createRenderPass(Supplier<String>, RenderPassLayout, GpuTextureView, ..);
-  public abstract RenderPass createRenderPass(RenderPassDescriptor);
-public class GuiGraphicsExtractor {
-  public DeltaTracker deltaTracker();
-  public int mouseX();
-  public int mouseY();
-  public void fill(GuiPipeline, int, int, int, int, int);
-  public void fill(GuiPipeline, TextureSetup, int, int, int, int);
-  public void blit(GuiPipeline, Identifier, int, int, float, float, int, int, int, int, int);
-  public void blit(GuiPipeline, Identifier, int, int, float, float, int, int, int, int);
-  public void blit(GuiPipeline, Identifier, int, int, float, float, int, int, int, int, int, int);
-  public void blit(GuiPipeline, Identifier, int, int, float, float, int, int, int, int, int, int, int);
-  public void blitSprite(GuiPipeline, Identifier, int, int, int, int);
-  public void blitSprite(GuiPipeline, Identifier, int, int, int, int, float);
-  public void blitSprite(GuiPipeline, Identifier, int, int, int, int, int);
-  public void blitSprite(GuiPipeline, Identifier, int, int, int, int, int, int, int, int);
-  public void blitSprite(GuiPipeline, Identifier, int, int, int, int, int, int, int, int, int);
-  public void blitSprite(GuiPipeline, TextureAtlasSprite, int, int, int, int);
-  public void blitSprite(GuiPipeline, TextureAtlasSprite, int, int, int, int, int);
-Compiled from "RenderPipelines.java"
-public class RenderPipelines {
-  public static final RenderPipeline$Snippet GLOBALS_SNIPPET;
-  public static final RenderPipeline$Snippet MATRICES_FOG_SNIPPET;
-  public static final RenderPipeline$Snippet OIT_SNIPPET;
-  public static final RenderPipeline$Snippet OIT_DEPTH_BOUNDS_SNIPPET;
-  public static final RenderPipeline$Snippet OIT_TRANSMITTANCE_SNIPPET;
-  public static final RenderPipeline$Snippet OIT_ACCUMULATE_SNIPPET;
-  public static final RenderPipeline$Snippet GLINT_SNIPPET;
-  public static final RenderPipeline$Snippet IMPROVED_FOG_SNIPPET;
-  public static final RenderPipeline$Snippet CLOUDS_IN_FOG_SNIPPET;
-  public static final RenderPipeline$Snippet OUTLINE_SNIPPET;
-  public static final RenderPipeline$Snippet ANIMATE_SPRITE_SNIPPET;
-  public RenderPipelines();
-  public static RenderPipeline precompiled(RenderPipeline, RenderPassLayout, ..);
-  public static RenderPipeline precompiled(RenderPipeline, RenderPassLayout$Subpass, RenderPassLayout$Subpass...);
-  public static void precompiledDynamic(List<PipelineCache$Key>, RenderPipeline, RenderPassLayout, ..);
-  public static void precompiledVariant(List<PipelineCache$Key>, RenderPipelineVariant, Function<OitStage, RenderPipeline>, boolean);
-  public static Stream<PipelineCache$Key> dynamicPipelinesToPrecompile(ShaderManager$PipelineCompilationContext);
-  public static void precompiledOitPipelines(List<PipelineCache$Key>, Function<OitStage, RenderPipeline>, boolean);
-  public static Stream<PipelineCache$Key> staticPipelinesToPrecompile();
-  public static <P> RenderPipeline dynamicPipeline(P, String, Function<P, RenderPipeline>);
-  public static RenderPipeline finishDynamicPipeline(RenderPipeline$Builder, String, boolean, OitStage, Consumer<RenderPipeline$Builder>, Consumer<RenderPipeline$Builder>, Consumer<RenderPipeline$Builder>, Consumer<RenderPipeline$Builder>, String);
-  public static RenderPipeline finishDynamicPipeline(RenderPipeline$Builder, String, boolean, OitStage, Consumer<RenderPipeline$Builder>, Consumer<RenderPipeline$Builder>, Consumer<RenderPipeline$Builder>, String);
-  public static RenderPipeline finishDynamicPipeline(RenderPipeline$Builder, String, boolean, OitStage, Consumer<RenderPipeline$Builder>, String);
-  public static RenderPipeline finishDynamicPipeline(RenderPipeline$Builder, String, boolean, OitStage, Consumer<RenderPipeline$Builder>);
-  public static RenderPipeline terrain(RenderPipelines$TerrainParameters);
-  public static RenderPipeline block(RenderPipelines$BlockParameters);
-  public static RenderPipeline entity(RenderPipelines$EntityParameters);
-  public static RenderPipeline entityShadow(OitStage);
-  public static RenderPipeline item(RenderPipelines$ItemParameters);
-  public static RenderPipeline beaconBeam(RenderPipelines$BeaconBeamParameters);
-  public static RenderPipeline crumbling(OitStage);
-  public static RenderPipeline text(RenderPipelines$TextParameters);
-  public static RenderPipeline additiveVisualEffect(RenderPipelines$AdditiveVisualEffectParameters);
-  public static RenderPipeline endPortal(RenderPipelines$EndPortalParameters);
-  public static RenderPipeline clouds(RenderPipelines$CloudParameters);
-  public static RenderPipeline lines(RenderPipelines$LinesParameters);
-  public static RenderPipeline debugPrimitive(RenderPipelines$DebugPrimitiveParameters);
-  public static RenderPipeline worldBorder(OitStage);
-  public static RenderPipeline particle(RenderPipelines$ParticleParameters);
-  public static RenderPipeline sky(RenderPipelines$SkyParameters);
-  public static RenderPipeline blitClouds(OitStage);
-  public static RenderPipeline gui(RenderPipelines$GuiParameters);
-public class RenderSetup$RenderSetupBuilder {
-Compiled from "RenderPipeline.java"
-public class RenderPipeline$Builder implements FabricRenderPipeline$Builder {
-  public RenderPipeline$Builder withLocation(String);
-  public RenderPipeline$Builder withLocation(Identifier);
-  public RenderPipeline$Builder withFragmentShader(String);
-  public RenderPipeline$Builder withFragmentShader(Identifier);
-  public RenderPipeline$Builder withVertexShader(String);
-  public RenderPipeline$Builder withVertexShader(Identifier);
-  public RenderPipeline$Builder withShaderDefine(String);
-  public RenderPipeline$Builder withShaderDefine(String, int);
-  public RenderPipeline$Builder withShaderDefine(String, float);
-  public RenderPipeline$Builder withBindGroupLayout(BindGroupLayout);
-  public RenderPipeline$Builder withPolygonMode(PolygonMode);
-  public RenderPipeline$Builder withCull(boolean);
-  public RenderPipeline$Builder withColorTargetState(int, ColorTargetState);
-  public RenderPipeline$Builder withColorTargetStates(int, int, Supplier<ColorTargetState>);
-  public RenderPipeline$Builder withUnusedColorTargetState(int);
-  public RenderPipeline$Builder withColorTargetState(ColorTargetState);
-  public RenderPipeline$Builder withDepthStencilState(DepthStencilState);
-  public RenderPipeline$Builder withDepthStencilState(Optional<DepthStencilState>);
-  public RenderPipeline$Builder withVertexBinding(int, VertexFormat);
-  public RenderPipeline$Builder withPrimitiveTopology(PrimitiveTopology);
-  public RenderPipeline$Builder withPushConstantSize(int);
-  public RenderPipeline$Builder withSnippet(RenderPipeline$Snippet);
-  public RenderPipeline$Snippet buildSnippet();
-  public RenderPipeline build();
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:11: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:26: error: cannot find symbol
-    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                   ^
-  symbol:   class OitPipelineSet
-  location: class FlashMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:90: error: cannot find symbol
-    private static OitPipelineSet oit(Pass pass) {
-                   ^
-  symbol:   class OitPipelineSet
-  location: class FlashMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:11: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:82: error: cannot find symbol
-    public static OitPipelineSet build(String name, RenderPipeline.Builder base, boolean overlay, boolean lightmap) {
-                  ^
-  symbol:   class OitPipelineSet
-  location: class OitMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:16: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:660: error: cannot find symbol
-                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
-                                                                         ^
-  symbol:   class OitPipelineSet
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:691: error: cannot find symbol
-        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
-                     ^
-  symbol:   class OitPipelineSet
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:693: error: cannot find symbol
-        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
-                     ^
-  symbol:   class OitPipelineSet
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:107: error: cannot find symbol
-        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
-                             ^
-  symbol:   class OitPipelineSet
-  location: class Translucent
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:12: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:24: error: cannot find symbol
-    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                   ^
-  symbol:   class OitPipelineSet
-  location: class SnowstormMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:75: error: cannot find symbol
-    private static OitPipelineSet oit(Pass pass) {
-                   ^
-  symbol:   class OitPipelineSet
-  location: class SnowstormMaterials
-warning: unknown enum constant Level.FULL
-  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
-warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:86: error: cannot find symbol
-        net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER.put(
-                                                                                                ^
-  symbol:   variable ID_MAPPER
-  location: class ConditionalItemModelProperties
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/renderer/item/LrDynamicItemModel.java:108: error: cannot find symbol
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
-                  ^
-  symbol:   variable ID_MAPPER
-  location: class ItemModels
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/mixin/client/GuiGraphicsExtractorMixin.java:34: error: cannot find symbol
-                    RenderPipelines.GUI, x, top, x + 16, bottom, Integer.MAX_VALUE);
-                                   ^
-  symbol:   variable GUI
-  location: class RenderPipelines
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/util/itemhandler/SlotItemHandler.java:15: error: constructor Slot in class Slot cannot be applied to given types;
-        super(emptyInventory, index, xPosition, yPosition);
-        ^
-  required: Container,int,int,int,Section
-  found:    Container,int,int,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:69: error: cannot find symbol
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-                                                                      ^
-  symbol:   variable COMMON
-  location: class Type
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:70: error: cannot find symbol
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
-                                                                      ^
-  symbol:   variable SERVER
-  location: class Type
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/client/TaCZFabricClient.java:57: error: cannot find symbol
-        SelectItemModelProperties.ID_MAPPER.put(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
-                                 ^
-  symbol:   variable ID_MAPPER
-  location: class SelectItemModelProperties
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1040: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                    colorView,
-                    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1158: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                colorView,
-                ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1186: error: method getCompiledPipeline in class RenderSystem cannot be applied to given types;
-        pass.setPipeline(RenderSystem.getCompiledPipeline(
-                                     ^
-  required: RenderPipeline,Subpass
-  found:    clipAgains[...]LINE)
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:551: error: method readParticle in class ParticleArgument cannot be applied to given types;
-                    particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
-                                                                ^
-  required: TagParser<O>,StringReader,ParticleType<T>,Provider
-  found:    StringReader,Frozen
-  reason: cannot infer type-variable(s) T,O
-    (actual and formal argument lists differ in length)
-  where O,T are type-variables:
-    O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-    T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-25 errors
-2 warnings
+final class RenderSetup {   String toString();   static RenderSetup$RenderSetupBuilder builder(Function<OitStage, RenderPipeline>);
+  static RenderSetup$RenderSetupBuilder nonOitBuilder(RenderPipeline);   List<PreparedRenderType$Texture> prepareTextures(TextureManager, SamplerCache, GpuTextureView, GpuTextureView); class RenderSetup$RenderSetupBuilder {
+  RenderSetup$RenderSetupBuilder withTexture(String, Identifier);   RenderSetup$RenderSetupBuilder withTexture(String, Identifier, Supplier<GpuSampler>);   RenderSetup$RenderSetupBuilder useLightmap();
+  RenderSetup$RenderSetupBuilder useOverlay();   RenderSetup$RenderSetupBuilder affectsCrumbling();   RenderSetup$RenderSetupBuilder sortOnUpload();
+  RenderSetup$RenderSetupBuilder setLayeringTransform(LayeringTransform);   RenderSetup$RenderSetupBuilder setTextureTransform(TextureTransform);   RenderSetup$RenderSetupBuilder setOutline(RenderSetup$OutlineProperty);
+  RenderSetup$RenderSetupBuilder setOutline(RenderSetup$OutlineProperty, String);   RenderSetup$RenderSetupBuilder withForcedSolidModelPhase();   RenderSetup createRenderSetup();
+final class PreparedRenderType extends Record {   PreparedRenderType(String, Function<OitStage, RenderPipeline>, GpuBufferSlice, List<PreparedRenderType$Texture>);   void drawFromBuffer(StagedVertexBuffer$ExecuteInfo, RenderPass);
+  void drawFromBufferOit(StagedVertexBuffer$ExecuteInfo, OitStage, RenderPass);   final String toString();   final int hashCode();
+  final boolean equals(Object);   String name();   Function<OitStage, RenderPipeline> pipelineProvider();
+  GpuBufferSlice dynamicTransforms();   List<PreparedRenderType$Texture> textures(); class RenderType {
+  int BIG_BUFFER_SIZE;   int SMALL_BUFFER_SIZE;   int TRANSIENT_BUFFER_SIZE;
+  static RenderType create(String, RenderSetup);   String toString();   boolean hasBlending();
+  PreparedRenderType prepare();   VertexFormat format();   PrimitiveTopology primitiveTopology();
+  Optional<RenderType> outline();   boolean isOutline();   boolean affectsCrumbling();
+  boolean canConsolidateConsecutiveGeometry();   boolean sortOnUpload();   boolean forceSolidModelPhase();
+Error: class not found: RenderPipelineVariant final class OitStage extends Enum<OitStage> {   OitStage DEPTH_BOUNDS;
+  OitStage TRANSMITTANCE;   OitStage ACCUMULATE;   static OitStage[] values();
+  static OitStage valueOf(String);   RenderPassLayout$Subpass subpass(); final class GuiPipeline {
+  GuiPipeline DEFAULT;   GuiPipeline INVERT;   GuiPipeline TEXT_HIGHLIGHT;
+  GuiPipeline TEXTURED;   GuiPipeline TEXTURED_PREMULTIPLIED_ALPHA;   GuiPipeline OPAQUE_TEXTURED_BACKGROUND;
+  GuiPipeline NAUSEA_OVERLAY;   GuiPipeline VIGNETTE;   GuiPipeline CROSSHAIR;
+  GuiPipeline MOJANG_LOGO;   GuiPipeline TEXT;   GuiPipeline TEXT_GRAYSCALE;
+  GuiPipeline END_PORTAL;   static GuiPipeline of(GuiRenderPipelineVariant);   static GuiPipeline of(Supplier<RenderPipeline>);
+  RenderPipeline pipeline();   int getSortKey();   static void updateSortKeySeed();
+Error: class not found: GuiElementRenderState Error: class not found: SerializableArgument$ParseContext class ParticleArgument implements SerializableArgument<ParticleOptions> {
+  ParticleArgument INSTANCE;   SerializableArgument$Type<ParticleArgument> TYPE;   DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE;
+  DynamicCommandExceptionType ERROR_INVALID_OPTIONS;   SerializableArgument$Type<ParticleArgument> type();   static ArgumentType<ParticleOptions> particle();
+  static ParticleOptions getParticle(CommandContext<?>, String);   ParticleOptions parse(StringReader, ParseContext) throws CommandSyntaxException;   Collection<String> getExamples();
+  CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext>, SuggestionsBuilder);   Object parse(StringReader, ParseContext) throws CommandSyntaxException; final class RenderPipelines$EntityParameters extends Record {
+  RenderPipelines$EntityParameters(EntityRenderPipelineVariant, OitStage);   final String toString();   final int hashCode();
+  final boolean equals(Object);   EntityRenderPipelineVariant variant();   OitStage oitStage();
+final class RenderPipelines$TextParameters extends Record {   RenderPipelines$TextParameters(TextRenderPipelineVariant, OitStage);   final String toString();
+  final int hashCode();   final boolean equals(Object);   TextRenderPipelineVariant variant();
+  OitStage oitStage(); final class RenderPipelines$LinesParameters extends Record {   RenderPipelines$LinesParameters(LineRenderPipelineVariant, OitStage);
+  final String toString();   final int hashCode();   final boolean equals(Object);
+  LineRenderPipelineVariant variant();   OitStage oitStage(); final class ColorTargetState extends Record {
+  int WRITE_RED;   int WRITE_GREEN;   int WRITE_BLUE;
+  int WRITE_ALPHA;   int WRITE_COLOR;   int WRITE_ALL;
+  int WRITE_NONE;   ColorTargetState DEFAULT;   int MAX_COLOR_TARGETS;
+  ColorTargetState(BlendFunction);   ColorTargetState(Optional<BlendFunction>, int);   boolean writeRed();
+  boolean writeGreen();   boolean writeBlue();   boolean writeAlpha();
+  final String toString();   final int hashCode();   final boolean equals(Object);
+  Optional<BlendFunction> blendFunction();   int writeMask(); class BindGroupLayouts {
+  BindGroupLayout DYNAMIC_TRANSFORMS;   BindGroupLayout PROJECTION;   BindGroupLayout CHUNK_SECTION;
+  GpuFormat TERRAIN_VERTEX_TEXEL_FORMAT;   BindGroupLayout TERRAIN_INFO;   BindGroupLayout FOG;
+  BindGroupLayout GLOBALS;   BindGroupLayout LIGHTING;   BindGroupLayout SAMPLER0;
+  BindGroupLayout SAMPLER1;   BindGroupLayout SAMPLER2;   BindGroupLayout SKY_SAMPLER;
+  BindGroupLayout CLOUDS_SAMPLER;   BindGroupLayout SAMPLER0_SAMPLER2;   BindGroupLayout SAMPLER0_SAMPLER1;
+  BindGroupLayout SAMPLER0_SAMPLER1_SAMPLER2;   BindGroupLayout CLOUD_INFO;   BindGroupLayout DISSOLVE_MASK_SAMPLER;
+  BindGroupLayout IN_SAMPLER;   BindGroupLayout IN_SAMPLER_IN_DEPTH_SAMPLER;   BindGroupLayout SKY_OCCLUDER_INFO;
+  BindGroupLayout LIGHTMAP_INFO;   BindGroupLayout SPRITE_ANIMATION_INFO;   BindGroupLayout SPRITE;
+  BindGroupLayout CURRENT_SPRITE_NEXT_SPRITE;   BindGroupLayout GLINT_SAMPLER;   BindGroupLayout DEPTH_BOUNDS_SAMPLER;
+  BindGroupLayout WATER_MASK_SAMPLER;   BindGroupLayout OIT_COEFFS_DEPTH_BOUNDS_SAMPLER;   BindGroupLayout ACCUMULATE_OIT_COEFFS_DEPTH_BOUNDS_SAMPLER;
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122289362.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122405529.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
+* Where:
+Build file '/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle' line: 349
+
 * What went wrong:
 Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:11: error: cannot find symbol
-  import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                               ^
-    symbol:   class OitPipelineSet
-    location: package net.minecraft.client.renderer.pipeline
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:26: error: cannot find symbol
-      private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                     ^
-    symbol:   class OitPipelineSet
-    location: class FlashMaterials
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:90: error: cannot find symbol
-      private static OitPipelineSet oit(Pass pass) {
-                     ^
-    symbol:   class OitPipelineSet
-    location: class FlashMaterials
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:11: error: cannot find symbol
-  import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                               ^
-    symbol:   class OitPipelineSet
-    location: package net.minecraft.client.renderer.pipeline
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:82: error: cannot find symbol
-      public static OitPipelineSet build(String name, RenderPipeline.Builder base, boolean overlay, boolean lightmap) {
-                    ^
-    symbol:   class OitPipelineSet
-    location: class OitMaterials
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:16: error: cannot find symbol
-  import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                               ^
-    symbol:   class OitPipelineSet
-    location: package net.minecraft.client.renderer.pipeline
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:660: error: cannot find symbol
-                                       @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
-                                                                           ^
-    symbol:   class OitPipelineSet
-    location: class ScopeBodyRenderTypes
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:691: error: cannot find symbol
-          static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
-                       ^
-    symbol:   class OitPipelineSet
-    location: class ClippedFlashOit
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:693: error: cannot find symbol
-          static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
-                       ^
-    symbol:   class OitPipelineSet
-    location: class ClippedFlashOit
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: cannot find symbol
-  import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                               ^
-    symbol:   class OitPipelineSet
-    location: package net.minecraft.client.renderer.pipeline
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:107: error: cannot find symbol
-          private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
-                               ^
-    symbol:   class OitPipelineSet
-    location: class Translucent
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:12: error: cannot find symbol
-  import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                               ^
-    symbol:   class OitPipelineSet
-    location: package net.minecraft.client.renderer.pipeline
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:24: error: cannot find symbol
-      private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                     ^
-    symbol:   class OitPipelineSet
-    location: class SnowstormMaterials
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:75: error: cannot find symbol
-      private static OitPipelineSet oit(Pass pass) {
-                     ^
-    symbol:   class OitPipelineSet
-    location: class SnowstormMaterials
-  warning: unknown enum constant Level.FULL
-    reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
-  warning: unknown enum constant Level.FULL
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:86: error: cannot find symbol
-          net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER.put(
-                                                                                                  ^
-    symbol:   variable ID_MAPPER
-    location: class ConditionalItemModelProperties
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/renderer/item/LrDynamicItemModel.java:108: error: cannot find symbol
-          ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
-                    ^
-    symbol:   variable ID_MAPPER
-    location: class ItemModels
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/mixin/client/GuiGraphicsExtractorMixin.java:34: error: cannot find symbol
-                      RenderPipelines.GUI, x, top, x + 16, bottom, Integer.MAX_VALUE);
-                                     ^
-    symbol:   variable GUI
-    location: class RenderPipelines
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/util/itemhandler/SlotItemHandler.java:15: error: constructor Slot in class Slot cannot be applied to given types;
-          super(emptyInventory, index, xPosition, yPosition);
-          ^
-    required: Container,int,int,int,Section
-    found:    Container,int,int,int
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:69: error: cannot find symbol
-          ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-                                                                        ^
-    symbol:   variable COMMON
-    location: class Type
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:70: error: cannot find symbol
-          ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
-                                                                        ^
-    symbol:   variable SERVER
-    location: class Type
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/client/TaCZFabricClient.java:57: error: cannot find symbol
-          SelectItemModelProperties.ID_MAPPER.put(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
-                                   ^
-    symbol:   variable ID_MAPPER
-    location: class SelectItemModelProperties
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1040: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                      colorView,
-                      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1158: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                  colorView,
-                  ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1186: error: method getCompiledPipeline in class RenderSystem cannot be applied to given types;
-          pass.setPipeline(RenderSystem.getCompiledPipeline(
-                                       ^
-    required: RenderPipeline,Subpass
-    found:    clipAgains[...]LINE)
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:551: error: method readParticle in class ParticleArgument cannot be applied to given types;
-                      particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
-                                                                  ^
-    required: TagParser<O>,StringReader,ParticleType<T>,Provider
-    found:    StringReader,Frozen
-    reason: cannot infer type-variable(s) T,O
-      (actual and formal argument lists differ in length)
-    where O,T are type-variables:
-      O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-      T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-  Note: Some input files use or override a deprecated API.
-  Note: Recompile with -Xlint:deprecation for details.
-  Note: Some input files use unchecked or unsafe operations.
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  25 errors
-  2 warnings
+> Could not get unknown property 'addMainPass' for task ':compileJava' of type org.gradle.api.tasks.compile.JavaCompile.
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 * Exception is:
 org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
@@ -488,180 +117,19 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:11: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:26: error: cannot find symbol
-    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                   ^
-  symbol:   class OitPipelineSet
-  location: class FlashMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:90: error: cannot find symbol
-    private static OitPipelineSet oit(Pass pass) {
-                   ^
-  symbol:   class OitPipelineSet
-  location: class FlashMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:11: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/OitMaterials.java:82: error: cannot find symbol
-    public static OitPipelineSet build(String name, RenderPipeline.Builder base, boolean overlay, boolean lightmap) {
-                  ^
-  symbol:   class OitPipelineSet
-  location: class OitMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:16: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:660: error: cannot find symbol
-                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
-                                                                         ^
-  symbol:   class OitPipelineSet
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:691: error: cannot find symbol
-        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
-                     ^
-  symbol:   class OitPipelineSet
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:693: error: cannot find symbol
-        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
-                     ^
-  symbol:   class OitPipelineSet
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:107: error: cannot find symbol
-        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
-                             ^
-  symbol:   class OitPipelineSet
-  location: class Translucent
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:12: error: cannot find symbol
-import net.minecraft.client.renderer.pipeline.OitPipelineSet;
-                                             ^
-  symbol:   class OitPipelineSet
-  location: package net.minecraft.client.renderer.pipeline
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:24: error: cannot find symbol
-    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
-                                   ^
-  symbol:   class OitPipelineSet
-  location: class SnowstormMaterials
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:75: error: cannot find symbol
-    private static OitPipelineSet oit(Pass pass) {
-                   ^
-  symbol:   class OitPipelineSet
-  location: class SnowstormMaterials
-warning: unknown enum constant Level.FULL
-  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
-warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:86: error: cannot find symbol
-        net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER.put(
-                                                                                                ^
-  symbol:   variable ID_MAPPER
-  location: class ConditionalItemModelProperties
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/client/renderer/item/LrDynamicItemModel.java:108: error: cannot find symbol
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
-                  ^
-  symbol:   variable ID_MAPPER
-  location: class ItemModels
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/me/xjqsh/lrtactical/mixin/client/GuiGraphicsExtractorMixin.java:34: error: cannot find symbol
-                    RenderPipelines.GUI, x, top, x + 16, bottom, Integer.MAX_VALUE);
-                                   ^
-  symbol:   variable GUI
-  location: class RenderPipelines
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/util/itemhandler/SlotItemHandler.java:15: error: constructor Slot in class Slot cannot be applied to given types;
-        super(emptyInventory, index, xPosition, yPosition);
-        ^
-  required: Container,int,int,int,Section
-  found:    Container,int,int,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:69: error: cannot find symbol
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-                                                                      ^
-  symbol:   variable COMMON
-  location: class Type
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/TaCZFabric.java:70: error: cannot find symbol
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
-                                                                      ^
-  symbol:   variable SERVER
-  location: class Type
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/client/TaCZFabricClient.java:57: error: cannot find symbol
-        SelectItemModelProperties.ID_MAPPER.put(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
-                                 ^
-  symbol:   variable ID_MAPPER
-  location: class SelectItemModelProperties
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1040: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                    colorView,
-                    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1158: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
-                colorView,
-                ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1186: error: method getCompiledPipeline in class RenderSystem cannot be applied to given types;
-        pass.setPipeline(RenderSystem.getCompiledPipeline(
-                                     ^
-  required: RenderPipeline,Subpass
-  found:    clipAgains[...]LINE)
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:551: error: method readParticle in class ParticleArgument cannot be applied to given types;
-                    particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
-                                                                ^
-  required: TagParser<O>,StringReader,ParticleType<T>,Provider
-  found:    StringReader,Frozen
-  reason: cannot infer type-variable(s) T,O
-    (actual and formal argument lists differ in length)
-  where O,T are type-variables:
-    O extends Object declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-    T extends ParticleOptions declared in method <T,O>readParticle(TagParser<O>,StringReader,ParticleType<T>,Provider)
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-25 errors
-2 warnings
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$0(JavaCompile.java:213)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:78)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:49)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:231)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:172)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:157)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+Caused by: groovy.lang.MissingPropertyException: Could not get unknown property 'addMainPass' for task ':compileJava' of type org.gradle.api.tasks.compile.JavaCompile.
+	at org.gradle.internal.metaobject.AbstractDynamicObject.getMissingProperty(AbstractDynamicObject.java:91)
+	at org.gradle.internal.metaobject.AbstractDynamicObject.getProperty(AbstractDynamicObject.java:63)
+	at org.gradle.api.tasks.compile.JavaCompile_Decorated.getProperty(Unknown Source)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64$_closure68.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:349)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64$_closure68.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64.doCall$original(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle:349)
+	at build_1xuydquisrha81uorfjpb33xa$_run_closure13$_closure64.doCall(/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build.gradle)
+	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.doExecute(AbstractTask.java:813)
+	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.lambda$execute$0(AbstractTask.java:800)
+	at org.gradle.internal.code.DefaultUserCodeApplicationContext$DefaultApplication.reapply(DefaultUserCodeApplicationContext.java:211)
+	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.execute(AbstractTask.java:800)
+	at org.gradle.api.internal.AbstractTask$ClosureTaskAction.execute(AbstractTask.java:776)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
@@ -767,7 +235,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 47s
+BUILD FAILED in 41s
 1 actionable task: 1 executed
 
 == job status: failure ==
