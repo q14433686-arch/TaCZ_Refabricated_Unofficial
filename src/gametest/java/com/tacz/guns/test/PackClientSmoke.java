@@ -22,7 +22,10 @@ public class PackClientSmoke implements FabricClientGameTest {
             context.runOnClient(mc -> DefaultClientCatalogSmoke.client());
             world.getServer().runOnServer(server -> world.getConnection().getServerPlayer().setItemInHand(
                     InteractionHand.MAIN_HAND, GunItemBuilder.create().setId(id).setAmmoCount(3).build()));
-            context.waitFor(client -> client.player.getMainHandItem().getItem() instanceof IGun);
+            context.waitFor(client -> {
+                var stack = client.player.getMainHandItem();
+                return stack.getItem() instanceof IGun gun && id.equals(gun.getGunId(stack));
+            });
             world.getConnection().waitForChunksRender();
             context.waitTicks(30);
             saveFrame(context, "tacz_held_default_gun");
