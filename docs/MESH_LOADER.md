@@ -1,3 +1,5 @@
+> 26.4 的世界和手部绘制入口见[调用点大纲 §3](CALLS_26_4.md)。旧版的光影实测不等于 26.4 已验证。
+
 # 内置 TacZ Mesh Loader [TML]
 
 > 代码移植自 [VellEagle/TacZMeshLoader](https://github.com/VellEagle/TacZMeshLoader)

@@ -19,14 +19,19 @@ public final class ScopeMaskTextureHandle implements TextureHandle {
 
     private ScopeMaskTextureHandle() {}
 
+    // A resize can replace the target between submission and execution of queued draws.
+    static void retarget(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        INSTANCE.view = target.getColorTextureView();
+        BorrowedScopeTextures.put(ID, INSTANCE);
+    }
+
     public static boolean syncToMaskTarget() {
         var target = ScopeMaskTarget.current();
         if (target == null || !ScopeMaskTarget.isAvailable()) {
             return false;
         }
         try {
-            INSTANCE.view = target.getColorTextureView();
-            BorrowedScopeTextures.put(ID, INSTANCE);
+            retarget(target);
             return true;
         } catch (Exception e) {
             GunMod.LOGGER.error("[TACZ Scope] Failed to expose mask texture; scope body clipping disabled.", e);

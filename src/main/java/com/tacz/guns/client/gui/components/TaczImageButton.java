@@ -2,7 +2,7 @@ package com.tacz.guns.client.gui.components;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
@@ -65,14 +65,14 @@ public class TaczImageButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor gui) {
         int v = this.yTexStart;
         if (!this.isActive()) {
             v = this.yTexStart + this.yDiffTex * 2;
-        } else if (this.isHoveredOrFocused()) {
+        } else if (this.isHovered() || this.isFocused()) {
             v = this.yTexStart + this.yDiffTex;
         }
-        gui.blit(RenderPipelines.GUI_TEXTURED, this.texture,
+        gui.blit(GuiPipeline.TEXTURED, this.texture,
                 this.getX(), this.getY(), (float) this.xTexStart, (float) v,
                 this.width, this.height, 256, 256);
     }

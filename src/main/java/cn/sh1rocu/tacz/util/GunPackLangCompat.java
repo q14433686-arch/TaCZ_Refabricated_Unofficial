@@ -125,7 +125,7 @@ public final class GunPackLangCompat {
             GunMod.LOGGER.warn(MARKER,
                     "[GunPackLang] Language file {} of gun pack {} is not a valid translation file ({}). "
                             + "Serving a repaired copy instead: kept {} entr{}, dropped {}. "
-                            + "Without this repair Minecraft 26.3 would abort loading of ALL translations "
+                            + "Without this repair Minecraft would abort loading of ALL translations "
                             + "(the game silently falls back to English and shows raw keys such as item.tacz.*). "
                             + "Please report the broken file to the gun pack author.",
                     location, sourceName, result.problem(),

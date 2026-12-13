@@ -1,5 +1,7 @@
 package com.tacz.guns.client.renderer.item;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
@@ -10,7 +12,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -130,7 +131,7 @@ public final class TaczDynamicItemModel implements ItemModel {
 
     /** Must run during client initialization, before client item JSON files are decoded. */
     public static void registerType() {
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, TYPE_ID, Unbaked.MAP_CODEC);
     }
 
     @Override
@@ -149,11 +150,18 @@ public final class TaczDynamicItemModel implements ItemModel {
             state.setAnimated();
         }
 
-        RenderArgument argument = new RenderArgument(stack.copy(), displayContext);
         layer.setExtents(EXTENTS);
         layer.setLocalTransform(this.transformation);
-        layer.setupSpecialModel(SPECIAL_RENDERER, argument);
         this.properties.applyToLayer(layer, displayContext);
+
+        Identifier sprite = DroppedGunSprite.select(stack, displayContext, owner);
+        if (sprite != null) {
+            // Freeze only the appearance, not the entity, a mutable stack, or a high-detail rig.
+            layer.setupSpecialModel(DroppedGunSprite.INSTANCE, sprite);
+            state.appendModelIdentityElement(sprite);
+            return;
+        }
+        layer.setupSpecialModel(SPECIAL_RENDERER, new RenderArgument(stack.copy(), displayContext));
 
         // 26.2 修复：物品栏图标空白的根因。
         //
@@ -203,6 +211,10 @@ public final class TaczDynamicItemModel implements ItemModel {
     public record RenderArgument(ItemStack stack, ItemDisplayContext displayContext) {
     }
 
+    static void visitExtents(Consumer<Vector3fc> output) {
+        for (var extent : EXTENTS.get()) output.accept(extent);
+    }
+
     private static final class TaczSpecialRenderer implements SpecialModelRenderer<RenderArgument> {
         @Override
         public void submit(RenderArgument argument,
@@ -221,9 +233,7 @@ public final class TaczDynamicItemModel implements ItemModel {
 
         @Override
         public void getExtents(Consumer<Vector3fc> output) {
-            for (Vector3fc extent : EXTENTS.get()) {
-                output.accept(extent);
-            }
+            visitExtents(output);
         }
 
         @Override

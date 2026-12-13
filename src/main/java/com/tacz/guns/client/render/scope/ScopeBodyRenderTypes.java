@@ -7,11 +7,13 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
+import com.tacz.guns.client.render.OitMaterials;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import com.tacz.guns.client.render.OitMaterials.Stages;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -114,8 +116,11 @@ public final class ScopeBodyRenderTypes {
         ScopePipelinePrewarm.touch(RETICLE_EMISSIVE_PIPELINE);
         ScopePipelinePrewarm.touch(EMISSIVE_PIPELINE);
         ScopePipelinePrewarm.touch(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
+        ScopePipelinePrewarm.touch(FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE);
         ScopePipelinePrewarm.touch(FLASH_SWIRL_CLIPPED_PIPELINE);
         ScopePipelinePrewarm.touch(FINAL_OCULAR_RING_PIPELINE);
+        ScopePipelinePrewarm.touch(FINAL_RETICLE);
+        ScopePipelinePrewarm.touch(FINAL_RETICLE_EMISSIVE);
     }
 
     /** 掩码采样器在 bind group 里的名字，供外部 pass 手动绑定时对齐。 */
@@ -124,7 +129,7 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderPipeline buildPipeline(String name, boolean mask, boolean invert, boolean emissive) {
-        var builder = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
                 .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/" + name))
                 .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
@@ -191,8 +196,22 @@ public final class ScopeBodyRenderTypes {
      * 可后补，不属于回归风险。
      */
     private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_flash_translucent_clipped"))
+            flashTranslucentClippedPipeline("pipeline/scope_flash_translucent_clipped");
+
+    /**
+     * {@link #FLASH_TRANSLUCENT_CLIPPED_PIPELINE} 的<b>世界提交</b>孪生管线：状态逐项相同，只换 location。
+     *
+     * <p>拆开的唯一原因是 Iris 程序归属（2026-12-12 开镜开枪崩溃，latest-4）：原管线被手臂/手部粒子
+     * 在 Iris 手部实心 pass 里用（必须是 OPAQUE 程序），又被开镜时第一人称射手的世界空间粒子
+     * 在主世界半透明 phase 里用（必须是 TRANSLUCENT 程序）。一条管线只能 assign 一个程序，
+     * Iris 1.12 跨 phase 即 {@code no attachment group for hand_cutout}。详见 {@code IrisCompat.PinnedPass}。</p>
+     */
+    private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE =
+            flashTranslucentClippedPipeline("pipeline/scope_flash_translucent_clipped_world");
+
+    private static RenderPipeline flashTranslucentClippedPipeline(String path) {
+        return RenderPipeline.builder(OitMaterials.ENTITY)
+                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, path))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -203,6 +222,7 @@ public final class ScopeBodyRenderTypes {
                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .withCull(false)
                     .build();
+    }
 
     /**
      * 枪口火光【辉光涡旋层】的掩码裁剪管线。
@@ -285,8 +305,32 @@ public final class ScopeBodyRenderTypes {
      * 里的其他管线）：绘制发生在 isRenderingWorld=false 之后，注册了反而被塞回
      * 光影管线，既失去无雾语义又会被后置 pass 再盖一次。</p>
      */
+
+    private static RenderPipeline finalReticlePipeline(boolean emissive) {
+        var b = RenderPipeline.builder(OitMaterials.ENTITY)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
+                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
+                .withShaderDefine("ALPHA_CUTOUT", 0.1F).withShaderDefine("SCOPE_MASK")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                .withCull(false).withDepthStencilState(new DepthStencilState(
+                        com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
+                .withColorTargetState(ColorTargetState.DEFAULT);
+        if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        else b.withShaderDefine("PER_FACE_LIGHTING");
+        return b.build();
+    }
+    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
+    public static RenderType finalReticle(Identifier texture, boolean emissive) {
+        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
+                RenderSetup.nonOitBuilder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                        .withTexture("Sampler0", texture).withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().useOverlay().createRenderSetup()));
+    }
+
     private static final RenderPipeline FINAL_OCULAR_RING_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            RenderPipeline.builder(OitMaterials.ENTITY)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_final_ocular_ring"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
@@ -352,7 +396,12 @@ public final class ScopeBodyRenderTypes {
         IrisCompat.assignScopePipelineToHand(RETICLE_EMISSIVE_PIPELINE, "scope_reticle_emissive_clipped");
         IrisCompat.assignScopePipelineToHand(EMISSIVE_PIPELINE, "scope_reticle_emissive");
         IrisCompat.assignScopePipelineToHand(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, "scope_flash_translucent_clipped");
-        IrisCompat.assignScopePipelineToHand(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped");
+        // 光影包生效时，swirl 裁剪版只被<b>世界空间</b>的第一人称枪口烟雾用（NativeMuzzleEffects；
+        // 视模火光走 FlashMaterials 自己的 EMISSIVE 管线），故按世界提交归类（有混合 → HAND_TRANSLUCENT）。
+        IrisCompat.assignScopePipeline(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped",
+                IrisCompat.PinnedPass.LEVEL);
+        IrisCompat.assignScopePipeline(FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE, "scope_flash_translucent_clipped_world",
+                IrisCompat.PinnedPass.LEVEL);
     }
 
     /**
@@ -368,7 +417,9 @@ public final class ScopeBodyRenderTypes {
     private static final Map<Identifier, RenderType> RETICLE_EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
+    private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_WORLD_CACHE = new HashMap<>();
+    private record Swirl(Identifier texture, float offset) {}
+    private static final Map<Swirl, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FINAL_RING_CACHE = new HashMap<>();
 
     private ScopeBodyRenderTypes() {
@@ -387,6 +438,10 @@ public final class ScopeBodyRenderTypes {
     public static RenderType finalOcularRing(Identifier texture) {
         return FINAL_RING_CACHE.computeIfAbsent(texture,
                 tex -> create("tacz_scope_final_ocular_ring", FINAL_OCULAR_RING_PIPELINE, tex, false));
+    }
+
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
     }
 
     public static RenderType clipped(Identifier texture) {
@@ -430,7 +485,22 @@ public final class ScopeBodyRenderTypes {
     public static RenderType flashTranslucent(Identifier texture) {
         ensureIrisCompatibility();
         return FLASH_TRANSLUCENT_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true));
+                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false,
+                        // Local Snowstorm particles detached into world space keep this clipped material
+                        // while aiming; there they are blended level submits drawn by the OIT phase.
+                        ClippedFlashOit.TRANSLUCENT));
+    }
+
+    /**
+     * {@link #flashTranslucent} 的<b>世界提交</b>版：开镜时第一人称射手的世界空间粒子
+     * （作为世界提交、在主世界半透明 phase 里画）必须用这个，视模/手部粒子继续用 {@link #flashTranslucent}。
+     * 渲染状态完全相同，只是管线归属的 Iris 程序不同（见 {@link #FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE}）。
+     */
+    public static RenderType flashTranslucentWorld(Identifier texture) {
+        ensureIrisCompatibility();
+        return FLASH_TRANSLUCENT_WORLD_CACHE.computeIfAbsent(texture,
+                tex -> create("tacz_scope_flash_translucent_clipped_world", FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE,
+                        tex, true, false, ClippedFlashOit.TRANSLUCENT));
     }
 
     /**
@@ -459,7 +529,7 @@ public final class ScopeBodyRenderTypes {
         ensureIrisCompatibility();
         return ARM_CACHE.computeIfAbsent(skinTexture,
                 tex -> RenderType.create("tacz_scope_arm_clipped",
-                        RenderSetup.builder(FLASH_TRANSLUCENT_CLIPPED_PIPELINE)
+                        OitMaterials.setup(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, ClippedFlashOit.TRANSLUCENT)
                                 .withTexture("Sampler0", tex)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
@@ -470,23 +540,24 @@ public final class ScopeBodyRenderTypes {
     }
 
     /**
-     * 枪口火光【辉光涡旋层】：只在目镜<b>没盖到</b>处绘制，叠加发光观感与
-     * vanilla {@code RenderTypes.energySwirl(tex, 1, 1)} 逐状态一致。
-     *
-     * <p>RenderSetup 显式对照 vanilla energySwirl 的方法体字节码：
-     * Sampler0 + OffsetTextureTransform(1,1)（UV 滚动）+ useLightmap + useOverlay
-     * + sortOnUpload，再补一个掩码采样器绑定（管线里声明了就必须绑，r52 的教训）。</p>
+     * 裁剪版原生枪焰使用固定的零 UV 偏移；SBM 2.6.3 的 energy_swirl 则传 (1,1)。
+     * 二者共用管线但不共用错误的纹理矩阵。这不是一个随时间滚动的参数。
+     * 保留 Sampler0、lightmap、overlay、排序以及镜片掩码采样器。
      *
      * <p>调用方须先过 {@link #maskReadyForViewmodel}。 </p>
      */
     public static RenderType flashSwirlClipped(Identifier texture) {
+        return swirlClipped(texture, 0);
+    }
+
+    public static RenderType swirlClipped(Identifier texture, float offset) {
         ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(texture,
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
-                        RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                .withTexture("Sampler0", tex)
+                        OitMaterials.setup(FLASH_SWIRL_CLIPPED_PIPELINE, ClippedFlashOit.SWIRL)
+                                .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(1.0F, 1.0F))
+                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
                                 .useLightmap()
                                 .useOverlay()
                                 .sortOnUpload()
@@ -579,7 +650,12 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker) {
-        var builder = RenderSetup.builder(pipeline)
+        return create(name, pipeline, tex, bindMask, bindMode2Marker, null);
+    }
+
+    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker,
+                                     @org.jetbrains.annotations.Nullable Stages oit) {
+        var builder = OitMaterials.setup(pipeline, oit)
                 // Sampler0 = 瞄具自身贴图。r52 教训：管线声明的每个 sampler
                 // 都必须在这里绑定，少一个就在 drawIndexed 时抛 Missing sampler。
                 .withTexture("Sampler0", tex);
@@ -600,5 +676,20 @@ public final class ScopeBodyRenderTypes {
                         .useLightmap()
                         .useOverlay()
                         .createRenderSetup());
+    }
+
+    /**
+     * OIT stage pipelines for the two <b>blended</b> clipped flash materials (see {@link OitMaterials}).
+     * Same defines as {@link #FLASH_TRANSLUCENT_CLIPPED_PIPELINE} / {@link #FLASH_SWIRL_CLIPPED_PIPELINE}.
+     * Lazy holder: built on first use, after this class's mask layout exists.
+     */
+    private static final class ClippedFlashOit {
+        static final Stages TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
+                OitMaterials.entityBase(true, 0.1F).withShaderDefine("PER_FACE_LIGHTING"), true, true);
+        static final Stages SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
+                OitMaterials.additive(OitMaterials.entityBase(true, 0.1F))
+                        .withShaderDefine("EMISSIVE").withShaderDefine("NO_OVERLAY")
+                        .withShaderDefine("NO_CARDINAL_LIGHTING").withShaderDefine("APPLY_TEXTURE_MATRIX"),
+                false, false);
     }
 }

@@ -14,6 +14,7 @@ on:
     branches:
       - 'arena/**'
       - 'port/**'
+      - '26.4'
       - '26.4-snapshot-3'
       - '26.2(main)'
       - '26.1.2'
@@ -35,7 +36,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +58,9 @@ jobs:
               print('::error::' + b)
           sys.exit(1 if bad else 0)
           EOF
+
+      - name: Check Mixin source links
+        run: python3 docs/tools/mixin_index.py --check
 
       - name: Lang key parity (en_us 与 zh_cn 键集合必须一致)
         run: |
@@ -87,7 +91,56 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        shell: bash
+        run: |
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            grep -m 4 -A2 -E 'error:|Caused by:|Execution failed|Could not ' "$RUNNER_TEMP/build.log" | cut -c1-350 | sed 's/^/::notice::/' || true
+            exit 1
+          }
+
+      - name: Verify 26.4 class lookup and javap example
+        run: |
+          ./gradlew --no-configuration-cache -I docs/tools/locate-class.init.gradle locateTaczClass -PinspectClass=net.minecraft.client.renderer.GameRenderer
+          javap -classpath "$(cat build/inspect/classpath-entry.txt)" -p -s -c -l net.minecraft.client.renderer.GameRenderer > build/inspect/GameRenderer.txt
+          grep -F 'LevelRenderer.render:' build/inspect/GameRenderer.txt
+
+      - name: Verify server GameTest ran
+        run: |
+          grep -F 'PORT_CATALOG: server loaded 229 indexes' build/run/gameTest/logs/latest.log
+
+      - name: Install Mesa software Vulkan and OpenGL
+        timeout-minutes: 10
+        run: bash scripts/install_client_smoke_deps.sh
+
+      - name: Client GameTest (Vulkan, world join, default pack and screenshot)
+        timeout-minutes: 10
+        run: xvfb-run -a bash scripts/run_client_smoke.sh Vulkan
+
+      - name: Client GameTest (OpenGL, same world and GUI checks)
+        timeout-minutes: 10
+        run: xvfb-run -a -s '-screen 0 1280x1024x24 +extension GLX +render -noreset' bash scripts/run_client_smoke.sh OpenGL
+
+      - name: Summarize client failures
+        if: failure()
+        run: |
+          log=build/run/clientGameTest/logs/latest.log
+          if [[ -f "$log" ]]; then
+            grep -E 'PORT_|Using graphics backend|ERROR|Caused by:|AssertionError|Exception:' "$log" | grep -viE 'Realms|401|SignedJWT' | tail -8 | cut -c1-450 | sed 's/^/::notice::/'
+            ls build/run/clientGameTest/screenshots | sed 's/^/::notice::/'
+          fi
+
+      - name: Upload GameTest logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ github.sha }}
+          path: |
+            build/smoke/
+            build/run/gameTest/logs/latest.log
+            build/run/clientGameTest/logs/latest.log
+            build/run/clientGameTest/screenshots/*.png
+            build/run/*/crash-reports/*.txt
+          retention-days: 14
 
       - name: Upload jars
         uses: actions/upload-artifact@v4

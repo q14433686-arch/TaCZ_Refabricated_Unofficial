@@ -16,10 +16,9 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.*;
 
@@ -29,6 +28,8 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
     private final Set<String> selectedNamespaces = new HashSet<>();
     private final Checkbox byHandCheckbox;
     private final EditBox byName;
+    private final Checkbox allCheckbox;
+    private boolean clearingFilters;
 
     public GunPackList(Minecraft pMinecraft, int pWidth, int pHeight, int pY0, int pY1, int pItemHeight,
                        Map<Identifier, List<Identifier>> recipes, GunSmithTableScreen parent) {
@@ -61,6 +62,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         this.byName = new EditBox(pMinecraft.font, 3, 0, 94, 10, Component.empty());
         this.byName.setHint(Component.translatable("gui.tacz.gun_smith_table.filter.search"));
         this.byName.setResponder((pText) -> {
+            if (clearingFilters) return;
             parent.init();
             parent.setIndexPage(0);
         });
@@ -76,7 +78,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         };
         this.addEntry(new Entry(byHandCheckbox));
 
-        Checkbox checkbox1 = new Checkbox(0, 0, 10, 10, Component.translatable("gui.tacz.gun_smith_table.filter.all"), true) {
+        allCheckbox = new Checkbox(0, 0, 10, 10, Component.translatable("gui.tacz.gun_smith_table.filter.all"), true) {
             @Override
             public void onPress(InputWithModifiers input) {
                 super.onPress(input);
@@ -84,7 +86,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
                 updateSelectedNamespaces();
             }
         };
-        this.addEntry(new Entry(checkbox1));
+        this.addEntry(new Entry(allCheckbox));
 
         for (String namespace : namespaces) {
             PackInfo packInfo = ClientAssetsManager.INSTANCE.getPackInfo(namespace);
@@ -94,7 +96,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
                 @Override
                 public void onPress(InputWithModifiers input) {
                     super.onPress(input);
-                    checkbox1.selected = gunPackList.stream().allMatch(Checkbox::selected);
+                    allCheckbox.selected = gunPackList.stream().allMatch(Checkbox::selected);
                     updateSelectedNamespaces();
                 }
             };
@@ -114,6 +116,22 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
 
     public void setByHandSelected(boolean selected) {
         byHandCheckbox.selected = selected;
+    }
+
+    /** Clear presentation filters without recursively rebuilding the screen while selecting a recipe. */
+    public void clearFilters() {
+        byHandCheckbox.selected = false;
+        allCheckbox.selected = true;
+        for (var pack : gunPackList) {
+            pack.selected = true;
+            selectedNamespaces.add(pack.getId());
+        }
+        clearingFilters = true;
+        try {
+            byName.setValue("");
+        } finally {
+            clearingFilters = false;
+        }
     }
 
     public Set<String> namespaceList() {
@@ -136,14 +154,14 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
         this.extractListBackground(pGuiGraphics);
         pGuiGraphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x80000000);
         int i = this.scrollBarX();
         int j = i + 6;
 
         this.enableScissor(pGuiGraphics);
-        this.extractListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.extractListItems(pGuiGraphics);
 
         int i2 = this.maxScrollAmount();
         if (i2 > 0) {
@@ -180,10 +198,10 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
+        public void extractContent(GuiGraphicsExtractor pGuiGraphics, boolean pHovering) {
             this.widget.setX(this.getX());
             this.widget.setY(this.getY());
-            this.widget.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.widget.extractRenderState(pGuiGraphics);
         }
 
         @Override
@@ -260,7 +278,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void extractContents(GuiGraphicsExtractor pGuiGraphics) {
             Minecraft minecraft = Minecraft.getInstance();
             Font font = minecraft.font;
             Identifier sprite;
@@ -269,7 +287,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
             } else {
                 sprite = this.isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
             }
-            pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+            pGuiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
             if (this.showLabel) {
                 // 【本轮修复：勾选框标签（枪包名）不显示】
                 // 14737632 = 0x00E0E0E0，alpha 为 0。26.2 的 GuiGraphicsExtractor#text 第一条指令就是

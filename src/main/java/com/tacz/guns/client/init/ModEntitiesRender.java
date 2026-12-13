@@ -1,6 +1,9 @@
 package com.tacz.guns.client.init;
 
 import com.tacz.guns.block.entity.GunSmithTableBlockEntity;
+import com.tacz.guns.block.entity.GunDisplayCaseBlockEntity;
+import com.tacz.guns.block.entity.GunPegboardBlockEntity;
+import com.tacz.guns.client.renderer.block.DisplayRackRenderer;
 import com.tacz.guns.block.entity.StatueBlockEntity;
 import com.tacz.guns.block.entity.TargetBlockEntity;
 import com.tacz.guns.client.renderer.block.GunSmithTableRenderer;
@@ -21,6 +24,10 @@ public class ModEntitiesRender {
         ClientRendererRegistration.entity(TargetMinecart.TYPE, TargetMinecartRenderer::new);
         ClientRendererRegistration.blockEntity(GunSmithTableBlockEntity.TYPE, GunSmithTableRenderer::new);
         ClientRendererRegistration.blockEntity(TargetBlockEntity.TYPE, TargetRenderer::new);
+        GunPegboardColors.register();
+        com.tacz.guns.client.event.DisplayRackHighlight.register();
+        ClientRendererRegistration.blockEntity(GunDisplayCaseBlockEntity.TYPE, DisplayRackRenderer::new);
+        ClientRendererRegistration.blockEntity(GunPegboardBlockEntity.TYPE, DisplayRackRenderer::new);
         ClientRendererRegistration.blockEntity(StatueBlockEntity.TYPE, StatueRenderer::new);
     }
 }

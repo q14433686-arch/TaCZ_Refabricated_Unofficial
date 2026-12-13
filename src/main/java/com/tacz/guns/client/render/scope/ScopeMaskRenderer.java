@@ -1,7 +1,8 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -26,7 +27,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -124,14 +125,14 @@ public final class ScopeMaskRenderer {
             // 即 Globals + DynamicTransforms + Projection + Fog，
             // 正是 core/position 这套 shader 需要的全套。直接复用，不再手拼。
             .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_mask"))
-            .withVertexShader("core/position")
-            .withFragmentShader("core/position")
+            .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_mask_coverage"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_mask_coverage"))
             // 不混合、不写深度：掩码就是「盖到=白，没盖到=清空色」的二值图，
             // 直接覆写即可。Optional.empty() 表示【不启用 blend】
             // （对照 ColorTargetState 的两个构造：单参版是「带 blend」，
-            //  三参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
+            //  两参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
             .withColorTargetState(new ColorTargetState(
-                    Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_ALL))
+                    Optional.empty(), ColorTargetState.WRITE_ALL))
             // 掩码 target 是 useDepth=false 建的 —— 它【没有深度附件】。
             //
             // 这里必须传 Optional.empty() 而不是一个 DepthStencilState 实例。
@@ -148,7 +149,7 @@ public final class ScopeMaskRenderer {
             // 目镜是【单层薄片】（实测 30/33 个瞄具的目镜 z 厚度 < 0.15），
             // 背面剔除可能因建模朝向把它整个剔掉。掩码只要投影形状，正反面都算。
             .withCull(false)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build();
 
@@ -282,13 +283,15 @@ public final class ScopeMaskRenderer {
      * 让绘制期继续走未裁剪管线，最坏回到「镜内见枪身」，绝不因裁剪特性画错模型。</p>
      */
     private static boolean viewmodelClipMaskThisFrame = false;
+    private static boolean viewmodelClipMaskLastFrame = false;
+    public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
 
     private ScopeMaskRenderer() {
     }
 
     /** 掩码管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
-        ScopePipelinePrewarm.touch(MASK_PIPELINE);
+        ScopePipelinePrewarm.touch(MASK_PIPELINE, RenderPassLayouts.COLOR_ONLY.subpass(0));
     }
 
     public static void setInHandPass(boolean value) {
@@ -298,6 +301,8 @@ public final class ScopeMaskRenderer {
     public static boolean isInHandPass() {
         return inHandPass || IrisCompat.isHandRendererActive();
     }
+
+    static @Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
 
     /**
      * 每帧开头调用一次，快照上一帧结果并把本帧归零。
@@ -311,9 +316,12 @@ public final class ScopeMaskRenderer {
      * 放那儿会被第二次抹掉，见 {@link #maskDrawnThisFrame} 的注释。</p>
      */
     public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
         maskDrawnLastFrame = maskDrawnThisFrame;
         maskDrawnThisFrame = false;
         compositedThisFrame = false;
+        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
         viewmodelClipMaskThisFrame = false;
     }
 
@@ -436,13 +444,13 @@ public final class ScopeMaskRenderer {
 
                 CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
                 try (RenderPass pass = encoder.createRenderPass(
-                        () -> "tacz_scope_mask",
+                        () -> "tacz_scope_mask", RenderPassLayouts.COLOR_ONLY,
                         target.getColorTextureView(),
                         // 每帧从全黑重来。掩码是「当帧目镜盖到哪」，没有历史含义。
                         Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))) {
                     // 26.3: RenderPass#setPipeline 收 CompiledRenderPipeline，
                     // RenderPipeline 需先过 RenderSystem 的编译缓存。
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(MASK_PIPELINE));
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(MASK_PIPELINE, pass.activeSubpass()));
                     // 这两句缺一不可，是照 PreparedRenderType#drawFromBuffer 抄的：
                     //   bindDefaultUniforms 提供 Projection / Fog 等全局 uniform；
                     //   DynamicTransforms 提供 ModelViewMat 与 ColorModulator。
@@ -493,6 +501,7 @@ public final class ScopeMaskRenderer {
                 // 走到这里 pass 已经关闭、绘制已提交 —— 掩码 target 里确实有东西了。
                 // 镜内画中画的合成阶段就等这一位。
                 maskDrawnThisFrame = true;
+                lensThisFrame = ScopeMaskGeometry.lens();
                 // 【必须在 renderAtPhaseBoundary 的 finally 清空几何之前记下】
                 // 这一位是 executeSolid 之后那些绘制期判据的唯一事实来源，
                 // 见 viewmodelClipMaskThisFrame 的类内说明。
@@ -544,15 +553,12 @@ public final class ScopeMaskRenderer {
         return pooledVertexBuffer;
     }
 
-    /**
-     * 释放本类持有的 GPU 资源。
-     *
-     * <p><b>目前没有调用方</b> —— 与 {@link ScopeMaskTarget}/{@link ScopePipTarget} 一样，
-     * 本模块还没接到任何生命周期回调。这不构成泄漏：这里只有<b>一块</b>缓冲，
-     * 复用且容量只增不减（目镜几何大小基本恒定），不会随时间增长。
-     * 留着这个方法是为了将来真接上退出/重载回调时有地方可调。
-     */
+    /** A replacement target must not inherit old aperture bounds or a previous-frame mask. */
     public static void close() {
+        lensLastFrame = lensThisFrame = null;
+        maskDrawnThisFrame = maskDrawnLastFrame = false;
+        viewmodelClipMaskThisFrame = viewmodelClipMaskLastFrame = false;
+        compositedThisFrame = maskBoundsValid = false;
         if (pooledVertexBuffer != null) {
             pooledVertexBuffer.close();
             pooledVertexBuffer = null;
@@ -601,7 +607,7 @@ public final class ScopeMaskRenderer {
     private static void clearOnly(TextureTarget target) {
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         try (RenderPass pass = encoder.createRenderPass(
-                () -> "tacz_scope_mask_clear",
+                () -> "tacz_scope_mask_clear", RenderPassLayouts.COLOR_ONLY,
                 target.getColorTextureView(),
                 Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))) {
             pass.pushDebugGroup(() -> "tacz_scope_mask_empty");
@@ -635,7 +641,7 @@ public final class ScopeMaskRenderer {
     }
 
     private static MeshData buildMesh() {
-        BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
+        BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
         boolean hullFill = RenderConfig.SCOPE_MASK_HULL_FILL.get();
         // 每帧重算目镜屏幕包围盒（供合成阶段开硬件剪裁）。
         // 无论走凸包还是逐立方体描摹，都要算 —— 那道底线不能只在其中一条路上生效。
@@ -655,6 +661,10 @@ public final class ScopeMaskRenderer {
                 writeCube(builder, entry.pose(), cube);
             }
         }
+        // Remove opaque physical rim coverage from the optical aperture. Otherwise
+        // the lens vignette is drawn underneath the subsequently restored inner rim.
+        for (var rim : ScopeMaskGeometry.rims())
+            for (var cube : rim.cubes()) writeCube(builder, rim.pose(), cube, 0xff000000);
         // 一个顶点都没写时 build() 返回 null，调用方据此走「只清空」分支。
         return builder.build();
     }
@@ -872,7 +882,7 @@ public final class ScopeMaskRenderer {
         if (Math.abs(v.w) > 1.0e-6f) {
             v.div(v.w);
         }
-        builder.addVertex(v.x(), v.y(), v.z());
+        builder.addVertex(v.x(), v.y(), v.z()).setColor(0xffffffff);
     }
 
     /**
@@ -883,6 +893,10 @@ public final class ScopeMaskRenderer {
      * 否则掩码会与画面错位 —— 那种偏差极难排查。
      */
     private static void writeCube(BufferBuilder builder, Matrix4f pose, BedrockCube cube) {
+        writeCube(builder, pose, cube, 0xffffffff);
+    }
+
+    private static void writeCube(BufferBuilder builder, Matrix4f pose, BedrockCube cube, int color) {
         for (var polygon : cube.getPolygons()) {
             if (polygon == null) {
                 continue;
@@ -893,7 +907,7 @@ public final class ScopeMaskRenderer {
                 float z = vertex.pos.z() / 16.0F;
                 Vector4f v = new Vector4f(x, y, z, 1.0F);
                 v.mul(pose);
-                builder.addVertex(v.x(), v.y(), v.z());
+                builder.addVertex(v.x(), v.y(), v.z()).setColor(color);
             }
         }
     }

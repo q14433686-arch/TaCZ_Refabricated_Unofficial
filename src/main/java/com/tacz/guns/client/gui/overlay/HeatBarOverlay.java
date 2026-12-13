@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
@@ -124,7 +124,7 @@ public class HeatBarOverlay {
         if (locked) {
             tint = tickCount % 20 < 10 ? 0xFFFF1A1A : 0xFFFFFF1A;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, HEAT_BASE,
+        graphics.blit(GuiPipeline.TEXTURED, HEAT_BASE,
                 w / 2 - 64, h / 2 - 44, 0.0F, 0.0F, 128, 128, 128, 128, tint);
 
         // 百分比文字。上游用 fontFilterFishy（会过滤不雅词的那套字形），带阴影。

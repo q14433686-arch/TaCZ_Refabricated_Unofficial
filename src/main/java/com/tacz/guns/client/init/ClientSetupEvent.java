@@ -1,7 +1,10 @@
 package com.tacz.guns.client.init;
 
+import com.tacz.guns.client.tooltip.ClientAmmoStorageTooltip;
+import com.tacz.guns.inventory.tooltip.AmmoStorageTooltip;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.other.ThirdPersonManager;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
 import com.tacz.guns.client.gui.overlay.GunHudOverlay;
 import com.tacz.guns.client.gui.overlay.HeatBarOverlay;
 import com.tacz.guns.client.gui.overlay.InteractKeyTextOverlay;
@@ -27,7 +30,6 @@ import com.tacz.guns.inventory.tooltip.GunTooltip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
@@ -46,18 +48,7 @@ public class ClientSetupEvent {
     }
 
     public static void registerKeyMappings() {
-        // 注册键位 (26.2: MKB 不可用，直接注册 KeyMapping)
-        KeyMappingHelper.registerKeyMapping(InspectKey.INSPECT_KEY);
-        KeyMappingHelper.registerKeyMapping(ReloadKey.RELOAD_KEY);
-        KeyMappingHelper.registerKeyMapping(ShootKey.SHOOT_KEY);
-        KeyMappingHelper.registerKeyMapping(InteractKey.INTERACT_KEY);
-        KeyMappingHelper.registerKeyMapping(FireSelectKey.FIRE_SELECT_KEY);
-        KeyMappingHelper.registerKeyMapping(AimKey.AIM_KEY);
-        KeyMappingHelper.registerKeyMapping(CrawlKey.CRAWL_KEY);
-        KeyMappingHelper.registerKeyMapping(RefitKey.REFIT_KEY);
-        KeyMappingHelper.registerKeyMapping(ZoomKey.ZOOM_KEY);
-        KeyMappingHelper.registerKeyMapping(MeleeKey.MELEE_KEY);
-        KeyMappingHelper.registerKeyMapping(ConfigKey.OPEN_CONFIG_KEY);
+        GunInputHandler.registerMappings();
     }
 
     public static void registerClientTooltips() {
@@ -65,6 +56,9 @@ public class ClientSetupEvent {
         ClientTooltipComponentCallback.EVENT.register(tooltip -> {
             if (tooltip instanceof GunTooltip gunTooltip) {
                 return new ClientGunTooltip(gunTooltip);
+            }
+            if (tooltip instanceof AmmoStorageTooltip storageTooltip) {
+                return new ClientAmmoStorageTooltip(storageTooltip);
             }
             if (tooltip instanceof AmmoBoxTooltip ammoBoxTooltip) {
                 return new ClientAmmoBoxTooltip(ammoBoxTooltip);
@@ -89,12 +83,13 @@ public class ClientSetupEvent {
     }
 
     public static void registerGuiOverlays() {
-        HudElementRegistry.addLast(id("gun_hud"), (graphics, deltaTracker) -> GunHudOverlay.render(graphics, deltaTracker.getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("heat_bar"), (graphics, deltaTracker) -> HeatBarOverlay.render(graphics, deltaTracker.getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("interact_key_text"), (graphics, deltaTracker) -> InteractKeyTextOverlay.render(graphics, deltaTracker.getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("kill_amount"), (graphics, deltaTracker) -> KillAmountOverlay.render(graphics, deltaTracker.getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("gun_hud"), graphics -> GunHudOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("heat_bar"), graphics -> HeatBarOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("interact_key_text"), graphics -> InteractKeyTextOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("display_case_lock_hint"), graphics -> DisplayCaseLockHint.render(graphics, graphics.deltaTracker()));
+        HudElementRegistry.addLast(id("kill_amount"), graphics -> KillAmountOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
         // 【Step 1 调试】瞄具掩码预览，由 RenderConfig.SCOPE_MASK_DEBUG 控制，默认关闭。
-        HudElementRegistry.addLast(id("scope_mask_debug"), (graphics, deltaTracker) -> ScopeMaskDebugOverlay.render(graphics, deltaTracker.getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("scope_mask_debug"), graphics -> ScopeMaskDebugOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
     }
 
     private static Identifier id(String path) {

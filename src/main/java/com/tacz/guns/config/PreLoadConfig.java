@@ -2,9 +2,9 @@ package com.tacz.guns.config;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.tacz.guns.GunMod;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.nio.file.Path;
@@ -28,8 +28,7 @@ public class PreLoadConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         builder.push("gunpack");
-        builder.comment("When enabled, the mod will not try to overwrite the default pack under .minecraft/tacz\n" +
-                "Since 1.0.4, the overwriting will only run when you start client or a dedicated server");
+        builder.comment("Enable to preserve local default gun pack edits.\nWhen disabled, changes to the TACZ version or bundled resources trigger replacement at startup.\nTo regenerate, disable this option, delete <game directory>/tacz/tacz_default_gun, then restart.");
         override = builder.define("DefaultPackDebug", false);
         builder.pop();
         spec = builder.build();
@@ -37,7 +36,7 @@ public class PreLoadConfig {
 
     public static void init() {
         // 注册到 ConfigRegistry (触发正常的 ModConfigEvents)
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, spec, "tacz-pre.toml");
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.LOCAL, spec, "tacz-pre.toml");
     }
 
     /**

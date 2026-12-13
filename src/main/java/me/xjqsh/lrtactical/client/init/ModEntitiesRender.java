@@ -1,5 +1,7 @@
 package me.xjqsh.lrtactical.client.init;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import me.xjqsh.lrtactical.entity.GrenadeEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -83,7 +85,7 @@ public final class ModEntitiesRender {
         // 客户端物品模型类型 lrtactical:dynamic_item
         me.xjqsh.lrtactical.client.renderer.item.LrDynamicItemModel.registerType();
         // 条件属性 lrtactical:has_custom_display（用于「有无内容包」的模型分流）
-        net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER.put(
+        Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
                 me.xjqsh.lrtactical.client.renderer.item.HasCustomDisplayProperty.ID,
                 me.xjqsh.lrtactical.client.renderer.item.HasCustomDisplayProperty.MAP_CODEC);
     }
@@ -142,14 +144,14 @@ public final class ModEntitiesRender {
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(
                         me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "using_progress"),
-                (graphics, deltaTracker) ->
+                graphics ->
                         me.xjqsh.lrtactical.client.overlay.UsingProgressOverlay.render(
-                                graphics, deltaTracker.getRealtimeDeltaTicks()));
+                                graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(
                         me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "blindness"),
-                (graphics, deltaTracker) ->
+                graphics ->
                         me.xjqsh.lrtactical.client.overlay.BlindnessOverlay.render(
-                                graphics, deltaTracker.getRealtimeDeltaTicks()));
+                                graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
     }
 }

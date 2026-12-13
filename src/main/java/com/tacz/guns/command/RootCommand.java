@@ -5,14 +5,16 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.tacz.guns.command.sub.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class RootCommand {
     private static final String ROOT_NAME = "tacz";
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT_NAME)
-                .requires((source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)));
+                .requires(PermissionPredicates.require(Identifier.parse("tacz:command"), PermissionLevel.MODERATORS));
         root.then(AttachmentLockCommand.get());
         root.then(DebugCommand.get());
         root.then(DummyAmmoCommand.get());

@@ -74,6 +74,12 @@ public final class ScopeTextSubmitter {
     private static final Map<GpuTextureView, Identifier> PAGE_IDS = new HashMap<>();
     private static int nextPageOrdinal = 0;
 
+    static void clearPages() {
+        PAGE_IDS.clear();
+        nextPageOrdinal = 0;
+        ScopeTextRenderTypes.clearPages();
+    }
+
     private static Identifier pageId(GpuTextureView view) {
         PAGE_IDS.keySet().removeIf(GpuTextureView::isClosed);
         Identifier id = PAGE_IDS.computeIfAbsent(view, ignored ->
@@ -142,9 +148,11 @@ public final class ScopeTextSubmitter {
             Identifier page = pageId(entry.getKey());
             List<TextRenderable> renderables = entry.getValue();
             PoseStack identity = new PoseStack();
-            collector.submitCustomGeometry(identity, ScopeTextRenderTypes.clippedText(page),
-                    (entryPose, consumer) ->
-                            renderables.forEach(r -> r.render(pose, consumer, packedLight, false)));
+            if (ScopePipRenderer.wantsIrisComposite()) {
+                ScopeFinalOverlayState.queueText(out -> out.submitCustomGeometry(identity, ScopeTextRenderTypes.finalText(page),
+                        (entryPose, consumer) -> renderables.forEach(r -> r.render(pose, consumer, packedLight, false))));
+            } else collector.submitCustomGeometry(identity, ScopeTextRenderTypes.clippedText(page),
+                    (entryPose, consumer) -> renderables.forEach(r -> r.render(pose, consumer, packedLight, false)));
         }
         return true;
     }

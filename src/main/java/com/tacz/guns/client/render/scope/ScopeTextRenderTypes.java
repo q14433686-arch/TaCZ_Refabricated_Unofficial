@@ -3,12 +3,17 @@ package com.tacz.guns.client.render.scope;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -34,16 +39,10 @@ import java.util.Map;
  * addVertex/setColor/setUv/setLight 四件套 × 4 顶点）。也就是说文字几何
  * 可以徒手拿到，塞进我们自己的裁剪 RenderType —— 本类就是那个 RenderType。</p>
  *
- * <h2>管线配方（逐项对照 26.2 RenderPipelines.&lt;clinit&gt; 的 TEXT 反汇编）</h2>
- * vanilla {@code TEXT} 是：
- * <pre>
- * builder(WORLD_TEXT_SNIPPET)          // = GLOBALS + FOG + SAMPLER2 +
- *                                      //   POSITION_TEX_LIGHTMAP_COLOR + QUADS
- *     .withLocation("pipeline/text")
- *     .withVertexShader("core/text")
- *     .withFragmentShader("core/text")
- * </pre>
- * 本类完全照抄，只额外加三样（与 {@link ScopeBodyRenderTypes} 同一套路）：
+ * <h2>26.4 管线配方</h2>
+ * 使用与自定义 scope_text.vsh 输入顺序一致的 POSITION_COLOR_TEX_LIGHTMAP。
+ * MATRICES_FOG_SNIPPET 不再提供原 WORLD_TEXT_SNIPPET 的深度状态：
+ * 普通文字按实体深度遮挡，最终屏幕叠加层只写颜色。两者均额外使用：
  * <ul>
  *   <li>{@code withShaderDefine("SCOPE_MASK")} —— 打开 fsh 里的镜内裁剪；</li>
  *   <li>掩码采样器 bind group layout（与 scope_body 同名 {@code ScopeMaskSampler}）；</li>
@@ -100,11 +99,37 @@ public final class ScopeTextRenderTypes {
      * 属于可接受降级 —— 不为极小众场景翻倍管线数量。</p>
      */
     private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
-            RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
+            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_clipped"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    // Unlike the final screen overlay, in-world glyphs are occluded by geometry.
+                    .withDepthStencilState(DepthStencilState.DEFAULT)
                     .withShaderDefine("SCOPE_MASK")
+                    .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                    // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
+                    .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
+                    // 26.3 必须显式声明 color target，否则 setPipeline 抛
+                    // "color attachment count must match ... target state count"。
+                    // 母本 vanilla TEXT 用的是 TRANSLUCENT 混合
+                    // （RenderPipelines:818），文字要靠 alpha 混合才不会带黑底，
+                    // 这里必须跟着用 TRANSLUCENT，不能用 DEFAULT。
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .build();
+
+    private static final RenderPipeline FINAL_TEXT_PIPELINE =
+            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_final"))
+                    .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    .withShaderDefine("SCOPE_MASK").withShaderDefine("SCOPE_FINAL")
+                    .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
                     .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
@@ -143,22 +168,30 @@ public final class ScopeTextRenderTypes {
     /** 按字体图集<b>页</b>缓存（键是壳 Identifier；一页一个 RenderType）。 */
     private static final Map<Identifier, RenderType> PAGE_CACHE = new HashMap<>();
 
-    /**
-     * 拿到绑定了指定字体图集页的裁剪文字 RenderType。
-     *
-     * @param pageId 该图集页的壳 Identifier（由 {@code ScopeTextSubmitter}
-     *               的 view 登记流程生成并每帧刷新指向）
-     */
     /** 裁剪文字管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
         ScopePipelinePrewarm.touch(CLIPPED_TEXT_PIPELINE);
+        ScopePipelinePrewarm.touch(FINAL_TEXT_PIPELINE);
     }
 
+    private static final Map<Identifier, RenderType> FINAL_PAGE_CACHE = new HashMap<>();
+
+    static void clearPages() {
+        PAGE_CACHE.clear();
+        FINAL_PAGE_CACHE.clear();
+    }
+
+    public static RenderType finalText(Identifier pageId) {
+        return FINAL_PAGE_CACHE.computeIfAbsent(pageId, id -> RenderType.create("tacz_scope_text_final",
+                RenderSetup.nonOitBuilder(FINAL_TEXT_PIPELINE).withTexture("Sampler0", id)
+                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID).withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().createRenderSetup()));
+    }
     public static RenderType clippedText(Identifier pageId) {
         ensureIrisCompatibility();
         return PAGE_CACHE.computeIfAbsent(pageId,
                 id -> RenderType.create("tacz_scope_text_clipped",
-                        RenderSetup.builder(CLIPPED_TEXT_PIPELINE)
+                        RenderSetup.nonOitBuilder(CLIPPED_TEXT_PIPELINE)
                                 .withTexture("Sampler0", id)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 // 管线声明了标记采样器就必须绑（同一张掩码纹理）。

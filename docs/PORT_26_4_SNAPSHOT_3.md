@@ -1,3 +1,5 @@
+> 历史快照，不适用于正式版。请看 [26.4 R1 记录](CHANGELOG_26_4_R1.md)，不要沿用旧依赖覆盖。
+
 # Experimental Minecraft 26.4 Snapshot 3 port
 
 Target: Minecraft `26.4-snapshot-3`, Fabric Loader `0.19.5`, Java 25,

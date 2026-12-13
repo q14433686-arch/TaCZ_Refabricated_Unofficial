@@ -34,6 +34,7 @@ public abstract class LevelRendererWorldPassMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void tacz$beginLevelRender(CallbackInfo ci) {
+        com.tacz.guns.client.render.scope.ScopeThermalCapture.beginWorldPass();
         PolyMeshGpuRenderer.setInsideLevelRender(true);
     }
 
@@ -73,8 +74,9 @@ public abstract class LevelRendererWorldPassMixin {
             at = @At("RETURN")
     )
     private void tacz$worldPolyMeshAfterSolid(ChunkSectionsToRender chunkSectionsToRender,
+                                              ChunkSectionsToRender.ImprovedFogTextures fogTextures,
                                               FeatureRenderDispatcher.PreparedFrame featureFrame,
-                                              RenderPass renderPass,
+                                              RenderPass renderPass, boolean improvedFog,
                                               CallbackInfo ci) {
         PolyMeshGpuRenderer.renderWorldAfterSolid(renderPass);
     }

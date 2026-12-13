@@ -1,8 +1,7 @@
 package com.tacz.guns.command.sub;
 
-import cn.sh1rocu.tacz.util.forge.EnumArgument;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacz.guns.config.sync.SyncConfig;
@@ -12,23 +11,20 @@ import net.minecraft.network.chat.Component;
 
 public class ConfigCommand {
     private static final String CONFIG_NAME = "config";
-    private static final String KEY = "key";
     private static final String ENABLE = "state";
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         var config = Commands.literal(CONFIG_NAME);
-        var configKey = Commands.argument(KEY, EnumArgument.enumArgument(ConfigKey.class));
-        var state = Commands.argument(ENABLE, BoolArgumentType.bool());
-        return config.then(configKey.then(state.executes(ConfigCommand::setConfig)));
+        // Literal nodes keep the same syntax and completion without a custom wire argument.
+        for (ConfigKey key : ConfigKey.values()) {
+            config.then(Commands.literal(key.name()).then(Commands.argument(ENABLE, BooleanArgument.INSTANCE.toBrigadier())
+                    .executes(context -> setConfig(context, key))));
+        }
+        return config;
     }
 
-    private static int setConfig(CommandContext<CommandSourceStack> context) {
-        ConfigKey key = context.getArgument(KEY, ConfigKey.class);
-        boolean state = BoolArgumentType.getBool(context, ENABLE);
-
-        if (key == null) {
-            return 0;
-        }
+    private static int setConfig(CommandContext<CommandSourceStack> context, ConfigKey key) {
+        boolean state = context.getArgument(ENABLE, Boolean.class);
         switch (key) {
             case defaultTableLimit -> SyncConfig.ENABLE_TABLE_FILTER.set(state);
             case serverShootNetworkCheck -> SyncConfig.SERVER_SHOOT_NETWORK_V.set(state);

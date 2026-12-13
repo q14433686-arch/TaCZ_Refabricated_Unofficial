@@ -143,14 +143,16 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             return;
         }
 
-        boolean gpu = PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
+        // Opaque VBOs bypass the collector. Only the ghost takes the tinted CPU snapshot path.
+        boolean preview = collector instanceof com.tacz.guns.client.renderer.block.RackPreviewCollector;
+        boolean gpu = !preview && PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
         // 世界语境（第三人称/掉落物/展示框/展示台）的 GPU 路径。两级闸门：
         // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境。热栏图标
         //    以 GUI 语境在 HUD 提取（没有 Screen！ScreenRenderTracker 拦不住），
         //    带着 GUI 投影的 pose 落进世界表就是关 PR #33 的「枪画进世界」；
         // ② shouldSubmitGpuWorld —— Screen 提取窗口/镜内/阴影/手部（提交侧防泄漏）。
         Map<String, PolyMeshGpuRenderer.BakedBone> worldBaked = null;
-        if (!gpu && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
+        if (!gpu && !preview && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
             worldBaked = ensureWorldBaked(light);
         }
 
@@ -272,9 +274,8 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
      *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
      *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
-     *       这里再按 {@code RenderDistance.isGuiRender()}（枪匠桌标记的 100ms
-     *       时间戳）补一道 —— 代价只是「枪匠桌开着的瞬间世界雕像回退 collector」，
-     *       比反过来（GUI 预览泄漏进世界表）便宜得多；</li>
+     *       这里再按 {@code RenderDistance.isGuiRender()} 拦住 Screen 提取之后
+     *       才提交的 PIP 预览；显式绘制作用域不会泄漏到后续世界提交；</li>
      *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
      *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
      * </ul>
@@ -497,6 +498,14 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             }
         }
         worldBakedByLight.clear();
+    }
+
+    /** Called on the render thread when this display is retired; submitted draws may still reference its buffers. */
+    public void retire() {
+        releaseWorldBaked();
+        bakedBones.values().forEach(PolyMeshGpuRenderer::releaseDeferred);
+        bakedBones.clear();
+        gpuBaked = false;
     }
 
     private void releaseBaked() {

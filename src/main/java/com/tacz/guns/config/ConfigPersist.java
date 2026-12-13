@@ -2,7 +2,7 @@ package com.tacz.guns.config;
 
 import com.tacz.guns.GunMod;
 import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -65,7 +65,8 @@ public final class ConfigPersist {
      * 回调上（幂等；reloading 时实例不变，重放无害）。
      */
     public static void track(@Nullable ModConfig config) {
-        if (config != null && GunMod.MOD_ID.equals(config.getModId())) {
+        // The bootstrap file shares LOCAL with tacz-common.toml but is not edited by Cloth.
+        if (config != null && GunMod.MOD_ID.equals(config.getModId()) && !"tacz-pre.toml".equals(config.getFileName())) {
             TRACKED.put(config.getType(), config);
         }
     }
@@ -77,8 +78,12 @@ public final class ConfigPersist {
      * <p>逐个失败逐个记，一个坏文件不连坐另一个。</p>
      */
     public static void saveAll() {
+        saveClient();
+        saveOne(ModConfig.Type.LOCAL);
+    }
+
+    public static void saveClient() {
         saveOne(ModConfig.Type.CLIENT);
-        saveOne(ModConfig.Type.COMMON);
     }
 
     private static void saveOne(ModConfig.Type type) {
@@ -92,7 +97,7 @@ public final class ConfigPersist {
                 loaded.save();
             }
         } catch (Exception | LinkageError e) {
-            GunMod.LOGGER.error("Failed to persist the {} config after the Cloth screen saved; "
+            GunMod.LOGGER.error("Failed to persist the {} config after settings were saved; "
                     + "changes apply for this session but may reset on relaunch.", type, e);
         }
     }

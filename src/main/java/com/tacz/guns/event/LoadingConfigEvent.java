@@ -2,7 +2,7 @@ package com.tacz.guns.event;
 
 import com.tacz.guns.config.util.HeadShotAABBConfigRead;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 
 public class LoadingConfigEvent {
     private static final String CONFIG_NAME = "tacz-server.toml";
@@ -13,10 +13,14 @@ public class LoadingConfigEvent {
     public static void onLoadingConfig(ModConfig config) {
         // FCAP 保存断桥修复：记下 ModConfig 实例，Cloth 保存后好调 getLoadedConfig().save()。
         com.tacz.guns.config.ConfigPersist.track(config);
+        if (config.getType() == ModConfig.Type.LOCAL) {
+            com.tacz.guns.config.util.AmmoBlockConfigRead.init();
+        }
         String fileName = config.getFileName();
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();
+            com.tacz.guns.config.util.GunPegboardItemConfigRead.init();
         }
     }
 
@@ -25,10 +29,14 @@ public class LoadingConfigEvent {
      */
     public static void onReloadingConfig(ModConfig config) {
         com.tacz.guns.config.ConfigPersist.track(config);
+        if (config.getType() == ModConfig.Type.LOCAL) {
+            com.tacz.guns.config.util.AmmoBlockConfigRead.init();
+        }
         String fileName = config.getFileName();
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();
+            com.tacz.guns.config.util.GunPegboardItemConfigRead.init();
 //            if (FabricLoader.getInstance().getEnvironmentType()== EnvType.CLIENT) ClientGunPackDownloadManager::downloadClientGunPack;
         }
     }

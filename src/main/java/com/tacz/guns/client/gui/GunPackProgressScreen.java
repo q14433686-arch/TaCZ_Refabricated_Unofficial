@@ -32,11 +32,11 @@ public class GunPackProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         if (this.stop) {
             this.minecraft.gui.setScreen(null);
         } else {
-            this.extractBackground(gui, mouseX, mouseY, partialTick);
+            this.extractBackground(gui);
             // 【本轮修复：枪包加载进度界面的文字不显示】
             // 16777215 = 0x00FFFFFF，alpha 为 0；26.2 的 GuiGraphicsExtractor#text 开头即
             //     if (ARGB.alpha(color) == 0) return;
@@ -48,7 +48,7 @@ public class GunPackProgressScreen extends Screen implements ProgressListener {
                 Component text = this.stage.copy().append(" " + this.progress + "%");
                 gui.centeredText(this.font, text, this.width / 2, 90, 0xFFFFFFFF);
             }
-            super.extractRenderState(gui, mouseX, mouseY, partialTick);
+            super.extractRenderState(gui);
         }
     }
 

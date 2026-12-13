@@ -1,8 +1,19 @@
+> **Historical only.** For Minecraft 26.4 release, use the [current installation instructions](../README.md#5-安装). Do not apply the snapshot FCAP override.
+
 # Experimental Minecraft 26.4 Snapshot 4 update
 
 Target: Minecraft `26.4-snapshot-4`, Fabric Loader `0.19.5`, Java 25,
 Fabric API `0.162.3+26.4`, Loom `1.18-SNAPSHOT`, Gradle `9.7.0`.
-Mod version remains `1.1.8+fabric.26.4.R1`; this is an unpublished update to PR #108.
+Historical Snapshot 4 source: `1.2.0+fabric.26.4.R1` (unpublished). Applied the 26.3 main-source,
+resource and unit-test delta from `047fe17` to `31ebae5` on top of PR #108.
+Keep the snapshot client registries, borrowed texture handles and sound selection API.
+The built-in pack and converter use Loader's normalized `26.4-alpha.4`, not `26.3`.
+The 26.3 GameTest environment and runtime overrides were not imported.
+[Java 25 CI at `64373a2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49019444321)
+passed `./gradlew build` including unit tests, mixin class inventory and language key parity.
+`python3 scripts/verify_120_resources.py` verified 4,176 bundled files and 229 indexes;
+246 known upstream reference gaps match the checked-in baseline. No client, dedicated
+server or shader runtime validation has been performed for this build.
 Upstream target is the existing `26.4` branch. Original Snapshot 3 port notes and
 historical verification remain in [PORT_26_4_SNAPSHOT_3.md](PORT_26_4_SNAPSHOT_3.md).
 
@@ -27,7 +38,7 @@ Development runs use the same override in `run/config/`.
 - Adapt gun-pack sound redirection to SoundInstance.resolveAndSelectSound, retaining
   the selected sound's settings and replacing its resource path after successful selection.
 
-## Verification
+## Historical verification (1.1.8 only)
 
 Local checks on 2026-10-14, Java 25 / macOS / Apple M5 / Vulkan:
 

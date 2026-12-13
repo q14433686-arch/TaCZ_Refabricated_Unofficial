@@ -1,7 +1,6 @@
 package cn.sh1rocu.tacz;
 
 import cn.sh1rocu.tacz.api.event.*;
-import cn.sh1rocu.tacz.util.forge.EnumArgument;
 import cn.sh1rocu.tacz.util.forge.PartialNBTIngredient;
 import cn.sh1rocu.tacz.util.forge.StrictNBTIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
@@ -19,11 +18,10 @@ import com.tacz.guns.init.CommandRegistry;
 import com.tacz.guns.init.CommonRegistry;
 import com.tacz.guns.init.CompatRegistry;
 import com.tacz.guns.resource.CommonAssetsManager;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
@@ -34,7 +32,7 @@ import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -68,8 +66,8 @@ public class TaCZFabric implements ModInitializer {
         ModConfigEvents.loading(GunMod.MOD_ID).register(LoadingConfigEvent::onLoadingConfig);
         ModConfigEvents.reloading(GunMod.MOD_ID).register(LoadingConfigEvent::onReloadingConfig);
 
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.LOCAL, CommonConfig.init(), "tacz-common.toml");
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SYNCED, ServerConfig.init(), "tacz-server.toml");
         ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.CLIENT, ClientConfig.init());
 
         GunMod.setup();
@@ -133,9 +131,6 @@ public class TaCZFabric implements ModInitializer {
         //      踢出玩家（且因为是编码异常而非包体超 64MB 上限，装 PacketFixer 完全无效）。
         registerRecipeSync();
 
-        Class<? extends EnumArgument<?>> enumArgumentClass = (Class<? extends EnumArgument<?>>) (Class) EnumArgument.class;
-        ArgumentTypeRegistry.registerArgumentType(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "enum_argument"), enumArgumentClass,
-                EnumArgument.Info.INSTANCE);
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             CommonLoadPack.loadGunPack();
         }
@@ -165,6 +160,9 @@ public class TaCZFabric implements ModInitializer {
     private void subscribeEvents() {
         CapabilityRegistry.init();
 
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(AmmoStorageInteractionEvent::onRightClickBlock);
+        // After real settlement (not the cancellable pre-event), and only on the logical server.
+        com.tacz.guns.api.event.common.GunFirePostEvent.EVENT.register(GunSoundAngerEvent::onGunFire);
         AddReloadListenerEvent.CALLBACK.register(CommonAssetsManager::onReload);
         CommonLifecycleEvents.TAGS_LOADED.register(CommonAssetsManager::onReload);
         ServerLifecycleEvents.SERVER_STOPPED.register(CommonAssetsManager::onServerStopped);
@@ -187,6 +185,8 @@ public class TaCZFabric implements ModInitializer {
 
         ServerPlayerEvents.AFTER_RESPAWN.register(PlayerRespawnEvent::onPlayerRespawn);
 
+        AttackBlockCallback.EVENT.register(DisplayRackInteractions::attack);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(DisplayRackInteractions::use);
         AttackBlockCallback.EVENT.register(PreventGunClick::onLeftClickBlock);
 
         ServerTickEvents.START_SERVER_TICK.register(ServerTickEvent::onServerTick);
