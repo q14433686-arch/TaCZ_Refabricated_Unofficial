@@ -1,6 +1,6 @@
 package com.tacz.guns.command.sub;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -36,7 +36,7 @@ public final class PegboardStressCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         var pegboard = Commands.literal("pegboard");
-        var count = Commands.argument(COUNT, IntegerArgumentType.integer(1, MAX_GUNS));
+        var count = Commands.argument(COUNT, IntegerArgument.integer(1, MAX_GUNS));
         for (boolean same : new boolean[]{true, false}) {
             var mode = Commands.literal(same ? "same" : "different");
             mode.executes(context -> generate(context, same, false));
@@ -50,7 +50,7 @@ public final class PegboardStressCommand {
     private static int generate(CommandContext<CommandSourceStack> context, boolean same, boolean hasPos) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerLevel level = source.getLevel();
-        int requested = IntegerArgumentType.getInteger(context, COUNT);
+        int requested = IntegerArgument.getInteger(context, COUNT);
 
         // The index sort is the order used by the creative gun list; the id makes ties deterministic.
         List<ItemStack> guns = TimelessAPI.getAllCommonGunIndex().stream()

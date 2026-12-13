@@ -1,6 +1,6 @@
 package com.tacz.guns.command.sub;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -23,7 +23,7 @@ public class HideTooltipPartCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         LiteralArgumentBuilder<CommandSourceStack> base = Commands.literal(HIDE_TOOLTIP_PART_NAME);
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> entities = Commands.argument(ENTITY, EntityArgument.entities());
-        RequiredArgumentBuilder<CommandSourceStack, Integer> part = Commands.argument(MASK, IntegerArgumentType.integer(0));
+        RequiredArgumentBuilder<CommandSourceStack, Integer> part = Commands.argument(MASK, IntegerArgument.integer(0));
         base.then(entities.then(part.executes(HideTooltipPartCommand::setHide)));
         return base;
     }
@@ -31,7 +31,7 @@ public class HideTooltipPartCommand {
     private static int setHide(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var entities = EntityArgument.getEntities(context, ENTITY);
         int cnt = 0;
-        int mask = IntegerArgumentType.getInteger(context, MASK);
+        int mask = IntegerArgument.getInteger(context, MASK);
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living) {
                 ItemStack stack = living.getMainHandItem();

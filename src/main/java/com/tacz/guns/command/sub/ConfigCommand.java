@@ -1,7 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacz.guns.config.sync.SyncConfig;
@@ -17,14 +17,14 @@ public class ConfigCommand {
         var config = Commands.literal(CONFIG_NAME);
         // Literal nodes keep the same syntax and completion without a custom wire argument.
         for (ConfigKey key : ConfigKey.values()) {
-            config.then(Commands.literal(key.name()).then(Commands.argument(ENABLE, BoolArgumentType.bool())
+            config.then(Commands.literal(key.name()).then(Commands.argument(ENABLE, BooleanArgument.INSTANCE.toBrigadier())
                     .executes(context -> setConfig(context, key))));
         }
         return config;
     }
 
     private static int setConfig(CommandContext<CommandSourceStack> context, ConfigKey key) {
-        boolean state = BoolArgumentType.getBool(context, ENABLE);
+        boolean state = context.getArgument(ENABLE, Boolean.class);
         switch (key) {
             case defaultTableLimit -> SyncConfig.ENABLE_TABLE_FILTER.set(state);
             case serverShootNetworkCheck -> SyncConfig.SERVER_SHOOT_NETWORK_V.set(state);

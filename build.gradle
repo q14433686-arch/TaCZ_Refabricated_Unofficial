@@ -363,17 +363,36 @@ publishing {
 }
 // Temporary runner for the branch's existing CI log transport.
 if (ciProbe) {
+    ['runGameTest', 'runClientGameTest'].each { run ->
+        def capture = new ByteArrayOutputStream()
+        def summary = tasks.register(run + 'Summary') {
+            doLast {
+                def lines = capture.toString('UTF-8').readLines()
+                def highlights = lines.findAll { it =~ /PORT_|[Ee]rror|[Ee]xception|[Ff]ailed|Caused by|[Tt]ests |[Vv]ulkan|[Ll]lvmpipe|Loading Minecraft|[Aa]ssertion/ }
+                highlights.take(80).each { println it.take(420) }
+                lines.takeRight(20).each { println it.take(300) }
+            }
+        }
+        tasks.named(run) {
+            standardOutput = capture
+            errorOutput = capture
+            finalizedBy summary
+        }
+    }
     def display = new java.util.concurrent.atomic.AtomicReference<Process>()
     def stopDisplay = tasks.register('stopSmokeDisplay') { doLast { display.get()?.destroy() } }
     tasks.named('compileJava') { finalizedBy 'runGameTest', 'runClientGameTest' }
     tasks.named('runClientGameTest') {
         mustRunAfter 'runGameTest'
         finalizedBy stopDisplay
+        environment 'SDL_VIDEO_DRIVER', 'x11'
+        environment 'ALSOFT_DRIVERS', 'null'
         environment 'DISPLAY', ':89'
         environment 'XDG_RUNTIME_DIR', System.getenv('RUNNER_TEMP') + '/xdg'
         environment 'LIBGL_ALWAYS_SOFTWARE', '1'
         doFirst {
-            def install = new ProcessBuilder("bash", "scripts/install_client_smoke_deps.sh").inheritIO().start()
+            def install = new ProcessBuilder("bash", file("scripts/install_client_smoke_deps.sh").absolutePath).redirectErrorStream(true).start()
+            println install.in.text.takeRight(1400)
             if (install.waitFor() != 0) throw new GradleException("Mesa setup failed")
             def icd = fileTree('/usr/share/vulkan/icd.d').matching { include 'lvp*.json' }.files
             println "Mesa: $icd"

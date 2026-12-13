@@ -1,6 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -41,7 +42,7 @@ public final class UniversalConvertCommand {
                         .executes(context -> convert(context, false, true))
                         .then(Commands.literal("check").executes(context -> convert(context, false, true)))
                         .then(Commands.literal("export").executes(context -> convert(context, true, true))))
-                .then(Commands.argument("pack", StringArgumentType.string())
+                .then(Commands.argument("pack", StringArgument.string())
                         .suggests((context, builder) -> {
                             Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
                             if (Files.isDirectory(root)) {
@@ -62,7 +63,7 @@ public final class UniversalConvertCommand {
 
     private static int convert(CommandContext<CommandSourceStack> context, boolean export, boolean all) {
         CommandSourceStack source = context.getSource();
-        String name = all ? "all" : StringArgumentType.getString(context, "pack");
+        String name = all ? "all" : StringArgument.getString(context, "pack");
         List<Path> inputs;
         try {
             Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
