@@ -40,7 +40,7 @@ if [[ $backend == Vulkan ]]; then
 from PIL import Image
 import io,base64,glob
 for name in ('idle','ads'):
- im=Image.open(glob.glob('build/run/clientGameTest/screenshots/*scope_'+name+'.png')[0]).convert('RGB'); im.thumbnail((480,300)); b=io.BytesIO(); im.save(b,format='JPEG',quality=75); t=base64.b64encode(b.getvalue()).decode()
- for i in range(0,len(t),16000):print(f'::notice::frame-{name}-{i}:'+t[i:i+16000])
+ im=Image.open(glob.glob('build/run/clientGameTest/screenshots/*scope_'+name+'.png')[0]).convert('RGB'); im.thumbnail((360,215)); b=io.BytesIO(); im.save(b,format='JPEG',quality=65); t=base64.b64encode(b.getvalue()).decode()
+ for i in range(0,len(t),3800):print(f'::notice::frame-{name}-{i}:'+t[i:i+3800])
 PY
 fi
