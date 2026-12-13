@@ -38,6 +38,9 @@ public class ClientMessageLaserColor implements CustomPacketPayload {
         // 26.3: FriendlyByteBuf#readMap/writeMap 已移除，手写「varint 长度 + 逐条」循环，
         // 线格式与 26.2 的 readMap/writeMap 一致。
         int colorCount = buf.readVarInt();
+        if (colorCount < 0 || colorCount > AttachmentType.values().length) {
+            throw new IllegalArgumentException("Invalid color count: " + colorCount);
+        }
         for (int i = 0; i < colorCount; i++) {
             AttachmentType type = buf.readEnum(AttachmentType.class);
             this.colorMap.put(type, buf.readInt());
@@ -82,10 +85,10 @@ public class ClientMessageLaserColor implements CustomPacketPayload {
     }
 
     public void handle(ServerPlayer player, PacketSender responseSender) {
-        if (this.gunSlotIndex == -1) {
+        Inventory inventory = player.getInventory();
+        if (gunSlotIndex != inventory.getSelectedSlot()) {
             return;
         }
-        Inventory inventory = player.getInventory();
         ItemStack gunItem = inventory.getItem(gunSlotIndex);
         IGun iGun = IGun.getIGunOrNull(gunItem);
         if (iGun != null) {

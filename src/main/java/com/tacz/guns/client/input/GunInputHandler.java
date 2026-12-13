@@ -7,6 +7,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.ViewTuningScreen;
 import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -33,10 +34,24 @@ public final class GunInputHandler {
             new Binding(ConfigKey.OPEN_CONFIG_KEY, ConfigKey::onOpenConfig),
             new Binding(VIEW_TUNING_KEY, () -> ViewTuningScreen.open(null)));
 
+    // The same binding closes the refit screen, but must stay inactive in other menus.
+    private static final KeyMappingContext REFIT_CONTEXT = new KeyMappingContext() {
+        private final KeyMappingContext screen = KeyMappingContext.forScreen(GunRefitScreen.class);
+
+        @Override public boolean isActive(Minecraft client) {
+            return IN_GAME.isActive(client) || screen.isActive(client);
+        }
+
+        @Override public boolean conflicts(KeyMappingContext other) {
+            return other == this || other == IN_GAME || KeyMappingContext.conflicts(screen, other);
+        }
+    };
+
     public static void registerMappings() {
-        BINDINGS.forEach(b -> KeyMappingHelper.registerKeyMapping(b.mapping));
-        KeyMappingHelper.registerKeyMapping(UNLOAD_KEY);
-        KeyMappingHelper.registerKeyMapping(ShootKey.SHOOT_KEY);
+        BINDINGS.forEach(b -> KeyMappingHelper.registerKeyMapping(b.mapping,
+                b.mapping == RefitKey.REFIT_KEY ? REFIT_CONTEXT : KeyMappingContext.IN_GAME));
+        KeyMappingHelper.registerKeyMapping(UNLOAD_KEY, KeyMappingContext.IN_GAME);
+        KeyMappingHelper.registerKeyMapping(ShootKey.SHOOT_KEY, KeyMappingContext.IN_GAME);
     }
 
     public static void registerEvents() {

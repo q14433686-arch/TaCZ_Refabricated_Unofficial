@@ -781,7 +781,7 @@ public final class ScopePipRenderer {
     public static boolean opaqueCameraMedium() {
         var mc = Minecraft.getInstance();
         return mc.player != null && mc.options.getCameraType().isFirstPerson()
-                && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
+                && mc.player.isEyeInFluid(net.minecraft.world.level.material.FluidIds.LAVA);
     }
 
     public static boolean wantsIrisComposite() {
