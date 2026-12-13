@@ -156,16 +156,13 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
-        int pMouseX = pGuiGraphics.mouseX();
-        int pMouseY = pGuiGraphics.mouseY();
-        float pPartialTick = pGuiGraphics.deltaTracker().getGameTimeDeltaPartialTick(false);
         this.extractListBackground(pGuiGraphics);
         pGuiGraphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x80000000);
         int i = this.scrollBarX();
         int j = i + 6;
 
         this.enableScissor(pGuiGraphics);
-        this.extractListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.extractListItems(pGuiGraphics);
 
         int i2 = this.maxScrollAmount();
         if (i2 > 0) {

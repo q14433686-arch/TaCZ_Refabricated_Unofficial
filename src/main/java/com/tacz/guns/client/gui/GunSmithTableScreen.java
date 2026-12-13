@@ -650,7 +650,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     private List<Component> getIngredientTooltip(ItemStack item) {
-        List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
+        List<Component> tooltip = new ArrayList<>(net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft, item));
         for (net.minecraft.world.item.CreativeModeTab tab : net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB) {
             if (tab.contains(item)) {
                 tooltip.add(Math.min(1, tooltip.size()), tab.getDisplayName().copy().withStyle(net.minecraft.ChatFormatting.BLUE));

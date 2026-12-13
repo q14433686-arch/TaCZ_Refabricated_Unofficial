@@ -292,7 +292,7 @@ public class TargetBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
         return saveWithoutMetadata(provider);
     }
 

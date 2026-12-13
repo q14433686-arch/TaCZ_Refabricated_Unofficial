@@ -29,9 +29,7 @@ public final class OitMaterials {
      */
     public static RenderPipeline.Builder entityBase(boolean clipped, float alphaCutout) {
         Identifier shader = clipped ? SCOPE_BODY_SHADER : ENTITY_SHADER;
-        RenderPipeline.Builder builder = RenderPipeline.builder()
-                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                .withBindGroupLayout(BindGroupLayouts.FOG)
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withBindGroupLayout(BindGroupLayouts.LIGHTING)
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withVertexShader(shader).withFragmentShader(shader)

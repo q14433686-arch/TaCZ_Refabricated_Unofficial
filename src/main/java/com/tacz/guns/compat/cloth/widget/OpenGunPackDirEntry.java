@@ -37,6 +37,11 @@ public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
     }
 
     @Override
+    public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+        return button.narrationPriority(trigger);
+    }
+
+    @Override
     public Boolean getValue() {
         return true;
     }

@@ -22,7 +22,7 @@ public class RefitTurnPageButton extends Button implements IComponentTooltip {
     protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX(), y = getY();
         int yOffset = isUpPage ? 0 : 80;
-        if (isHoveredOrFocused()) {
+        if ((isHovered() || isFocused())) {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x, y, 0, (float) yOffset, width, height, 180, 80, 180, 160);
         } else {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x + 1, y + 1, 10, (float) (yOffset + 10), width - 2, height - 2, 180 - 20, 80 - 20, 180, 160);
@@ -31,7 +31,7 @@ public class RefitTurnPageButton extends Button implements IComponentTooltip {
 
     @Override
     public void renderTooltip(Consumer<List<Component>> consumer) {
-        if (this.isHoveredOrFocused()) {
+        if ((this.isHovered() || this.isFocused())) {
             String key = isUpPage ? "tooltip.tacz.page.previous" : "tooltip.tacz.page.next";
             consumer.accept(Collections.singletonList(Component.translatable(key)));
         }

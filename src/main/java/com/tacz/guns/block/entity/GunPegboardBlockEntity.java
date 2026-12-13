@@ -7,7 +7,7 @@ import com.tacz.guns.init.ModBlocks;
 import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -83,7 +83,7 @@ public class GunPegboardBlockEntity extends DisplayRackBlockEntity implements Re
         data.putString("SlotShape", getBlockState().getValue(GunPegboardBlock.SHAPE).getSerializedName());
     }
 
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = super.getUpdateTag(registries);
         tag.remove("SlotShape"); // A client update can race a blockstate update; only structure loading mirrors slots.
         return tag;

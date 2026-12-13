@@ -25,13 +25,13 @@ public class ResultButton extends Button {
     @Override
     protected void extractContents(GuiGraphicsExtractor gui) {
         if (isSelected) {
-            if (isHoveredOrFocused()) {
+            if ((isHovered() || isFocused())) {
                 gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, 52, 229, this.width + 2, this.height + 2, 256, 256);
             } else {
                 gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 53, 230, this.width, this.height, 256, 256);
             }
         } else {
-            if (isHoveredOrFocused()) {
+            if ((isHovered() || isFocused())) {
                 gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, 52, 211, this.width + 2, this.height + 2, 256, 256);
             } else {
                 gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 53, 212, this.width, this.height, 256, 256);
@@ -63,7 +63,7 @@ public class ResultButton extends Button {
     }
 
     public void renderTooltips(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused() && !this.stack.isEmpty()) {
+        if ((this.isHovered() || this.isFocused()) && !this.stack.isEmpty()) {
             consumer.accept(this.stack);
         }
     }

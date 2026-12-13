@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.serialization.v1.value.FabricValueInput;
 import net.fabricmc.fabric.api.serialization.v1.value.FabricValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
@@ -112,6 +112,6 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
         ((FabricValueOutput) data).putByteArray("Rotations", rotations.clone());
     }
 
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveCustomOnly(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

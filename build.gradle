@@ -343,13 +343,13 @@ tasks.named('compileJava') {
     options.compilerArgs += ['-Xmaxerrs','350']
     doFirst {
         def cp = classpath.asPath
-        def mix = new ProcessBuilder(['javap','-classpath',cp,'-p','net.minecraft.commands.ParseContext','net.minecraft.client.renderer.GameRenderer','net.minecraft.client.renderer.rendertype.RenderSetup','net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding','net.minecraft.client.renderer.pipeline.RenderPipelines','net.minecraft.client.renderer.LevelRenderer','com.mojang.blaze3d.vertex.DefaultVertexFormat','net.minecraft.client.gui.components.AbstractButton','net.minecraft.client.gui.components.AbstractWidget']).redirectErrorStream(true).start()
-        mix.in.text.readLines().findAll{it =~ /ParseContext|extract\(|extractContents|extractWidget|POSITION_|pipelineProvider|TextureBinding|location\(|lambda.entity|lambda.lines|lambda.text/}.each{println it.replaceAll(/(\w+\.){2,}/,'')}
-        def proc = new ProcessBuilder(['javap','-classpath',cp,'-p','-c','net.minecraft.client.renderer.pipeline.RenderPipelines','net.minecraft.client.renderer.rendertype.RenderSetup','net.minecraft.commands.arguments.ParticleArgument']).redirectErrorStream(true).start()
+        def mix = new ProcessBuilder(['javap','-classpath',cp,'-p'] + 'net.minecraft.commands.ParseContext net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.ItemInHandRenderer net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer net.minecraft.world.level.ServerExplosion net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.narration.NarratableEntry net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.Screen net.minecraft.commands.arguments.SerializableArgument net.minecraft.commands.CommandBuildContext net.minecraft.commands.Commands'.tokenize()).redirectErrorStream(true).start()
+        mix.in.text.readLines().findAll{it =~ /ParseContext|holderGetters|narrationPriority|Hand|Arm|knockback|Knockback|HitPlayers|Player.*Vec3|ooltip|Hovered|ermission|Brigadier|ArgumentType|Context\(/}.each{println it.replaceAll(/(\w+\.){2,}/,'')}
+        def proc = new ProcessBuilder(['javap','-classpath',cp,'-p','-c','net.minecraft.commands.arguments.SerializableArgument','net.minecraft.client.renderer.entity.player.AvatarRenderer','net.minecraft.world.level.ServerExplosion']).redirectErrorStream(true).start()
         def show=false
         proc.in.text.readLines().findAll{line ->
-          if(line.startsWith('  ') && !line.startsWith('   ')) show = (line =~ /lambda.entity.|lambda.lines.|lambda.text.|lambda.nonOitBuilder|ParticleOptions parse|finishDynamicPipeline\(/).find()
+          if(line.startsWith('  ') && !line.startsWith('   ')) show = (line =~ /Hand\(|Arm\(|parse\(|hurtEntities/).find()
           show && line.contains('//')
-        }.collect{it.split('//').last().split(':')[0].replaceAll(/(\w+\/)+/,'').replaceAll(/Method |Field |RenderPipeline.Builder.|RenderPipelines.|InterfaceMethod /,'')}.collate(7).each{println it.join('|')}
+        }.collect{it.split('//').last().split(':')[0].replaceAll(/(\w+\/)+/,'').replaceAll(/Method |Field |InterfaceMethod /,'')}.collate(7).each{println it.join('|')}
     }
 }

@@ -105,7 +105,7 @@ public class StatueBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
         ItemStack.OPTIONAL_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, gunItem)
                 .result().ifPresent(t -> tag.put(ITEM_TAG, t));

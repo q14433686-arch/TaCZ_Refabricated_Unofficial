@@ -35,13 +35,13 @@ public class InventoryAttachmentSlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused()) consumer.accept(getItemStack());
+        if ((this.isHovered() || this.isFocused())) consumer.accept(getItemStack());
     }
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX(), y = getY();
-        if (isHoveredOrFocused()) {
+        if ((isHovered() || isFocused())) {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, 0, 0, width, height, 18, 18);
         } else {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, 1, 1, width - 2, height - 2, 18, 18);

@@ -82,7 +82,7 @@ final class TuningColorPicker {
         @Override protected void extractContents(GuiGraphicsExtractor gui) {
             int x = getX(), y = getY(), w = getWidth();
             gui.fill(x + 1, y + 1, x + w - 1, y + 15, 0xFF000000 | rgb);
-            gui.outline(x, y, w, 16, isHoveredOrFocused() ? -1 : 0xFF64747E);
+            gui.outline(x, y, w, 16, (isHovered() || isFocused()) ? -1 : 0xFF64747E);
             if (draft.get(ViewTuningConfig.RGB) == rgb) gui.fill(x + 2, y + 16, x + w - 2, y + 18, -1);
         }
     }

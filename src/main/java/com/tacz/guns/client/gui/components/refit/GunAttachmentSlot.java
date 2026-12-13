@@ -33,14 +33,14 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused() && !attachmentItem.isEmpty()) {
+        if ((this.isHovered() || this.isFocused()) && !attachmentItem.isEmpty()) {
             consumer.accept(attachmentItem);
         }
     }
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics) {
-        if (this.isHoveredOrFocused()) {
+        if ((this.isHovered() || this.isFocused())) {
             Font font = Minecraft.getInstance().font;
             int yOffset = this.getY() + 20;
             if (this.selected && !attachmentItem.isEmpty()) {
@@ -57,7 +57,7 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
         // 渲染外框
         int x = this.getX();
         int y = this.getY();
-        if (isHoveredOrFocused() || selected) {
+        if ((isHovered() || isFocused()) || selected) {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, 0, 0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         } else {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, 1, 1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
