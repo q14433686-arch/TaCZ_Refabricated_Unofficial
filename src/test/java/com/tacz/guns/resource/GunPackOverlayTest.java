@@ -31,27 +31,28 @@ class GunPackOverlayTest {
     @TempDir Path temp;
     private static final String META = """
             {"namespace":"fixture", "overlays":{"entries":[
-              {"directory":"early","minecraft":"[1.21.1],[26.4-alpha.4]"},
+              {"directory":"early","minecraft":"[1.21.1],[26.4]"},
               {"directory":"wrong","minecraft":"[1.21.1]"},
               {"directory":"late","minecraft":">=26.1 <27"}]}}
             """;
 
-    @Test void bundledPackAndConverterUseLoaderSnapshotVersion() throws Exception {
+    @Test void bundledPackAndConverterUseReleaseVersion() throws Exception {
         var version = Version.parse(UniversalPackConverter.TARGET);
         var pack = GunPackLoader.readMeta(Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun"));
         var required = pack.getDependencies().get("minecraft");
         assertTrue(GunPackVersions.matches(required, version));
         assertFalse(GunPackVersions.matches(required, Version.parse("26.3")));
-        assertFalse(GunPackVersions.matches(required, Version.parse("26.4")));
+        assertEquals("26.4", UniversalPackConverter.TARGET);
+        assertFalse(GunPackVersions.matches(required, Version.parse("26.4-alpha.4")));
         assertNotNull(PackConversionRules.defaults());
     }
 
     @Test void compatibilityNoticeOnlyForMismatchWithoutMatchingOverlay() throws Exception {
-        var v=Version.parse("26.4-alpha.4");
+        var v=Version.parse("26.4");
         assertFalse(GunPackLoader.needsConversion(null,v,List.of()));
-        assertFalse(GunPackLoader.needsConversion("[26.4-alpha.4]",v,List.of()));
+        assertFalse(GunPackLoader.needsConversion("[26.4]",v,List.of()));
         assertTrue(GunPackLoader.needsConversion("[1.21.1]",v,List.of()));
-        assertFalse(GunPackLoader.needsConversion("[1.21.1]",v,List.of("compat_26_4_alpha_4")));
+        assertFalse(GunPackLoader.needsConversion("[1.21.1]",v,List.of("compat_26_4")));
     }
 
     @Test void rangeDialectAndBundledDependency() throws Exception {
@@ -66,7 +67,7 @@ class GunPackOverlayTest {
     }
 
     @Test void rejectInvalidOverlayEvenIfVersionWouldSkipIt() throws Exception {
-        Version v = Version.parse("26.4-alpha.4");
+        Version v = Version.parse("26.4");
         for (String bad : List.of("../outside", "assets", "data", "early")) {
             var meta = new Gson().fromJson(META.replace("wrong", bad), PackMeta.class);
             assertThrows(IllegalArgumentException.class, () -> GunPackOverlayResolver.resolve(meta, v));
@@ -98,7 +99,7 @@ class GunPackOverlayTest {
             }
         }
         var meta = GunPackLoader.readMeta(pack);
-        var selected = GunPackOverlayResolver.resolve(meta, Version.parse("26.4-alpha.4"));
+        var selected = GunPackOverlayResolver.resolve(meta, Version.parse("26.4"));
         assertEquals(List.of("early", "late"), selected);
         var supplier = GunPackLoader.supplier(null, List.of(new GunPackLoader.GunPack(pack, meta.getName(), selected)));
         var info = new PackLocationInfo("fixture", Component.literal("Fixture"), PackSource.DEFAULT, Optional.empty());

@@ -23,7 +23,7 @@
   "message.tacz.converter.universal.rejected": "%s: conversion could not finish; manual changes are required.",
   "message.tacz.converter.universal.check_rejected": "%s: the check found content that cannot be converted automatically.",
   "message.tacz.converter.universal.checked": "%s: check passed; %s compatibility overlay files can be generated.",
-  "message.tacz.converter.universal.skipped": "%s: a Minecraft 26.4 Snapshot 4 compatibility overlay already exists; skipped.",
+  "message.tacz.converter.universal.skipped": "%s: a Minecraft 26.4 compatibility overlay already exists; skipped.",
   "message.tacz.converter.universal.queued": "Checking content pack %s in the background...",
   "message.tacz.converter.universal.export_queued": "Converting and exporting content pack %s in the background...",
   "message.tacz.converter.universal.failed": "Content pack processing failed: %s",

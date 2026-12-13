@@ -23,7 +23,7 @@
   "message.tacz.converter.universal.rejected": "%s：转换未完成，存在需要人工处理的内容。",
   "message.tacz.converter.universal.check_rejected": "%s：检查发现无法自动转换的内容。",
   "message.tacz.converter.universal.checked": "%s：检查通过，可生成 %s 个兼容层文件。",
-  "message.tacz.converter.universal.skipped": "%s：已有 Minecraft 26.4 Snapshot 4 兼容层，已跳过。",
+  "message.tacz.converter.universal.skipped": "%s：已有 Minecraft 26.4 兼容层，已跳过。",
   "message.tacz.converter.universal.queued": "正在后台检查内容包 %s……",
   "message.tacz.converter.universal.export_queued": "正在后台转换并导出内容包 %s……",
   "message.tacz.converter.universal.failed": "内容包处理失败：%s",

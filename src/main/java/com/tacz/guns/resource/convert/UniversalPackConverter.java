@@ -34,8 +34,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 public final class UniversalPackConverter {
-    public static final String TARGET = "26.4-alpha.4";
-    public static final String OVERLAY = "compat_26_4_alpha_4";
+    public static final String TARGET = "26.4";
+    public static final String OVERLAY = "compat_26_4";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
     private static final Map<String, String> DIRECTORIES = Map.ofEntries(

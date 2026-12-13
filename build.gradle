@@ -27,7 +27,7 @@ loom {
     // }
     runs {
         client {
-            // The default pack plus snapshot world/chunk saving exceeds 768 MiB.
+            // The default pack plus world/chunk saving exceeds 768 MiB.
             // Leave room for the integrated server as well as client resources.
             vmArg "-Xmx2G"
         }
@@ -221,9 +221,8 @@ dependencies {
     // MKB (Modern Keybinding)
     // implementation(include("maven.modrinth:modernkeybinding:1.20.X-1.2.0"))
 
-    // Forge Config API Port - 26.3 compatible (ForgeConfigSpec + ForgeConfigRegistry)
-    // 26.3.0 Fabric: https://github.com/Fuzss/forge-config-api-port (branch 26.3.x)
-    implementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:26.3.0"
+    // Native Fabric build; no Loader dependency override needed.
+    implementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.fcap_version}"
 
     // ModMenu — 26.3 (via Modrinth maven, 21.0.0 release)
     compileOnly "maven.modrinth:modmenu:${modmenu_version}"
@@ -258,12 +257,15 @@ processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
-    inputs.property "minecraft_dependency_version", project.minecraft_dependency_version
+    inputs.property "fabric_api_version", project.fabric_api_version
+    inputs.property "fcap_version", project.fcap_version
     filteringCharset "UTF-8"
 
     filesMatching("fabric.mod.json") {
         expand "version": project.version,
-                "minecraft_version": project.minecraft_dependency_version,
+                "minecraft_version": project.minecraft_version,
+                "fabric_api_version": project.fabric_api_version,
+                "fcap_version": project.fcap_version,
                 "loader_version": project.loader_version
     }
 }

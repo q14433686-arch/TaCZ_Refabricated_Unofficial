@@ -81,7 +81,7 @@ public enum GunPackLoader implements RepositorySource {
         List<String> warnings = new ArrayList<>();
         try {
             prepareDirectory(root);
-            // Loader normalizes snapshot IDs (26.4-snapshot-4 -> 26.4-alpha.4) for predicates.
+            // Use the same version as Fabric dependency predicates.
             Version minecraft = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion();
             try (var paths = Files.list(root)) {
                 for (Path path : paths.sorted().toList()) {

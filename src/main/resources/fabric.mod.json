@@ -6,8 +6,8 @@
     "taczmeshloader"
   ],
   "version": "${version}",
-  "name": "[UNOFFICIAL] TaCZ Refabricated (26.4 Snapshot 4 R1)",
-  "description": "An unofficial Fabric port of Timeless & Classics Guns: Zero for Minecraft 26.4-snapshot-4 (experimental). Includes selected features from upstream TaCZ 1.2.0-hotfix; compatibility with individual gun packs varies. Not affiliated with or endorsed by the TACZ Dev Team. Build: ${version}.",
+  "name": "[UNOFFICIAL] TaCZ Refabricated (26.4 R1)",
+  "description": "An unofficial Fabric port of Timeless & Classics Guns: Zero for Minecraft 26.4. Includes selected features from upstream TaCZ 1.2.0-hotfix; compatibility with individual gun packs varies. Not affiliated with or endorsed by the TACZ Dev Team. Build: ${version}.",
   "authors": [
     "Sh1roCu"
   ],
@@ -58,11 +58,11 @@
   ],
   "accessWidener": "tacz.accesswidener",
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "fabric-api": ">=0.162.3",
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=25",
-    "forgeconfigapiport": ">=26.3.0"
+    "forgeconfigapiport": ">=${fcap_version}"
   },
   "suggests": {
     "carryon": ">=2.11.0"
