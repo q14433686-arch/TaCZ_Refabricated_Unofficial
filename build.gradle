@@ -344,12 +344,11 @@ tasks.named('compileJava') {
         def cp = classpath.asPath
         classpath.files.findAll {it.name.startsWith('minecraft') && it.name.endsWith('.jar')}.each { file ->
             new java.util.zip.ZipFile(file).withCloseable { jar ->
-                jar.entries().findAll { it.name =~ /OitPipeline|RenderPassLayouts|Slot\$Section/ }.each {println it.name}
+                jar.entries().findAll { it.name =~ /OitPipeline|RenderPassLayouts|Slot.Section/ }.each {println it.name}
             }
         }
         def args = ['javap','-classpath',cp,'-public'] + ['net.minecraft.client.renderer.RenderPassLayouts','net.minecraft.client.core.registries.BuiltInClientRegistries','net.minecraft.world.inventory.Slot$Section','net.minecraft.commands.arguments.ParticleArgument','com.mojang.renderpearl.api.commands.RenderPass','com.mojang.renderpearl.api.pipeline.RenderPassLayout','com.mojang.renderpearl.api.commands.CommandEncoder','net.minecraft.client.gui.GuiGraphicsExtractor','net.minecraft.client.renderer.pipeline.RenderPipelines','net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder','com.mojang.blaze3d.pipeline.RenderPipeline$Builder']
-        def proc = args.execute()
+        def proc = new ProcessBuilder(args).redirectErrorStream(true).start()
         proc.in.eachLine { line -> if(line =~ /Pipeline|Subpass|RenderPass|ITEM_|MODEL|Section|Particle|mouse|delta|Delta|ColorTarget|class |interface / && !(line.contains('static final') && line.contains('RenderPipeline ') && !line.contains('OIT_ENTITY'))) println line.replaceAll(/(\w+\.){2,}/,'') }
-        println proc.err.text
     }
 }
