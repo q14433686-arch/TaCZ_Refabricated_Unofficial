@@ -1,5 +1,7 @@
 package cn.sh1rocu.tacz.client;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent;
 import cn.sh1rocu.simplebedrockmodel.api.event.RenderTickEvent;
 import cn.sh1rocu.tacz.api.event.*;
@@ -27,7 +29,6 @@ import com.tacz.guns.client.renderer.crosshair.GunCrosshair;
 import com.tacz.guns.client.renderer.feature.TaczFeatureRenderers;
 import com.tacz.guns.client.renderer.item.AmmoBoxStatueProperty;
 import com.tacz.guns.client.renderer.item.TaczDynamicItemModel;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 import com.tacz.guns.client.input.*;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.init.CommonRegistry;
@@ -54,7 +55,7 @@ public class TaCZFabricClient implements ClientModInitializer {
         me.xjqsh.lrtactical.client.init.ModEntitiesRender.registerItemModels();
         // 弹药盒外观变体属性（tacz:ammo_statue），供 items/ammo_box.json 的 select 使用。
         // 必须在客户端物品 JSON 解码之前注册，否则 select 会因为找不到属性类型而报错。
-        SelectItemModelProperties.ID_MAPPER.put(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
+        Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
         NetworkHandler.registerS2CPackets();
         ClientSetupEvent.init();
         ViewTuningScreen.registerPauseButton();

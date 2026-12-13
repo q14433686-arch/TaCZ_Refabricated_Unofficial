@@ -1,5 +1,7 @@
 package com.tacz.guns.client.renderer.item;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
@@ -10,7 +12,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -130,7 +131,7 @@ public final class TaczDynamicItemModel implements ItemModel {
 
     /** Must run during client initialization, before client item JSON files are decoded. */
     public static void registerType() {
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, TYPE_ID, Unbaked.MAP_CODEC);
     }
 
     @Override

@@ -16,7 +16,7 @@ import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
 import com.tacz.guns.util.time.GunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** HUD and editor share one floating-point origin. Hit markers and optics have separate renderers. */
@@ -184,7 +184,7 @@ public final class GunCrosshair {
     }
 
     private static void tile(GuiGraphicsExtractor gui, Identifier tex, int u, int v, int w, int h, int color) {
-        gui.blit(RenderPipelines.GUI_TEXTURED, tex, u - 8, v - 8, u, v, w, h, w, h, 16, 16, color);
+        gui.blit(GuiPipeline.TEXTURED, tex, u - 8, v - 8, u, v, w, h, w, h, 16, 16, color);
     }
 
     private GunCrosshair() { }

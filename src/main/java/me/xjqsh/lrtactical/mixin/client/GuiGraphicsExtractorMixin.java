@@ -4,7 +4,7 @@ import me.xjqsh.lrtactical.api.item.ICustomItem;
 import me.xjqsh.lrtactical.init.ModCapabilities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +31,7 @@ public abstract class GuiGraphicsExtractorMixin {
             int top = y + Mth.floor(16.0F * (1.0F - progress));
             int bottom = top + Mth.ceil(16.0F * progress);
             ((GuiGraphicsExtractor) (Object) this).fill(
-                    RenderPipelines.GUI, x, top, x + 16, bottom, Integer.MAX_VALUE);
+                    GuiPipeline.DEFAULT, x, top, x + 16, bottom, Integer.MAX_VALUE);
         });
     }
 }

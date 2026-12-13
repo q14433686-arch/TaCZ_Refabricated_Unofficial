@@ -1,7 +1,7 @@
 package com.tacz.guns.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.tacz.guns.inventory.AmmoStorageEntry;
 import com.tacz.guns.inventory.AmmoStorageMenu;
@@ -31,16 +31,16 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int storageHeight = CONTAINER_ROWS * 18 + 17 + AmmoStorageMenu.STATUS_HEIGHT;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos, 0, 0, imageWidth, 17, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos, 0, 0, imageWidth, 17, 256, 256);
         // Extend a plain scanline of the chest header, including its bevel/transparent margins.
         // A full-width gray fill protrudes beyond the side frame at large GUI scales.
         for (int row = 0; row < AmmoStorageMenu.STATUS_HEIGHT; row++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + row,
+            graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + row,
                     0, 13, imageWidth, 1, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + AmmoStorageMenu.STATUS_HEIGHT,
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + AmmoStorageMenu.STATUS_HEIGHT,
                 0, 17, imageWidth, CONTAINER_ROWS * 18, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + storageHeight, 0, 126, imageWidth, 96, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + storageHeight, 0, 126, imageWidth, 96, 256, 256);
         renderCapacity(graphics);
         var entries = menu.getEntries();
         for (int i = 0; i < entries.size(); i++) {

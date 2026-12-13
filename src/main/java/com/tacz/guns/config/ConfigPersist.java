@@ -78,7 +78,7 @@ public final class ConfigPersist {
      */
     public static void saveAll() {
         saveClient();
-        saveOne(ModConfig.Type.COMMON);
+        saveOne(ModConfig.Type.LOCAL);
     }
 
     public static void saveClient() {

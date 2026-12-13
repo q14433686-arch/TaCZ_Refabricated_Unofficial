@@ -13,7 +13,7 @@ public class LoadingConfigEvent {
     public static void onLoadingConfig(ModConfig config) {
         // FCAP 保存断桥修复：记下 ModConfig 实例，Cloth 保存后好调 getLoadedConfig().save()。
         com.tacz.guns.config.ConfigPersist.track(config);
-        if (config.getType() == ModConfig.Type.COMMON) {
+        if (config.getType() == ModConfig.Type.LOCAL) {
             com.tacz.guns.config.util.AmmoBlockConfigRead.init();
         }
         String fileName = config.getFileName();
@@ -29,7 +29,7 @@ public class LoadingConfigEvent {
      */
     public static void onReloadingConfig(ModConfig config) {
         com.tacz.guns.config.ConfigPersist.track(config);
-        if (config.getType() == ModConfig.Type.COMMON) {
+        if (config.getType() == ModConfig.Type.LOCAL) {
             com.tacz.guns.config.util.AmmoBlockConfigRead.init();
         }
         String fileName = config.getFileName();

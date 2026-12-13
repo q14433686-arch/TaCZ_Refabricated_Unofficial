@@ -84,13 +84,13 @@ public class ClientSetupEvent {
     }
 
     public static void registerGuiOverlays() {
-        HudElementRegistry.addLast(id("gun_hud"), graphics -> GunHudOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("heat_bar"), graphics -> HeatBarOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("interact_key_text"), graphics -> InteractKeyTextOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
-        HudElementRegistry.addLast(id("display_case_lock_hint"), graphics -> DisplayCaseLockHint.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker()));
-        HudElementRegistry.addLast(id("kill_amount"), graphics -> KillAmountOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("gun_hud"), graphics -> GunHudOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("heat_bar"), graphics -> HeatBarOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("interact_key_text"), graphics -> InteractKeyTextOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("display_case_lock_hint"), graphics -> DisplayCaseLockHint.render(graphics, graphics.deltaTracker()));
+        HudElementRegistry.addLast(id("kill_amount"), graphics -> KillAmountOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
         // 【Step 1 调试】瞄具掩码预览，由 RenderConfig.SCOPE_MASK_DEBUG 控制，默认关闭。
-        HudElementRegistry.addLast(id("scope_mask_debug"), graphics -> ScopeMaskDebugOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
+        HudElementRegistry.addLast(id("scope_mask_debug"), graphics -> ScopeMaskDebugOverlay.render(graphics, graphics.deltaTracker().getRealtimeDeltaTicks()));
     }
 
     private static Identifier id(String path) {

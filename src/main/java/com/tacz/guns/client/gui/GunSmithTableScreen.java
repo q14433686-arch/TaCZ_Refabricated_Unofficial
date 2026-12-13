@@ -35,7 +35,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -888,14 +888,14 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         // 那些「说不上来但就是不对」的细节差异。
         //
         // 三个工作台共用本 Screen，所以这一处修好，三个界面一起恢复。
-        gui.blit(RenderPipelines.GUI_TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
+        gui.blit(GuiPipeline.TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
         if (!emptyByHandFilterMessage.isEmpty()) {
             int x = leftPos + 136;
             gui.fill(x, topPos, x + 208, topPos + imageHeight + 1, 0xff484848);
             gui.fill(x + 2, topPos + 2, x + 206, topPos + imageHeight - 1, 0xffc6c6c6);
             return;
         }
-        gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
+        gui.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
     }
 
     @Override

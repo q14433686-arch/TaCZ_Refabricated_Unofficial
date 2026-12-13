@@ -8,7 +8,7 @@ import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -280,10 +280,10 @@ public class CreativePackFilters {
             boolean selected = Objects.equals(option.namespace(), selections.get(currentTab));
             Identifier background = selected ? SELECTED_TAB_SPRITE : TAB_SPRITE;
             int backgroundWidth = selected ? 31 : 28;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, getX(), getY(), backgroundWidth, TAB_HEIGHT);
+            graphics.blitSprite(GuiPipeline.TEXTURED, background, getX(), getY(), backgroundWidth, TAB_HEIGHT);
             if (option.logo() != null) {
                 // UVs cover the full image, independently of its pixel dimensions.
-                graphics.blit(RenderPipelines.GUI_TEXTURED, option.logo(), getX() + 8, getY() + 5, 0, 0, 16, 16, 16, 16);
+                graphics.blit(GuiPipeline.TEXTURED, option.logo(), getX() + 8, getY() + 5, 0, 0, 16, 16, 16, 16);
             } else {
                 graphics.item(option.icon(), getX() + 8, getY() + 5);
             }

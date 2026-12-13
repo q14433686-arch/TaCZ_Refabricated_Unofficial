@@ -4,7 +4,7 @@ import com.tacz.guns.GunMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -23,9 +23,9 @@ public class TypeButton extends Button {
     protected void extractContents(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
         int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
         if (isSelected) {
-            gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), 0, (float) vOffset, this.width, this.height, 256, 256);
+            gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 0, (float) vOffset, this.width, this.height, 256, 256);
         } else {
-            gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), 26, (float) vOffset, this.width, this.height, 256, 256);
+            gui.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 26, (float) vOffset, this.width, this.height, 256, 256);
         }
 
         gui.item(this.stack, this.getX() + 4, this.getY() + 5);

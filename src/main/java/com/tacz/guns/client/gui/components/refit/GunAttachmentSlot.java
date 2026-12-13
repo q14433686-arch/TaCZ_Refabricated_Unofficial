@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -58,9 +58,9 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
         int x = this.getX();
         int y = this.getY();
         if (isHoveredOrFocused() || selected) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, 0, 0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+            graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, 0, 0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         } else {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, 1, 1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+            graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, 1, 1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         }
         // 渲染内部物品，或者空置时的icon
         this.attachmentItem = iGun.getAttachment(gunItem, type);
@@ -68,7 +68,7 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
             graphics.item(attachmentItem, x + 1, y + 1);
         } else {
             int xOffset = GunRefitScreen.getSlotTextureXOffset(gunItem, type);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, (float) xOffset, 0, width - 4, height - 4, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
+            graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, (float) xOffset, 0, width - 4, height - 4, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
         }
     }
 

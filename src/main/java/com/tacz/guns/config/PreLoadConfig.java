@@ -36,7 +36,7 @@ public class PreLoadConfig {
 
     public static void init() {
         // 注册到 ConfigRegistry (触发正常的 ModConfigEvents)
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, spec, "tacz-pre.toml");
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.LOCAL, spec, "tacz-pre.toml");
     }
 
     /**

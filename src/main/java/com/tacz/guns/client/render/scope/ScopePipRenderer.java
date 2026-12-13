@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -1431,11 +1432,11 @@ public final class ScopePipRenderer {
             // 两者是不同的纹理。若省掉拷贝直接采样主 target，就成了同一个 pass 里
             // 又读又写同一张纹理，那是未定义行为。拷贝那一步存在的全部意义就在这里。
             try (RenderPass pass = encoder.createRenderPass(
-                    () -> "tacz_scope_pip_composite",
+                    () -> "tacz_scope_pip_composite", RenderPassLayouts.COLOR_ONLY,
                     main.getColorTextureView(),
                     Optional.empty())) {
                 // 26.3: setPipeline 收 CompiledRenderPipeline。
-                pass.setPipeline(RenderSystem.getCompiledPipeline(compositePipeline(lens != null)));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(compositePipeline(lens != null), pass.activeSubpass()));
                 // 【硬件剪裁 —— 越界的最后一道闸】
                 //
                 // 着色器里的「掩码为假就 discard」是【软】约束：掩码纹理一旦有任何问题

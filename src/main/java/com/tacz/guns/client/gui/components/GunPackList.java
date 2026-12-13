@@ -16,7 +16,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -288,7 +288,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
             } else {
                 sprite = this.isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
             }
-            pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+            pGuiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
             if (this.showLabel) {
                 // 【本轮修复：勾选框标签（枪包名）不显示】
                 // 14737632 = 0x00E0E0E0，alpha 为 0。26.2 的 GuiGraphicsExtractor#text 第一条指令就是

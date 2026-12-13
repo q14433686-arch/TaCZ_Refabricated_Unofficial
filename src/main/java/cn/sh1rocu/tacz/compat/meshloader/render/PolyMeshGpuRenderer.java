@@ -1,5 +1,6 @@
 package cn.sh1rocu.tacz.compat.meshloader.render;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
 import cn.sh1rocu.tacz.compat.meshloader.core.PolyMesh;
 import javax.annotation.Nullable;
@@ -1036,7 +1037,7 @@ public final class PolyMeshGpuRenderer {
             }
 
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "tacz_mesh_gpu_rendertype",
+                    () -> "tacz_mesh_gpu_rendertype", RenderPassLayouts.COLOR_DEPTH,
                     colorView,
                     Optional.empty(),
                     depthView,
@@ -1154,7 +1155,7 @@ public final class PolyMeshGpuRenderer {
             return;
         }
         try (RenderPass pass = encoder.createRenderPass(
-                () -> "tacz_mesh_gpu",
+                () -> "tacz_mesh_gpu", RenderPassLayouts.COLOR_DEPTH,
                 colorView,
                 Optional.empty(),
                 depthView,
@@ -1184,7 +1185,7 @@ public final class PolyMeshGpuRenderer {
         // 26.3: setPipeline 收 CompiledRenderPipeline；三元表达式先选出 RenderPipeline 再编译，
         // 免得两个分支各自被推导成不同类型。
         pass.setPipeline(RenderSystem.getCompiledPipeline(
-                clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE)));
+                clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE), pass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(pass);
         if (lit) {
             pass.setUniform("Sampler2", lightmapView,

@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
@@ -176,7 +176,7 @@ public class GunHudOverlay {
                 }
             }
             if (hudTexture != null) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, hudTexture,
+                graphics.blit(GuiPipeline.TEXTURED, hudTexture,
                         width - 117, height - 44, 0.0F, 0.0F, 39, 13, 39, 13, hudTint);
             }
         }
@@ -187,7 +187,7 @@ public class GunHudOverlay {
             case BURST -> FIRE_MODE_BURST;
             default -> FIRE_MODE_SEMI;
         };
-        graphics.blit(RenderPipelines.GUI_TEXTURED, fireModeTexture,
+        graphics.blit(GuiPipeline.TEXTURED, fireModeTexture,
                 (int) (width - 68.5 + font.width(currentAmmoCountText) * 1.5), height - 38,
                 0.0F, 0.0F, 10, 10, 10, 10);
     }

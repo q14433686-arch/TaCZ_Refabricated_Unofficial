@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -184,7 +185,7 @@ public final class ScopeFinalOverlayState {
             var dispatcher = minecraft.gameRenderer.featureRenderDispatcher();
             var frame = dispatcher.prepareFrame(storage);
             try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "TACZ Scope Final Ocular Ring",
+                    () -> "TACZ Scope Final Ocular Ring", RenderPassLayouts.COLOR_DEPTH,
                     main.getColorTextureView(), java.util.Optional.empty(),
                     main.getDepthTextureView(), java.util.OptionalDouble.empty())) {
                 FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
