@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "tacz_port_test",
+  "version": "1.0.0",
+  "name": "TaCZ 26.4 smoke tests (development only)",
+  "entrypoints": {
+    "fabric-gametest": ["com.tacz.guns.test.PackServerSmoke"],
+    "fabric-client-gametest": ["com.tacz.guns.test.PackClientSmoke"]
+  },
+  "depends": { "tacz": ">=1.2.0", "minecraft": "26.4" }
+}

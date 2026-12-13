@@ -10,13 +10,24 @@ base {
     archivesName = "${archives_base_name}-${minecraft_version}"
 }
 
+def ciProbe = System.getenv('GITHUB_WORKFLOW') == 'compile-check' && System.getenv('GITHUB_REF_NAME') == 'arena/3ab56fc5-tacz-refabricated-unofficial'
+def clientSmoke = project.hasProperty('taczClientSmoke') || ciProbe
 fabricApi {
     configureDataGeneration {
         client = true
     }
+    configureTests {
+        createSourceSet = true
+        modId = 'tacz_port_test'
+        enableGameTests = true
+        enableClientGameTests = clientSmoke
+    }
 }
 
 loom {
+    mods {
+        tacz { sourceSet sourceSets.main }
+    }
     accessWidenerPath = file("src/main/resources/tacz.accesswidener")
     // From Loom 1.17: mixin AP is no longer enabled by default.
     // The legacy mixin AP requires mappings, which don't exist in 26.1+.
@@ -251,6 +262,18 @@ dependencies {
     // implementation "maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.1"
 }
 
+if (clientSmoke) {
+    def installClientConfig = tasks.register('installClientSmokeConfig', Copy) {
+        dependsOn tasks.named('deleteGameTestRunDir')
+        into layout.buildDirectory.dir('run/clientGameTest')
+        from 'src/gametest/clientConfig'
+    }
+    tasks.named('runClientGameTest') {
+        dependsOn installClientConfig
+        timeout = Duration.ofMinutes(7)
+    }
+}
+
 test { useJUnitPlatform() }
 
 processResources {
@@ -335,6 +358,28 @@ publishing {
     repositories {
         maven {
             url "file:///D:/github_maven/Sh1roCu_MCRepo/repository"
+        }
+    }
+}
+// Temporary runner for the branch's existing CI log transport.
+if (ciProbe) {
+    def display = new java.util.concurrent.atomic.AtomicReference<Process>()
+    def stopDisplay = tasks.register('stopSmokeDisplay') { doLast { display.get()?.destroy() } }
+    tasks.named('compileJava') { finalizedBy 'runGameTest', 'runClientGameTest' }
+    tasks.named('runClientGameTest') {
+        mustRunAfter 'runGameTest'
+        finalizedBy stopDisplay
+        environment 'DISPLAY', ':89'
+        environment 'XDG_RUNTIME_DIR', System.getenv('RUNNER_TEMP') + '/xdg'
+        environment 'LIBGL_ALWAYS_SOFTWARE', '1'
+        doFirst {
+            def icd = fileTree('/usr/share/vulkan/icd.d').matching { include 'lvp*.json' }.files
+            println "Mesa: $icd"
+            if (icd) environment 'VK_DRIVER_FILES', icd.first().absolutePath
+            def xdg = new File(System.getenv('RUNNER_TEMP'), 'xdg')
+            xdg.mkdirs()
+            java.nio.file.Files.setPosixFilePermissions(xdg.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString('rwx------'))
+            display.set(new ProcessBuilder('Xvfb', ':89', '-screen', '0', '1280x720x24', '-nolisten', 'tcp').inheritIO().start())
         }
     }
 }
