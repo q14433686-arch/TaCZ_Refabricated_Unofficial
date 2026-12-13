@@ -3,6 +3,8 @@ package com.tacz.guns.client.render.scope;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
@@ -110,6 +112,8 @@ public final class ScopeTextRenderTypes {
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_clipped"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    // Unlike the final screen overlay, in-world glyphs are occluded by geometry.
+                    .withDepthStencilState(DepthStencilState.DEFAULT)
                     .withShaderDefine("SCOPE_MASK")
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
@@ -131,7 +135,7 @@ public final class ScopeTextRenderTypes {
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withShaderDefine("SCOPE_MASK").withShaderDefine("SCOPE_FINAL")
-                    .withDepthStencilState(new com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
+                    .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
                     .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)

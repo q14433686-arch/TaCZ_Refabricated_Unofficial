@@ -32,6 +32,7 @@ grep -F 'PORT_SMOKE_CLIENT: world closed' "$log"
 test -s "$run/screenshots/0000_tacz_held_default_gun.png"
 test -s "$run/screenshots/0001_tacz_refit.png"
 grep -F 'PORT_DEPTH: idle lens occlusion passed' "$log" | sed 's/^/::notice::/'
+grep -E "PORT_(LENS|THERMAL|AMG10|SCOPE_PARTICLE)" "$log" | sed 's/^/::notice::/'
 # Loom clears the client directory before the next backend.
 mkdir -p "build/smoke/$backend"
 cp "$log" "$run"/screenshots/*.png "build/smoke/$backend/"

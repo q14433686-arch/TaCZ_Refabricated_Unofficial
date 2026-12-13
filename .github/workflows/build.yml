@@ -88,7 +88,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        shell: bash
+        run: |
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            grep -A4 'error:' "$RUNNER_TEMP/build.log" | head -40 | sed 's/^/::notice::/'
+            exit 1
+          }
 
       - name: Verify server GameTest ran
         run: |

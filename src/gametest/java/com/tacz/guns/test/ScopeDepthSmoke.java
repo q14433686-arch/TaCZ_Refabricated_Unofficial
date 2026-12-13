@@ -1,5 +1,6 @@
 package com.tacz.guns.test;
 
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
@@ -10,6 +11,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
+import com.tacz.guns.client.render.scope.ScopeTextRenderTypes;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -48,13 +50,21 @@ final class ScopeDepthSmoke {
             var expected = depth(vanilla);
             if (expected == null || !expected.writeDepth()) throw new AssertionError("Missing vanilla depth reference");
             var body = ScopeBodyRenderTypes.clipped(texture);
-            for (var type : List.of(body, ScopeBodyRenderTypes.emissive(texture),
+            var materials = List.of(body, ScopeBodyRenderTypes.armClipped(texture),
+                    ScopeTextRenderTypes.clippedText(texture), ScopeBodyRenderTypes.emissive(texture),
                     ScopeBodyRenderTypes.reticle(texture), ScopeBodyRenderTypes.reticleEmissive(texture),
-                    IlluminatedMaterials.forBody(vanilla, true), IlluminatedMaterials.forBody(body, true))) {
+                    IlluminatedMaterials.forBody(vanilla, true), IlluminatedMaterials.forBody(body, true));
+            for (var type : materials) {
                 var actual = depth(type);
                 if (!expected.equals(actual)) throw new AssertionError(type + " depth: " + actual + ", expected " + expected);
             }
-            GunMod.LOGGER.info("PORT_DEPTH: six viewmodel materials match vanilla {}", expected);
+            var overlay = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
+            var overlays = List.of(ScopeTextRenderTypes.finalText(texture), ScopeBodyRenderTypes.finalOcularRing(texture),
+                    ScopeBodyRenderTypes.finalReticle(texture, false), ScopeBodyRenderTypes.finalReticle(texture, true));
+            for (var type : overlays) {
+                if (!overlay.equals(depth(type))) throw new AssertionError("Wrong final overlay depth: " + type);
+            }
+            GunMod.LOGGER.info("PORT_DEPTH: {} viewmodel and {} final overlay states passed", materials.size(), overlays.size());
         });
         world.getServer().runOnServer(server -> world.getConnection().getServerPlayer().setItemInHand(
                 InteractionHand.MAIN_HAND, GunItemBuilder.create().setId(Identifier.parse("tacz:m700"))
