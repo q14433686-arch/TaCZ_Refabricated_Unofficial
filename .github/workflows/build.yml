@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: |
           ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log" || {
-            grep -A4 'error:' "$RUNNER_TEMP/build.log" | head -40 | sed 's/^/::notice::/'
+            grep -m 4 -A2 -E 'error:|Caused by:|Execution failed|Could not ' "$RUNNER_TEMP/build.log" | cut -c1-350 | sed 's/^/::notice::/' || true
             exit 1
           }
 

@@ -39,16 +39,10 @@ import java.util.Map;
  * addVertex/setColor/setUv/setLight 四件套 × 4 顶点）。也就是说文字几何
  * 可以徒手拿到，塞进我们自己的裁剪 RenderType —— 本类就是那个 RenderType。</p>
  *
- * <h2>管线配方（逐项对照 26.2 RenderPipelines.&lt;clinit&gt; 的 TEXT 反汇编）</h2>
- * vanilla {@code TEXT} 是：
- * <pre>
- * builder(WORLD_TEXT_SNIPPET)          // = GLOBALS + FOG + SAMPLER2 +
- *                                      //   POSITION_TEX_LIGHTMAP_COLOR + QUADS
- *     .withLocation("pipeline/text")
- *     .withVertexShader("core/text")
- *     .withFragmentShader("core/text")
- * </pre>
- * 本类完全照抄，只额外加三样（与 {@link ScopeBodyRenderTypes} 同一套路）：
+ * <h2>26.4 管线配方</h2>
+ * 使用与自定义 scope_text.vsh 输入顺序一致的 POSITION_COLOR_TEX_LIGHTMAP。
+ * MATRICES_FOG_SNIPPET 不再提供原 WORLD_TEXT_SNIPPET 的深度状态：
+ * 普通文字按实体深度遮挡，最终屏幕叠加层只写颜色。两者均额外使用：
  * <ul>
  *   <li>{@code withShaderDefine("SCOPE_MASK")} —— 打开 fsh 里的镜内裁剪；</li>
  *   <li>掩码采样器 bind group layout（与 scope_body 同名 {@code ScopeMaskSampler}）；</li>
@@ -174,12 +168,6 @@ public final class ScopeTextRenderTypes {
     /** 按字体图集<b>页</b>缓存（键是壳 Identifier；一页一个 RenderType）。 */
     private static final Map<Identifier, RenderType> PAGE_CACHE = new HashMap<>();
 
-    /**
-     * 拿到绑定了指定字体图集页的裁剪文字 RenderType。
-     *
-     * @param pageId 该图集页的壳 Identifier（由 {@code ScopeTextSubmitter}
-     *               的 view 登记流程生成并每帧刷新指向）
-     */
     /** 裁剪文字管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
         ScopePipelinePrewarm.touch(CLIPPED_TEXT_PIPELINE);
