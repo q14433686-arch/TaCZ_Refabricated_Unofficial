@@ -19,6 +19,11 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 
+import javax.imageio.ImageIO;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
 final class ScopeDepthSmoke {
     private static DepthStencilState depth(RenderType type) {
         var setup = ((ThermalRenderTypeAccessor) (Object) type).tacz$thermalSetup();
@@ -26,6 +31,16 @@ final class ScopeDepthSmoke {
     }
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
+        boolean bob = ctx.computeOnClient(mc -> mc.options.bobView().get());
+        try {
+            ctx.runOnClient(mc -> mc.options.bobView().set(false));
+            checkDepth(ctx, world);
+        } finally {
+            ctx.runOnClient(mc -> mc.options.bobView().set(bob));
+        }
+    }
+
+    private static void checkDepth(ClientGameTestContext ctx, TestSingleplayerContext world) {
         var id = Identifier.parse("tacz:scope_mk4ert");
         ctx.runOnClient(mc -> {
             var texture = Identifier.parse("tacz:textures/attachment/uv/scope_mk4ert.png");
@@ -33,14 +48,13 @@ final class ScopeDepthSmoke {
             var expected = depth(vanilla);
             if (expected == null || !expected.writeDepth()) throw new AssertionError("Missing vanilla depth reference");
             var body = ScopeBodyRenderTypes.clipped(texture);
-            for (var type : java.util.List.of(body, ScopeBodyRenderTypes.emissive(texture),
+            for (var type : List.of(body, ScopeBodyRenderTypes.emissive(texture),
                     ScopeBodyRenderTypes.reticle(texture), ScopeBodyRenderTypes.reticleEmissive(texture),
                     IlluminatedMaterials.forBody(vanilla, true), IlluminatedMaterials.forBody(body, true))) {
                 var actual = depth(type);
                 if (!expected.equals(actual)) throw new AssertionError(type + " depth: " + actual + ", expected " + expected);
             }
             GunMod.LOGGER.info("PORT_DEPTH: six viewmodel materials match vanilla {}", expected);
-            mc.options.bobView().set(false);
         });
         world.getServer().runOnServer(server -> world.getConnection().getServerPlayer().setItemInHand(
                 InteractionHand.MAIN_HAND, GunItemBuilder.create().setId(Identifier.parse("tacz:m700"))
@@ -48,7 +62,7 @@ final class ScopeDepthSmoke {
         ctx.waitFor(mc -> mc.player.getMainHandItem().getItem() instanceof IGun gun
                 && id.equals(gun.getAttachmentId(mc.player.getMainHandItem(), AttachmentType.SCOPE)));
         ctx.waitTicks(50);
-        PackClientSmoke.saveFrame(ctx, "scope_idle");
+        checkIdleFrame(PackClientSmoke.saveFrame(ctx, "scope_idle"));
         ctx.getInput().holdKey(AimKey.AIM_KEY);
         try {
             ctx.waitFor(mc -> IClientPlayerGunOperator.fromLocalPlayer(mc.player).getClientAimingProgress(1) > .99f);
@@ -60,5 +74,31 @@ final class ScopeDepthSmoke {
         } finally {
             ctx.getInput().releaseKey(AimKey.AIM_KEY);
         }
+    }
+
+    // The front lens is fully occluded from the idle camera. Look for its bright mint
+    // texels in the model area, excluding the HUD and the dim rear glass reflection.
+    private static void checkIdleFrame(Path path) {
+        try {
+            var frame = ImageIO.read(path.toFile());
+            if (frame == null) throw new AssertionError("Unreadable idle frame: " + path);
+            int w = frame.getWidth(), h = frame.getHeight();
+            int leaked = 0;
+            for (int y = h / 3; y < h * 3 / 4; y++) {
+                for (int x = w / 2; x < w * 4 / 5; x++) {
+                    int rgb = frame.getRGB(x, y);
+                    int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+                    if (near(r, g, b, 88, 155, 130) || near(r, g, b, 216, 252, 198)) leaked++;
+                }
+            }
+            if (leaked > w * h / 10000) throw new AssertionError("Visible front lens pixels: " + leaked);
+            GunMod.LOGGER.info("PORT_DEPTH: idle lens occlusion passed ({} matching pixels)", leaked);
+        } catch (IOException e) {
+            throw new AssertionError("Cannot inspect idle frame", e);
+        }
+    }
+
+    private static boolean near(int r, int g, int b, int red, int green, int blue) {
+        return Math.abs(r - red) <= 5 && Math.abs(g - green) <= 5 && Math.abs(b - blue) <= 5;
     }
 }

@@ -87,12 +87,13 @@ public class PackClientSmoke implements FabricClientGameTest {
         }
     }
 
-    static void saveFrame(ClientGameTestContext context, String name) {
+    static java.nio.file.Path saveFrame(ClientGameTestContext context, String name) {
         var path = context.takeScreenshot(name);
         try {
             long bytes = java.nio.file.Files.size(path);
             if (bytes <= 0) throw new AssertionError("Empty screenshot: " + path);
             GunMod.LOGGER.info("PORT_SMOKE_CLIENT: saved {} ({} bytes)", path, bytes);
+            return path;
         } catch (java.io.IOException e) {
             throw new AssertionError("Unreadable screenshot: " + path, e);
         }
