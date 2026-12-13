@@ -81,7 +81,11 @@ public final class OitMaterials {
                 : RenderSetup.builder(stage -> stage == null ? regular : oit.pipelines().get(stage));
     }
 
+    // Unlike 26.3's ENTITY_SNIPPET, MATRICES_FOG_SNIPPET provides no depth state.
+    // Regular entity draws must occlude one another even when the lens mask is active.
+    // OIT stages use entityBase above; final screen overlays override this state explicitly.
     public static final RenderPipeline.Snippet ENTITY = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
             .withBindGroupLayout(BindGroupLayouts.LIGHTING).withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2).withVertexShader(ENTITY_SHADER).withFragmentShader(ENTITY_SHADER)
             .withVertexBinding(0, DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS).buildSnippet();
