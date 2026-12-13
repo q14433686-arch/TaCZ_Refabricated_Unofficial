@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +104,7 @@ jobs:
 
       - name: Client GameTest (OpenGL, same world and GUI checks)
         timeout-minutes: 10
-        run: xvfb-run -a bash scripts/run_client_smoke.sh OpenGL
+        run: xvfb-run -a -s '-screen 0 1280x1024x24 +extension GLX +render -noreset' bash scripts/run_client_smoke.sh OpenGL
 
       - name: Summarize client failures
         if: failure()

@@ -15,6 +15,8 @@ case "$backend" in
     OpenGL)
         # Simulate a machine without a Vulkan ICD. Don't allow a silent Vulkan run.
         export VK_DRIVER_FILES="$XDG_RUNTIME_DIR/no-vulkan.json"
+        # SDL 3 needs EGL for the Xvfb software context (same as the 26.3 graphics job).
+        export SDL_VIDEO_FORCE_EGL=1
         ;;
     *) echo 'Expected Vulkan or OpenGL' >&2; exit 2 ;;
 esac
