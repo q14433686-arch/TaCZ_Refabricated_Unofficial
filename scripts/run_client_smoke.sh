@@ -17,6 +17,7 @@ case "$backend" in
         export VK_DRIVER_FILES="$XDG_RUNTIME_DIR/no-vulkan.json"
         # SDL 3 needs EGL for the Xvfb software context (same as the 26.3 graphics job).
         export SDL_VIDEO_FORCE_EGL=1
+        python3 -c 'import ctypes; ctypes.CDLL("libEGL.so.1"); ctypes.CDLL("libGL.so.1")'
         ;;
     *) echo 'Expected Vulkan or OpenGL' >&2; exit 2 ;;
 esac

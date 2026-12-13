@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Provision the Ubuntu runner, not a player's machine. A renderer/WSI probe still runs inside Xvfb.
 set -euo pipefail
-packages=(mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libflite1 xauth xvfb)
+packages=(mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libegl1 libgles2 libgl1 libflite1 xauth xvfb)
 missing=()
 for package in "${packages[@]}"; do
     if [[ $(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true) != 'install ok installed' ]]; then
