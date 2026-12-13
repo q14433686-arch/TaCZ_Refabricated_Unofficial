@@ -26,9 +26,9 @@ final class ScopeDepthSmoke {
     }
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
-        var id = Identifier.parse("tacz:scope_mk5hd");
+        var id = Identifier.parse("tacz:scope_mk4ert");
         ctx.runOnClient(mc -> {
-            var texture = Identifier.parse("tacz:textures/attachment/uv/scope_mk5hd.png");
+            var texture = Identifier.parse("tacz:textures/attachment/uv/scope_mk4ert.png");
             var vanilla = RenderTypes.entityCutout(texture);
             var expected = depth(vanilla);
             if (expected == null || !expected.writeDepth()) throw new AssertionError("Missing vanilla depth reference");

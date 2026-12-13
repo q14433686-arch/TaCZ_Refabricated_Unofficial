@@ -40,6 +40,7 @@ if [[ $backend == Vulkan ]]; then
 from PIL import Image
 import io,base64,glob
 for name in ('idle','ads'):
+ raw=Image.open(glob.glob("build/run/clientGameTest/screenshots/*scope_"+name+".png")[0]).convert("RGB"); print("::notice::"+name+" lens colors "+str([sum(1 for p in raw.getdata() if p==rgb) for rgb in [(88,155,130),(39,98,76),(216,252,198)]]))
  im=Image.open(glob.glob('build/run/clientGameTest/screenshots/*scope_'+name+'.png')[0]).convert('RGB'); im.thumbnail((360,215)); b=io.BytesIO(); im.save(b,format='JPEG',quality=65); t=base64.b64encode(b.getvalue()).decode()
  for i in range(0,len(t),3800):print(f'::notice::frame-{name}-{i}:'+t[i:i+3800])
 PY
