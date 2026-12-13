@@ -15,6 +15,11 @@ public final class BorrowedScopeTextures {
 
     private BorrowedScopeTextures() {}
 
+    // Drop aliases only. The font manager and render target own the actual views.
+    static void clear() {
+        HANDLES.clear();
+    }
+
     public static void put(Identifier id, TextureHandle handle) {
         HANDLES.entrySet().removeIf(entry -> entry.getValue().textureView().isClosed());
         HANDLES.put(id, handle);

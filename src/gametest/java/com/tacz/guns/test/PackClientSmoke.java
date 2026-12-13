@@ -8,6 +8,10 @@ import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.input.RefitKey;
 import com.tacz.guns.client.input.ReloadKey;
+import com.tacz.guns.client.render.scope.BorrowedScopeTextures;
+import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
+import com.tacz.guns.client.render.scope.ScopeMaskTarget;
+import com.tacz.guns.client.render.scope.ScopeMaskTextureHandle;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -22,7 +26,9 @@ public class PackClientSmoke implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         var id = Identifier.parse("tacz:qr_24");
         GunMod.LOGGER.info("PORT_SMOKE_CLIENT: creating world");
-        try (var world = context.worldBuilder().create()) {
+        var world = context.worldBuilder().create();
+        var save = world.getWorldSave();
+        try (world) {
             context.waitFor(client -> CommonNetworkCache.INSTANCE.getGunIndex(id) != null
                     && TimelessAPI.getClientGunIndex(id).isPresent());
             GunMod.LOGGER.info("PORT_SMOKE_CLIENT: default client index and sync installed");
@@ -52,10 +58,24 @@ public class PackClientSmoke implements FabricClientGameTest {
             checkReboundInput(context);
             GunMod.LOGGER.info("PORT_SMOKE_CLIENT: refit input contexts passed");
             ScopeDepthSmoke.run(context, world);
+            ScopeDepthSmoke.reload(context);
             ScopeUserRegressionSmoke.run(context, world);
             ScopeLensSmoke.run(context, world);
         }
-        GunMod.LOGGER.info("PORT_SMOKE_CLIENT: world closed");
+        context.runOnClient(mc -> {
+            if (ScopeMaskTarget.isAvailable() || ScopeMaskRenderer.hadMaskLastFrame()
+                    || ScopeMaskRenderer.hasMaskThisFrame() || ScopeMaskRenderer.hasMaskBounds()
+                    || BorrowedScopeTextures.get(ScopeMaskTextureHandle.ID) != null) {
+                throw new AssertionError("Stale mask resources survived disconnect");
+            }
+        });
+        try (var reopened = save.open()) {
+            context.waitFor(mc -> CommonNetworkCache.INSTANCE.getGunIndex(id) != null
+                    && TimelessAPI.getClientGunIndex(id).isPresent());
+            reopened.getConnection().waitForChunksRender();
+            ScopeDepthSmoke.run(context, reopened);
+        }
+        GunMod.LOGGER.info("PORT_SMOKE_CLIENT: world closed and reopened with fresh mask");
     }
 
     private static void checkReboundInput(ClientGameTestContext context) {

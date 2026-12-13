@@ -553,15 +553,12 @@ public final class ScopeMaskRenderer {
         return pooledVertexBuffer;
     }
 
-    /**
-     * 释放本类持有的 GPU 资源。
-     *
-     * <p><b>目前没有调用方</b> —— 与 {@link ScopeMaskTarget}/{@link ScopePipTarget} 一样，
-     * 本模块还没接到任何生命周期回调。这不构成泄漏：这里只有<b>一块</b>缓冲，
-     * 复用且容量只增不减（目镜几何大小基本恒定），不会随时间增长。
-     * 留着这个方法是为了将来真接上退出/重载回调时有地方可调。
-     */
+    /** A replacement target must not inherit old aperture bounds or a previous-frame mask. */
     public static void close() {
+        lensLastFrame = lensThisFrame = null;
+        maskDrawnThisFrame = maskDrawnLastFrame = false;
+        viewmodelClipMaskThisFrame = viewmodelClipMaskLastFrame = false;
+        compositedThisFrame = maskBoundsValid = false;
         if (pooledVertexBuffer != null) {
             pooledVertexBuffer.close();
             pooledVertexBuffer = null;

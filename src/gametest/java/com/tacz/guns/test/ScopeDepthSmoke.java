@@ -11,6 +11,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
+import com.tacz.guns.client.render.scope.ScopeMaskTarget;
 import com.tacz.guns.client.render.scope.ScopeTextRenderTypes;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
@@ -37,9 +38,21 @@ final class ScopeDepthSmoke {
         try {
             ctx.runOnClient(mc -> mc.options.bobView().set(false));
             checkDepth(ctx, world);
+            ctx.waitFor(mc -> !ScopeMaskRenderer.hasMaskThisFrame() && !ScopeMaskRenderer.hadMaskLastFrame());
         } finally {
             ctx.runOnClient(mc -> mc.options.bobView().set(bob));
         }
+    }
+
+    static void reload(ClientGameTestContext ctx) {
+        var old = ctx.computeOnClient(mc -> ScopeMaskTarget.current().getColorTextureView());
+        var reload = ctx.computeOnClient(mc -> mc.reloadResourcePacks());
+        ctx.waitFor(mc -> reload.isDone() && mc.gui.overlay() == null, 600);
+        reload.join();
+        ctx.runOnClient(mc -> {
+            if (!old.isClosed()) throw new AssertionError("Previous mask retained across reload");
+        });
+        GunMod.LOGGER.info("PORT_DEPTH: released old mask on resource reload");
     }
 
     private static void checkDepth(ClientGameTestContext ctx, TestSingleplayerContext world) {

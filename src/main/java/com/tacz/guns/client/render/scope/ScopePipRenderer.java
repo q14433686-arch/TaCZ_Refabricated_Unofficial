@@ -222,7 +222,12 @@ public final class ScopePipRenderer {
     /** Game-thread resource reload or disconnect: never reuse a captured scene/profile there. */
     public static void invalidateLensResources() {
         ScopeMaskGeometry.clear();
-        ScopeMaskRenderer.lensLastFrame = ScopeMaskRenderer.lensThisFrame = ScopeLensFrame.expected = null;
+        ScopeFinalOverlayState.beginFrame();
+        ScopeMaskRenderer.close();
+        ScopeMaskTarget.close();
+        ScopeTextSubmitter.clearPages();
+        BorrowedScopeTextures.clear();
+        ScopeLensFrame.expected = null;
         ScopeLensFrame.disabled = false;
         sceneCaptured = narrowScene = false;
         ScopeThermalCapture.close();
@@ -232,7 +237,9 @@ public final class ScopePipRenderer {
     /** PIP 合成管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
         try {
-            ScopePipelinePrewarm.touch(compositePipeline(false), RenderPassLayouts.COLOR_ONLY.subpass(0));
+            var subpass = RenderPassLayouts.COLOR_ONLY.subpass(0);
+            ScopePipelinePrewarm.touch(compositePipeline(false), subpass);
+            ScopePipelinePrewarm.touch(compositePipeline(true), subpass);
         } catch (Throwable ignored) {
             // compositePipeline 是刻意懒构建的（类注释 188 行一带）：构建失败交给
             // 原 catch 路径自我停用，预热本身也必须哑巴。

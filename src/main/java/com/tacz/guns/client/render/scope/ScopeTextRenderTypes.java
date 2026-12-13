@@ -187,6 +187,12 @@ public final class ScopeTextRenderTypes {
     }
 
     private static final Map<Identifier, RenderType> FINAL_PAGE_CACHE = new HashMap<>();
+
+    static void clearPages() {
+        PAGE_CACHE.clear();
+        FINAL_PAGE_CACHE.clear();
+    }
+
     public static RenderType finalText(Identifier pageId) {
         return FINAL_PAGE_CACHE.computeIfAbsent(pageId, id -> RenderType.create("tacz_scope_text_final",
                 RenderSetup.nonOitBuilder(FINAL_TEXT_PIPELINE).withTexture("Sampler0", id)

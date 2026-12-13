@@ -28,11 +28,17 @@ grep -F 'Using graphics backend' "$log" | sed 's/^/::notice::/'
 grep -F "Using graphics backend $backend" "$log"
 grep -F 'PORT_CATALOG: client loaded 229 indexes' "$log"
 grep -F 'PORT_SMOKE_CLIENT: refit input contexts passed' "$log"
-grep -F 'PORT_SMOKE_CLIENT: world closed' "$log"
+grep -F 'PORT_SMOKE_CLIENT: world closed and reopened with fresh mask' "$log" | sed 's/^/::notice::/'
 test -s "$run/screenshots/0000_tacz_held_default_gun.png"
 test -s "$run/screenshots/0001_tacz_refit.png"
 grep -F 'PORT_DEPTH: idle lens occlusion passed' "$log" | sed 's/^/::notice::/'
-grep -E "PORT_(LENS|THERMAL|AMG10|SCOPE_PARTICLE)" "$log" | sed 's/^/::notice::/'
+for marker in 'PORT_AMG10: all three' 'PORT_LENS_SCALE:' 'PORT_THERMAL_DYNAMIC:' 'PORT_THERMAL_SLIME:' 'PORT_LENS:' 'PORT_DEPTH: released old mask'; do
+    grep -F "$marker" "$log" | sed 's/^/::notice::/'
+done
+if grep -F 'Pipeline prewarm:' "$log" | grep -F 'FAILED ('; then
+    echo '::error::Custom pipeline compilation failed'
+    exit 1
+fi
 # Loom clears the client directory before the next backend.
 mkdir -p "build/smoke/$backend"
 cp "$log" "$run"/screenshots/*.png "build/smoke/$backend/"

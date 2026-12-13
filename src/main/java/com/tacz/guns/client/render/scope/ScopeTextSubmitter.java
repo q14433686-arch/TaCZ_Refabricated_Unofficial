@@ -74,6 +74,12 @@ public final class ScopeTextSubmitter {
     private static final Map<GpuTextureView, Identifier> PAGE_IDS = new HashMap<>();
     private static int nextPageOrdinal = 0;
 
+    static void clearPages() {
+        PAGE_IDS.clear();
+        nextPageOrdinal = 0;
+        ScopeTextRenderTypes.clearPages();
+    }
+
     private static Identifier pageId(GpuTextureView view) {
         PAGE_IDS.keySet().removeIf(GpuTextureView::isClosed);
         Identifier id = PAGE_IDS.computeIfAbsent(view, ignored ->
