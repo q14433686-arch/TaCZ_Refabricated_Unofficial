@@ -34,3 +34,13 @@ test -s "$run/screenshots/0001_tacz_refit.png"
 # Loom clears the client directory before the next backend.
 mkdir -p "build/smoke/$backend"
 cp "$log" "$run"/screenshots/*.png "build/smoke/$backend/"
+grep PORT_DEPTH "$log" | sed 's/^/::notice::/'
+if [[ $backend == Vulkan ]]; then
+/usr/bin/python3 - <<'PY'
+from PIL import Image
+import io,base64,glob
+for name in ('idle','ads'):
+ im=Image.open(glob.glob('build/run/clientGameTest/screenshots/*scope_'+name+'.png')[0]).convert('RGB'); im.thumbnail((480,300)); b=io.BytesIO(); im.save(b,format='JPEG',quality=75); t=base64.b64encode(b.getvalue()).decode()
+ for i in range(0,len(t),16000):print(f'::notice::frame-{name}-{i}:'+t[i:i+16000])
+PY
+fi

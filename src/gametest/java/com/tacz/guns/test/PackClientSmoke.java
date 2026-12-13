@@ -51,6 +51,7 @@ public class PackClientSmoke implements FabricClientGameTest {
             context.waitTicks(5);
             checkReboundInput(context);
             GunMod.LOGGER.info("PORT_SMOKE_CLIENT: refit input contexts passed");
+            ScopeDepthSmoke.run(context, world);
         }
         GunMod.LOGGER.info("PORT_SMOKE_CLIENT: world closed");
     }
