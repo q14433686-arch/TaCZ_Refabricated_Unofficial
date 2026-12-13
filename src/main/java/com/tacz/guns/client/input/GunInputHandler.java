@@ -43,7 +43,7 @@ public final class GunInputHandler {
         }
 
         @Override public boolean conflicts(KeyMappingContext other) {
-            return other == this || other == IN_GAME || KeyMappingContext.conflicts(screen, other);
+            return other == this || other == IN_GAME || screen.conflicts(other);
         }
     };
 

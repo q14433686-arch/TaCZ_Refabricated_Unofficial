@@ -262,10 +262,14 @@ dependencies {
 }
 
 if (clientSmoke) {
+    def backend = providers.gradleProperty('taczSmokeBackend').getOrElse('vulkan')
+    if (!(backend in ['vulkan', 'opengl'])) throw new GradleException('Expected vulkan or opengl')
     def installClientConfig = tasks.register('installClientSmokeConfig', Copy) {
         dependsOn tasks.named('deleteGameTestRunDir')
         into layout.buildDirectory.dir('run/clientGameTest')
+        inputs.property('backend', backend)
         from 'src/gametest/clientConfig'
+        expand(backend: backend)
     }
     tasks.named('runClientGameTest') {
         dependsOn installClientConfig

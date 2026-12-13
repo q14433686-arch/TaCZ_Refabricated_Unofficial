@@ -1,2 +1,2 @@
 version:4896
-preferredGraphicsBackend:"vulkan"
+preferredGraphicsBackend:"${backend}"

@@ -1,5 +1,6 @@
 package com.tacz.guns.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
@@ -11,6 +12,8 @@ import com.tacz.guns.resource.network.CommonNetworkCache;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 
@@ -46,9 +49,41 @@ public class PackClientSmoke implements FabricClientGameTest {
             context.getInput().pressKey(RefitKey.REFIT_KEY);
             context.waitForScreen(null);
             context.waitTicks(5);
+            checkReboundInput(context);
             GunMod.LOGGER.info("PORT_SMOKE_CLIENT: refit input contexts passed");
         }
         GunMod.LOGGER.info("PORT_SMOKE_CLIENT: world closed");
+    }
+
+    private static void checkReboundInput(ClientGameTestContext context) {
+        var mapping = RefitKey.REFIT_KEY;
+        var original = context.computeOnClient(mc -> KeyMappingHelper.getBoundKeyOf(mapping));
+        try {
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitFor(mc -> mc.gui.screen() != null);
+            context.runOnClient(mc -> {
+                if (KeyMappingContext.of(mapping).isActive(mc)) throw new AssertionError("Refit active in inventory");
+                mapping.setKey(KeyMappingHelper.getBoundKeyOf(mc.options.keyInventory));
+                KeyMapping.resetMapping();
+            });
+            // The key that dismisses inventory must not also open refit at the tail of keyPress.
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitTicks(5);
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() != null) throw new AssertionError("Inventory close leaked: " + mc.gui.screen());
+                mapping.setKey(InputConstants.Type.MOUSE.getOrCreate(4));
+                KeyMapping.resetMapping();
+            });
+            context.getInput().pressMouse(4);
+            context.waitForScreen(GunRefitScreen.class);
+            context.getInput().pressMouse(4);
+            context.waitForScreen(null);
+        } finally {
+            context.runOnClient(mc -> {
+                mapping.setKey(original);
+                KeyMapping.resetMapping();
+            });
+        }
     }
 
     static void saveFrame(ClientGameTestContext context, String name) {
