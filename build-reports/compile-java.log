@@ -1,4 +1,4 @@
-commit: 9c651da2d487c4cb242fce33d275a86e069f226e
+commit: 40f654f6a59cec8f1d6054fbc3e92c9a401224b2
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -14,354 +14,36 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.19.7
 
 > Task :compileJava
-Compiled from "ParseContext.java"
-public interface ParseContext extends PermissionSetSupplier,PermissionContextOwner {
-  public abstract HolderGetter$Provider holderGetters();
-  public static ParseContext of(CommandSourceStack);
-  public static ParseContext of(ServerPlayer);
-  private static HumanoidModel$ArmPose getArmPose(Avatar, HumanoidArm);
-  private static HumanoidModel$ArmPose getArmPose(Avatar, ItemStack, InteractionHand);
-  public void submitRightHand(PoseStack, SubmitNodeCollector, int, Identifier, boolean);
-  public void submitLeftHand(PoseStack, SubmitNodeCollector, int, Identifier, boolean);
-  private void submitHand(PoseStack, SubmitNodeCollector, int, Identifier, ModelPart, boolean);
-Error: class not found: ItemInHandRenderer
-Compiled from "FirstPersonHandsAndItemsRenderer.java"
-public class FirstPersonHandsAndItemsRenderer {
-  public FirstPersonHandsAndItemsRenderer(Minecraft);
-  private void submitPlayerHand(PoseStack, SubmitNodeCollector, int, HumanoidArm, PlayerRenderState);
-  private void submitMapHand(PoseStack, SubmitNodeCollector, int, HumanoidArm, PlayerRenderState);
-  private void submitOneHandedMap(PoseStack, SubmitNodeCollector, int, float, InteractionHand, HumanoidArm, float, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
-  private void submitTwoHandedMap(PoseStack, SubmitNodeCollector, int, float, float, float, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
-  private void applyTwoHandedMapTilt(PoseStack, float, float);
-  private void submitMap(PoseStack, SubmitNodeCollector, int, boolean, FirstPersonHandsAndItemsRenderState);
-  private void submitPlayerArm(PoseStack, SubmitNodeCollector, int, float, float, InteractionHand, HumanoidArm, PlayerRenderState);
-  private void applyArmSwing(PoseStack, float, float, float, SwingAnimationType);
-  private void positionArmPreSwing(PoseStack, float, float, float, float);
-  private void applyEatTransform(PoseStack, float, HumanoidArm, float, int);
-  private void applyBrushTransform(PoseStack, float, HumanoidArm, float);
-  private void applyItemArmAttackTransform(PoseStack, HumanoidArm, float);
-  private void applyItemArmTransform(PoseStack, HumanoidArm, float);
-  public void submitHandsWithItems(float, PoseStack, SubmitNodeCollector, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
-  private void submitArmWithItem(PlayerRenderState, FirstPersonHandsAndItemsRenderState, float, float, InteractionHand, float, ItemStack, float, PoseStack, SubmitNodeCollector, int);
-  private void applyItemSwingAnimation(InteractionHand, float, PoseStack, LivingEntity$SwingDescription, int, HumanoidArm);
-  private void swingArmWithItem(float, PoseStack, int, HumanoidArm);
-  protected SlotWidget getHoveredSlot();
-  public abstract NarratableEntry$NarrationPriority narrationPriority(NarrationTrigger);
-  protected boolean isHovered;
-  private final WidgetTooltipHolder tooltip;
-  protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor);
-  public void setTooltip(Tooltip);
-  public void setTooltipDelay(Duration);
-  public boolean isHovered();
-  public NarratableEntry$NarrationPriority narrationPriority(NarrationTrigger);
-  protected void updateTooltipNarration(NarrationElementOutput);
-public abstract class Screen extends AbstractContainerEventHandler implements Renderable,Updatable {
-  public final void extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor);
-  public static List<Component> getTooltipFromItem(Minecraft, ItemStack);
-  protected static void defaultHandleGameClickEvent(ClickEvent, Minecraft, Screen);
-  protected static void defaultHandleClickEvent(ClickEvent, Minecraft, Screen);
-  public abstract T parse(StringReader, ParseContext) throws CommandSyntaxException;
-  public default ArgumentType<T> toBrigadier();
-  public static <T> SerializableArgument$BrigadierWrapper<T> castOrThrow(ArgumentType<T>);
-  public static <T> SerializableArgument<T> unwrapOrThrow(ArgumentType<T>);
-  public static void executeCommandInContext(CommandSourceStack, Consumer<ExecutionContext<CommandSourceStack>>);
-  public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String, ArgumentType<T>);
-  public static CommandBuildContext createValidationContext();
-  public static <T extends PermissionSetSupplier> PermissionProviderCheck<T> hasPermission(PermissionCheck);
- model| class PlayerModel| PlayerModel.rightArm| submitHand| model| class PlayerModel| PlayerModel.leftArm
- submitHand| getModel| class PlayerModel| ModelPart.resetPose| ModelPart.visible| PlayerModel.leftSleeve| ModelPart.visible
- PlayerModel.rightSleeve| ModelPart.visible| PlayerModel.leftArm| float -0.1f| ModelPart.zRot| PlayerModel.rightArm| float 0.1f
- ModelPart.zRot| RenderTypes.entityTranslucent| OverlayTexture.NO_OVERLAY| SubmitNodeCollector.submitModelPart| radius| float 1.0E-5f| radius
- center| Vec3.x| Mth.floor| center| Vec3.x| Mth.floor| center
- Vec3.y| Mth.floor| center| Vec3.y| Mth.floor| center| Vec3.z
- Mth.floor| center| Vec3.z| Mth.floor| level| source| class AABB
- AABB."<init>"| ServerLevel.getEntities| List.iterator| Iterator.hasNext| Iterator.next| class Entity| Entity.ignoreExplosion
- center| Entity.distanceToSqr| Math.sqrt| class PrimedTnt| Entity.position| Entity.getEyePosition| center
- Vec3.subtract| Vec3.normalize| damageCalculator| ExplosionDamageCalculator.shouldDamageEntity| damageCalculator| ExplosionDamageCalculator.getKnockbackMultiplier| center
- getSeenPercent| source| source| Entity.doTeamsAllowDamage| level| damageSource| damageCalculator
- ExplosionDamageCalculator.getEntityDamageAmount| Entity.hurtServer| Entity.isPushedByExplosions| class LivingEntity| class LivingEntity| Attributes.EXPLOSION_KNOCKBACK_RESISTANCE| LivingEntity.getAttributeValue
- Vec3.scale| Entity.getControllingPassengerOrSelf| class ServerPlayer| class ServerPlayer| ServerPlayer.connection| class ClientboundAddEntityMotionPacket| Entity.getId
- ClientboundAddEntityMotionPacket."<init>"| ServerGamePacketListenerImpl.send| Entity.canSimulateMovement| Entity.pushFromExplosion| Entity.pushFromExplosion| EntityTypeTags.REDIRECTABLE_PROJECTILE| Entity.is
- class Projectile| class Projectile| damageSource| DamageSource.getEntity| Projectile.setOwner| source| Entity.onExplosionHit
+API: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
+API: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
+API:fONbwoYnVb+9ZftfbeDhKd+t/3HP7108PbXqrtPfWJ+eWmJ9NewIUs3i2LiRDVmWSjRAfi0K35c/+hliUHmZsdsZNxBKt2h/HPam/ODqFf/nA01i039UjiN/TsWbkiv4F4s7Te3Pc0w8+SsvaQvk5afqm/2KvgYP+LEW909pz1P89r4qnWHVuBivy21wy/8v9vEyWrDSynvd6jKa9bLkBjf549f/uFGKbkvFyKsJDz8Fm6QksQJb8M/vuDHKa29uA0ZFgaIdX32OYVZ/k6cyu+Ewt3lBQjY4eo4gsAVgOTBPLvNFcIMeU74c6pj0VZtOsRruviE3i0SzEHz06tGy+CLZhOgRB5zDa3r4QiMHVLL00udW+BOyRzk6iLfnaVks25veH5D2sjRIfeekYG1NX23asknhK81f5rjgDaEpv5Peuy2iJz/5MneKWiy23CnzM4PBwtRf/FpBAT6sQcxD7rWTCMd6cR2H/+m9fV5fPSwcwjePW3Sq63PEu6YQYBUq7+jhsPQJtNxWlAb57idGozIAOn4X0HvyG0mF35ZdSGyOMrSGcLe6/bHWDNktBfwr+KUt5motehIXDU4g4SsZWUMMl3O+yI9VBHvBs0q82CHTGHJO9VOu14g6RBOR8Dhe6Bzv1Tms11tOebUVKG35vqWgGmtQuUvXmc82AmO0B8TqAohb8aUKQNXBYx0ml5+vbCNaRxrqSKcL00q/DN1nIre1/HUTpXxqtgFbNWN7ymbrnLK1VQTGUDqYzIVFf6KiREnybLl1ytU3cD5W9ydjxID2fHPvejS7e/MnHhnYKDduCLQ9JI52PO4CVxwbv5weyVymf73SfoGe+1jEesywOeb065uvx1lKJeAyVxtyYQXaHZw82pDb3K6NocMV2bMulnhEjjB9c9u9x2oel8mJd16MZV2p0dy2+8XWKZRnCzDPfkO0/x20jq70D5S1z0zxDwcRl8AkwP9Xwt+DBkqf6FCBCznubS1SMOryLxKLPNE/S5hUurXGiwrgA8rnJXAIhImnESh7XkHYhNtl7QbM/ZNIgsnIo+vBFcQciX7GVcOgyvCsHvf8C993m+B/wqNB4ZG1SDZWN5pdTh7aIK+W91QDnr9C8Cf2Sz78rusm9+W9d5JOfv7rmcT0dS7xn0gr/vLh2CvYQzqc4keOBbEhxfEGyQe8IzxRva/wtBH72IMKyWf5r0qlnKTq/9FC70xitVcgeRVr2LlsNtLuUMaPeYmIzykT+o6C/8DrqDqGTkFpgv1MGYRRc/VVgRsvdswTkqnihy916l6LI6DlKrLfsoTmxn1phAfbGxS1D9fU8dagJlYIvgkTle9hpMqc3xHao7tdgsinvXrc1Rji2S/gP1lCt1scSwzGTPjV6qILRJ2Ure7H834bzVL/7EbZc+OTs5JqNg70HOdq9qw/Dt8CS5Vs2GrV79TY2Q7tvrijtHjkFA9jcGVcEgAPahx+YtGAVc1u7bMJxDRgh/sJ9p+wLQElbr8n2EnNA2Jon19NElq/Fu14/bV/o+2zjbdZTU5MeCRm+s++l2bPPfnXMe3vNev6lPAfPO36uHDfeZMiKGF3T4I4J8EG5YWgna5/BWOVB/fi3xlj6NlymJp1BmcQHUtHhcQoY9RziUYTRPBKH2b65o7Az5w5ITAnrJgTKuaELeZMXzdTuTE6ly35K3HmTDwZwxLloF8TT5T9OJcZGsyVfwOAfBHQgLkAAA==
+ class HashSet| HashSet."<init>":()V| STATIC_PIPELINES_TO_PRECOMPILE_INIT:Set;| class ConcurrentHashMap| ConcurrentHashMap."<init>":()V
+ DYNAMIC_PIPELINES_CACHE:Map;| class RenderPipeline$Snippet| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;
+ RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| GLOBALS_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| GLOBALS_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;
+ BindGroupLayouts.PROJECTION:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.DYNAMIC_TRANSFORMS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.FOG:BindGroupLayout;
+ RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| MATRICES_FOG_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| GLOBALS_SNIPPET:RenderPipeline$Snippet;
+ RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| String OIT| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_NUMBER_OF_DEPTH_BINS| RenderPipeline$Builder.withShaderDefine:(String;I)RenderPipeline$Builder;
+ String OIT_TRANSMITTANCE_TARGET_COUNT| RenderPipeline$Builder.withShaderDefine:(String;I)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| OIT_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet
+ OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.PROJECTION:BindGroupLayout;
+ RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| class ColorTargetState| BlendFunction.MAX:BlendFunction;| Optional.of:(Object;)Optional;| ColorTargetState."<init>":(Optional;I)V
+ RenderPipeline$Builder.withColorTargetState:(ColorTargetState;)RenderPipeline$Builder;| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL:CompareOp;| DepthStencilState."<init>":(CompareOp;Z)V| RenderPipeline$Builder.withDepthStencilState:(DepthStencilState;)RenderPipeline$Builder;
+ String OIT_ALPHA_ONLY| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_DEPTH_BOUNDS| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;
+ OIT_DEPTH_BOUNDS_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;
+ RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.PROJECTION:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.DEPTH_BOUNDS_SAMPLER:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;
+ String OIT_ALPHA_ONLY| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_TRANSMITTANCE| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| InvokeDynamic #74:get:()Supplier;
+ RenderPipeline$Builder.withColorTargetStates:(Supplier;)RenderPipeline$Builder;| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL:CompareOp;| DepthStencilState."<init>":(CompareOp;Z)V| RenderPipeline$Builder.withDepthStencilState:(DepthStencilState;)RenderPipeline$Builder;
+ RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| OIT_TRANSMITTANCE_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
-                renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                        ^
-  symbol:   method renderRightHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-  location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:121: error: cannot find symbol
-                renderer.renderLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                        ^
-  symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-  location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                            ^
-  symbol: method getHitPlayers()
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-3 errors
 2 warnings
-
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122778133.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122997834.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Compilation failed; see the compiler output below.
-  warning: unknown enum constant Level.FULL
-    reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
-  warning: unknown enum constant Level.FULL
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
-                  renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                          ^
-    symbol:   method renderRightHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-    location: variable renderer of type AvatarRenderer<?>
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:121: error: cannot find symbol
-                  renderer.renderLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                          ^
-    symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-    location: variable renderer of type AvatarRenderer<?>
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                          this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                              ^
-    symbol: method getHitPlayers()
-  Note: Some input files use or override a deprecated API.
-  Note: Recompile with -Xlint:deprecation for details.
-  Note: Some input files use unchecked or unsafe operations.
-  Note: Recompile with -Xlint:unchecked for details.
-  3 errors
-  2 warnings
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
-	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
-	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
-	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
-	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-warning: unknown enum constant Level.FULL
-  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
-warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
-                renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                        ^
-  symbol:   method renderRightHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-  location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:121: error: cannot find symbol
-                renderer.renderLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
-                        ^
-  symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
-  location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                            ^
-  symbol: method getHitPlayers()
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-3 errors
-2 warnings
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$0(JavaCompile.java:213)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:78)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:49)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:231)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:172)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:157)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:259)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:242)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:225)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:191)
-	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
-	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
-	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
-	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
-	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
-	at org.gradle.internal.Either$Right.fold(Either.java:176)
-	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
-	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
-	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 55 more
-
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -369,7 +51,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 50s
+BUILD SUCCESSFUL in 58s
 1 actionable task: 1 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 
-== job status: failure ==
+== job status: success ==
