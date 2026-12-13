@@ -25,7 +25,7 @@ public final class ParticleDefinitionLoader extends JsonDataManager<ParticleEffe
         var index=new HashMap<Identifier,ParticleEffectDefinition>();
         dataMap.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->{
             var old=index.putIfAbsent(e.getValue().getIdentifier(),e.getValue());
-            if(old!=null)throw new JsonParseException("Duplicate particle identifier: "+e.getValue().getIdentifier());
+            if(old!=null)com.tacz.guns.GunMod.LOGGER.warn("Duplicate particle identifier: {}, ignoring definition from {}",e.getValue().getIdentifier(),e.getKey());
         });
         identifiers=Map.copyOf(index);
     }
