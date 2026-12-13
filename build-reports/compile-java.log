@@ -1,4 +1,4 @@
-commit: 40f654f6a59cec8f1d6054fbc3e92c9a401224b2
+commit: 2dd53ac31493f0173c3e122d7a6bd2f7c0b5c948
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -14,25 +14,119 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.19.7
 
 > Task :compileJava
-API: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
-API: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
-API:fONbwoYnVb+9ZftfbeDhKd+t/3HP7108PbXqrtPfWJ+eWmJ9NewIUs3i2LiRDVmWSjRAfi0K35c/+hliUHmZsdsZNxBKt2h/HPam/ODqFf/nA01i039UjiN/TsWbkiv4F4s7Te3Pc0w8+SsvaQvk5afqm/2KvgYP+LEW909pz1P89r4qnWHVuBivy21wy/8v9vEyWrDSynvd6jKa9bLkBjf549f/uFGKbkvFyKsJDz8Fm6QksQJb8M/vuDHKa29uA0ZFgaIdX32OYVZ/k6cyu+Ewt3lBQjY4eo4gsAVgOTBPLvNFcIMeU74c6pj0VZtOsRruviE3i0SzEHz06tGy+CLZhOgRB5zDa3r4QiMHVLL00udW+BOyRzk6iLfnaVks25veH5D2sjRIfeekYG1NX23asknhK81f5rjgDaEpv5Peuy2iJz/5MneKWiy23CnzM4PBwtRf/FpBAT6sQcxD7rWTCMd6cR2H/+m9fV5fPSwcwjePW3Sq63PEu6YQYBUq7+jhsPQJtNxWlAb57idGozIAOn4X0HvyG0mF35ZdSGyOMrSGcLe6/bHWDNktBfwr+KUt5motehIXDU4g4SsZWUMMl3O+yI9VBHvBs0q82CHTGHJO9VOu14g6RBOR8Dhe6Bzv1Tms11tOebUVKG35vqWgGmtQuUvXmc82AmO0B8TqAohb8aUKQNXBYx0ml5+vbCNaRxrqSKcL00q/DN1nIre1/HUTpXxqtgFbNWN7ymbrnLK1VQTGUDqYzIVFf6KiREnybLl1ytU3cD5W9ydjxID2fHPvejS7e/MnHhnYKDduCLQ9JI52PO4CVxwbv5weyVymf73SfoGe+1jEesywOeb065uvx1lKJeAyVxtyYQXaHZw82pDb3K6NocMV2bMulnhEjjB9c9u9x2oel8mJd16MZV2p0dy2+8XWKZRnCzDPfkO0/x20jq70D5S1z0zxDwcRl8AkwP9Xwt+DBkqf6FCBCznubS1SMOryLxKLPNE/S5hUurXGiwrgA8rnJXAIhImnESh7XkHYhNtl7QbM/ZNIgsnIo+vBFcQciX7GVcOgyvCsHvf8C993m+B/wqNB4ZG1SDZWN5pdTh7aIK+W91QDnr9C8Cf2Sz78rusm9+W9d5JOfv7rmcT0dS7xn0gr/vLh2CvYQzqc4keOBbEhxfEGyQe8IzxRva/wtBH72IMKyWf5r0qlnKTq/9FC70xitVcgeRVr2LlsNtLuUMaPeYmIzykT+o6C/8DrqDqGTkFpgv1MGYRRc/VVgRsvdswTkqnihy916l6LI6DlKrLfsoTmxn1phAfbGxS1D9fU8dagJlYIvgkTle9hpMqc3xHao7tdgsinvXrc1Rji2S/gP1lCt1scSwzGTPjV6qILRJ2Ure7H834bzVL/7EbZc+OTs5JqNg70HOdq9qw/Dt8CS5Vs2GrV79TY2Q7tvrijtHjkFA9jcGVcEgAPahx+YtGAVc1u7bMJxDRgh/sJ9p+wLQElbr8n2EnNA2Jon19NElq/Fu14/bV/o+2zjbdZTU5MeCRm+s++l2bPPfnXMe3vNev6lPAfPO36uHDfeZMiKGF3T4I4J8EG5YWgna5/BWOVB/fi3xlj6NlymJp1BmcQHUtHhcQoY9RziUYTRPBKH2b65o7Az5w5ITAnrJgTKuaELeZMXzdTuTE6ly35K3HmTDwZwxLloF8TT5T9OJcZGsyVfwOAfBHQgLkAAA==
- class HashSet| HashSet."<init>":()V| STATIC_PIPELINES_TO_PRECOMPILE_INIT:Set;| class ConcurrentHashMap| ConcurrentHashMap."<init>":()V
- DYNAMIC_PIPELINES_CACHE:Map;| class RenderPipeline$Snippet| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;
- RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| GLOBALS_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| GLOBALS_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;
- BindGroupLayouts.PROJECTION:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.DYNAMIC_TRANSFORMS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.FOG:BindGroupLayout;
- RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| MATRICES_FOG_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| GLOBALS_SNIPPET:RenderPipeline$Snippet;
- RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| String OIT| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_NUMBER_OF_DEPTH_BINS| RenderPipeline$Builder.withShaderDefine:(String;I)RenderPipeline$Builder;
- String OIT_TRANSMITTANCE_TARGET_COUNT| RenderPipeline$Builder.withShaderDefine:(String;I)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| OIT_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet
- OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.PROJECTION:BindGroupLayout;
- RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| class ColorTargetState| BlendFunction.MAX:BlendFunction;| Optional.of:(Object;)Optional;| ColorTargetState."<init>":(Optional;I)V
- RenderPipeline$Builder.withColorTargetState:(ColorTargetState;)RenderPipeline$Builder;| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL:CompareOp;| DepthStencilState."<init>":(CompareOp;Z)V| RenderPipeline$Builder.withDepthStencilState:(DepthStencilState;)RenderPipeline$Builder;
- String OIT_ALPHA_ONLY| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_DEPTH_BOUNDS| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;
- OIT_DEPTH_BOUNDS_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;| BindGroupLayouts.GLOBALS:BindGroupLayout;
- RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.PROJECTION:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;| BindGroupLayouts.DEPTH_BOUNDS_SAMPLER:BindGroupLayout;| RenderPipeline$Builder.withBindGroupLayout:(BindGroupLayout;)RenderPipeline$Builder;
- String OIT_ALPHA_ONLY| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| String OIT_TRANSMITTANCE| RenderPipeline$Builder.withShaderDefine:(String;)RenderPipeline$Builder;| InvokeDynamic #74:get:()Supplier;
- RenderPipeline$Builder.withColorTargetStates:(Supplier;)RenderPipeline$Builder;| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL:CompareOp;| DepthStencilState."<init>":(CompareOp;Z)V| RenderPipeline$Builder.withDepthStencilState:(DepthStencilState;)RenderPipeline$Builder;
- RenderPipeline$Builder.buildSnippet:()RenderPipeline$Snippet;| OIT_TRANSMITTANCE_SNIPPET:RenderPipeline$Snippet;| class RenderPipeline$Snippet| OIT_SNIPPET:RenderPipeline$Snippet;| RenderPipeline.builder:([RenderPipeline$Snippet;)RenderPipeline$Builder;
+assets/minecraft/shaders/core/entity.vsh
+layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec2 UV0; layout(location = 3) in ivec2 UV1; layout(location = 4) in ivec2 UV2; layout(location = 5) in vec3 Normal;
+assets/minecraft/shaders/core/rendertype_lines.vsh
+layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec3 Normal; layout(location = 3) in float LineWidth;
+assets/minecraft/shaders/core/screentriangle.vsh
+
+assets/minecraft/shaders/core/text.vsh
+layout(location = 0) in vec3 Position; layout(location = 1) in vec4 Color; layout(location = 2) in vec2 UV0; layout(location = 3) in ivec2 UV2;
+assets/minecraft/shaders/include/animation_sprite.glsl
+assets/minecraft/shaders/include/chunksection.glsl
+assets/minecraft/shaders/include/dynamictransforms.glsl
+assets/minecraft/shaders/include/fog.glsl
+assets/minecraft/shaders/include/fullscreen_triangle.glsl
+assets/minecraft/shaders/include/globals.glsl
+assets/minecraft/shaders/include/light.glsl
+assets/minecraft/shaders/include/matrix.glsl
+assets/minecraft/shaders/include/oit.glsl
+assets/minecraft/shaders/include/oit_add_transmittance.glsl
+assets/minecraft/shaders/include/oit_common.glsl
+assets/minecraft/shaders/include/oit_depth_bounds.glsl
+assets/minecraft/shaders/include/oit_depth_sample.glsl
+assets/minecraft/shaders/include/oit_sample.glsl
+assets/minecraft/shaders/include/projection.glsl
+assets/minecraft/shaders/include/sample_lightmap.glsl
+assets/minecraft/shaders/include/terrainglobals.glsl
+assets/minecraft/shaders/include/texture_sampling.glsl
+public interface ParseContext extends PermissionSetSupplier,PermissionContextOwner {|  public abstract HolderGetter$Provider holderGetters();|  public abstract FeatureFlagSet enabledFeatures();|  public abstract <T extends Validatable> ValidationWrapper<T> getOrCreateValidationWrapper(Holder<T>, ContextKeySet) throws CommandSyntaxException;
+class ParseContext$Simple|class ParseContext$Simple|public interface SerializableArgument<T> {|  public abstract T parse(StringReader, ParseContext) throws CommandSyntaxException;
+  public abstract SerializableArgument$Type<? extends SerializableArgument<T>> type();|class SerializableArgument$ContextfulBrigadierWrapper|class SerializableArgument$BrigadierWrapper|class SerializableArgument$BrigadierWrapper
+class SerializableArgument$Type|public interface SerializableArgument$BrigadierWrapper<T> extends ArgumentType<T> {|  public abstract SerializableArgument<T> argument();|class SuggestionContext
+public class ParticleArgument implements SerializableArgument<ParticleOptions> {|holderGetters:()HolderGetter$Provider;|PARTICLE_TYPE:ResourceKey;|HolderGetter$Provider.lookupOrThrow:(ResourceKey;)HolderGetter;
+readParticleType:(StringReader;HolderGetter;)ParticleType;|VALUE_PARSER:TagParser;|readParticle:(TagParser;StringReader;ParticleType;HolderGetter$Provider;)ParticleOptions;|getOps:()DynamicOps;
+HolderGetter$Provider.createSerializationContext:(DynamicOps;)RegistryOps;|canRead:()Z|peek:()C|parseAsArgument:(StringReader;)Object;
+emptyMap:()Object;|codec:()MapCodec;|codec:()Codec;|parse:(DynamicOps;Object;)DataResult;
+ERROR_INVALID_OPTIONS:DynamicCommandExceptionType;|requireNonNull:(Object;)Object;|InvokeDynamic #1:apply:(DynamicCommandExceptionType;)Function;|getOrThrow:(Function;)Object;
+class ParticleOptions|class SuggestionContext|parse:(StringReader;ParseContext;)ParticleOptions;|class ParticleArgument
+"<init>":()V|INSTANCE:ParticleArgument;|INSTANCE:ParticleArgument;|singletonType:(SerializableArgument;)SerializableArgument$Type;
+TYPE:SerializableArgument$Type;|String angry_villager|String minecraft:angry_villager|String block{block_state:dirt}
+of:(Object;Object;Object;)List;|EXAMPLES:Collection;|class DynamicCommandExceptionType|InvokeDynamic #2:apply:()Function;
+"<init>":(Function;)V|ERROR_UNKNOWN_PARTICLE:DynamicCommandExceptionType;|class DynamicCommandExceptionType|InvokeDynamic #3:apply:()Function;
+"<init>":(Function;)V|ERROR_INVALID_OPTIONS:DynamicCommandExceptionType;|INSTANCE:NbtOps;|create:(DynamicOps;)TagParser;
+VALUE_PARSER:TagParser;|  public static final PermissionSet NO_PERMISSIONS;|  public static final PermissionSet ALL_PERMISSIONS;|  public abstract boolean hasPermission(Permission);
+InvokeDynamic #0:hasPermission:()PermissionSet;|NO_PERMISSIONS:PermissionSet;|InvokeDynamic #1:hasPermission:()PermissionSet;|ALL_PERMISSIONS:PermissionSet;
+withDefaultNamespace:(String;)Identifier;|withVertexShader:(Identifier;)RenderPipeline$Builder;|RGB32_FLOAT:GpuFormat;|POSITION_FORMAT:GpuFormat;
+RGBA8_UNORM:GpuFormat;|COLOR_FORMAT:GpuFormat;|RG32_FLOAT:GpuFormat;|UV0_FORMAT:GpuFormat;
+RG16_SINT:GpuFormat;|UV1_FORMAT:GpuFormat;|RG16_SINT:GpuFormat;|UV2_FORMAT:GpuFormat;
+RG32_FLOAT:GpuFormat;|UV3_FORMAT:GpuFormat;|RGBA8_SNORM:GpuFormat;|NORMAL_FORMAT:GpuFormat;
+R32_FLOAT:GpuFormat;|LINE_WIDTH_FORMAT:GpuFormat;|RGB32_SINT:GpuFormat;|CHUNK_POSITION_FORMAT:GpuFormat;
+R32_FLOAT:GpuFormat;|CHUNK_VISIBILITY_FORMAT:GpuFormat;|RG32_SINT:GpuFormat;|CHUNK_BUFFER_OFFSETS_FORMAT:GpuFormat;
+builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
+UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|BLOCK:VertexFormat;|builder:(I)VertexFormat$Builder;
+String ChunkPosition|CHUNK_POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String ChunkVisibility
+CHUNK_VISIBILITY_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String BufferStartOffsets|CHUNK_BUFFER_OFFSETS_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|CHUNK_DATA_INSTANCED:VertexFormat;|builder:(I)VertexFormat$Builder;
+String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
+COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV1|UV1_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
+NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|ENTITY:VertexFormat;
+builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
+UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV1|UV1_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String UV3|UV3_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
+NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|ENTITY_GLINT_SPECIAL:VertexFormat;
+builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String UV0|UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
+COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|PARTICLE:VertexFormat;|builder:(I)VertexFormat$Builder;
+String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;
+POSITION:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
+POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal|NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_NORMAL:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
+POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_LIGHTMAP:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
+POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX:VertexFormat;|builder:(I)VertexFormat$Builder;
+String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0
+UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color|COLOR_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;
+String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Color
+COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_TEX_LIGHTMAP:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position
+POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV2|UV2_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;
+POSITION_TEX_LIGHTMAP_COLOR:VertexFormat;|builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String UV0|UV0_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
+NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_TEX_COLOR_NORMAL:VertexFormat;
+builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String LineWidth
+LINE_WIDTH_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_LINE_WIDTH:VertexFormat;
+builder:(I)VertexFormat$Builder;|String Position|POSITION_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;
+String Color|COLOR_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String Normal
+NORMAL_FORMAT:GpuFormat;|VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|String LineWidth|LINE_WIDTH_FORMAT:GpuFormat;
+VertexFormat$Builder.addAttribute:(String;GpuFormat;)VertexFormat$Builder;|VertexFormat$Builder.build:()VertexFormat;|POSITION_COLOR_NORMAL_LINE_WIDTH:VertexFormat;|  public abstract MapCodec<T> codec();
+  public abstract StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();|public interface SerializableArgument$ContextFree<T> extends SerializableArgument<T> {|  public abstract T parse(StringReader) throws CommandSyntaxException;|parse:(StringReader;)Object;
+  public abstract SerializableArgument$Type<? extends SerializableArgument$ContextFree<T>> type();|class SerializableArgument$ContextFreeBrigadierWrapper|public final class SerializableArgument$ContextFreeBrigadierWrapper<T> extends Record implements SerializableArgument$BrigadierWrapper<T> {|argument:SerializableArgument$ContextFree;
+SerializableArgument$ContextFree.parse:(StringReader;)Object;|argument:SerializableArgument$ContextFree;|SerializableArgument$ContextFree.parse:(StringReader;)Object;|public final class SerializableArgument$ContextfulBrigadierWrapper<T> extends Record implements SerializableArgument$BrigadierWrapper<T> {
+grabParseContext:()ParseContext;|parse:(StringReader;Object;)Object;|class ParseContext|class ParseContext
+argument:SerializableArgument;|parse:(StringReader;ParseContext;)Object;|class UnsupportedOperationException|valueOf:(Object;)String;
+InvokeDynamic #0:makeConcatWithConstants:(String;)String;|"<init>":(String;)V|public final class SerializableArgument$Type<A extends SerializableArgument<?>> extends Record {|public class SerializableArgumentTypes {
+COMMAND_ARGUMENT_TYPE:Registry;|byNameCodec:()Codec;|InvokeDynamic #0:apply:()Function;|InvokeDynamic #1:apply:()Function;
+dispatch:(Function;Function;)Codec;|CODEC:Codec;|COMMAND_ARGUMENT_TYPE:ResourceKey;|registry:(ResourceKey;)StreamCodec;
+InvokeDynamic #0:apply:()Function;|InvokeDynamic #2:apply:()Function;|dispatch:(Function;Function;)StreamCodec;|STREAM_CODEC:StreamCodec;
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
@@ -41,7 +135,7 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 2 warnings
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122997834.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797123142509.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
@@ -51,7 +145,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 58s
+BUILD SUCCESSFUL in 42s
 1 actionable task: 1 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 
