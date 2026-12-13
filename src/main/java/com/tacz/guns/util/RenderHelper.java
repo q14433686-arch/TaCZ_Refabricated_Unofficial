@@ -54,7 +54,7 @@ public final class RenderHelper {
      * 26.2/26.1.2/1.21.11 全分支复现（1.21.1 上游无此问题）。</p>
      *
      * <p>根因是 vanilla 在 1.21.1 → 1.21.9 的渲染重构里给
-     * {@code AvatarRenderer#renderHand} 加了两行（1.21.11 反编译源码逐行确认，
+     * {@code AvatarRenderer#submitHand} 加了两行（1.21.11 反编译源码逐行确认，
      * 1.21.9/1.21.10/26.1.2 同样存在；26.2 合并 jar 的 {@code AvatarRenderer}
      * 常量池同样含这两个 ±0.1F 写入；1.21.1 的 {@code PlayerRenderer#renderArm}
      * 没有这两行，手臂是笔直渲染的）：</p>
@@ -103,7 +103,7 @@ public final class RenderHelper {
                 .getEntityRenderDispatcher().getRenderer(player);
         var skinTexture = player.getSkin().body().texturePath();
         // 【镜内裁手】高倍镜掩码就绪时，把手臂提交改走「镜内 discard」管线。
-        // 手臂的 RenderType 是 AvatarRenderer#renderHand 内部自己挑的
+        // 手臂的 RenderType 是 AvatarRenderer#submitHand 内部自己挑的
         // （entityTranslucent(skin)，字节码实读），无法在调用点直接换 ——
         // 用 collector 代理在提交穿过时原地替换。判定放在这里（submit task
         // 执行期）而不是 extract 期：掩码清单登记发生在瞄具提交内部，
@@ -115,10 +115,10 @@ public final class RenderHelper {
         FirstPersonAnimationCompat.beginDirectArmRender();
         try {
             if (hand == HumanoidArm.RIGHT) {
-                renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
                         player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
             } else {
-                renderer.renderLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
                         player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
             }
             // 【手臂对齐修复】中和 vanilla 1.21.9+ 的 zRot=±0.1，见本方法第 6 轮注释。
@@ -144,7 +144,7 @@ public final class RenderHelper {
     }
 
     /**
-     * 中和 vanilla 1.21.9+ {@code AvatarRenderer#renderHand} 写入的
+     * 中和 vanilla 1.21.9+ {@code AvatarRenderer#submitHand} 写入的
      * {@code leftArm.zRot = -0.1F} / {@code rightArm.zRot = 0.1F}，
      * 把第一人称手臂精确还原成 1.21.1 的笔直姿态（TACZ 枪模的手部定位是按该姿态
      * authored 的）。必须在<b>每次</b> vanilla 手部调用之后、flush 之前执行，
@@ -162,7 +162,7 @@ public final class RenderHelper {
      * 【镜内裁手】给手臂提交套上「镜内 discard」的 collector 代理。
      *
      * <h2>为什么是代理而不是复刻提交</h2>
-     * {@code AvatarRenderer#renderHand} 内部除了那一句 submitModelPart，
+     * {@code AvatarRenderer#submitHand} 内部除了那一句 submitModelPart，
      * 还有 resetPose/袖层可见性/手臂显隐一串模型状态整备（字节码实读）——
      * 复刻提交就得复刻这些 vanilla 内部逻辑，版本一动就烂。代理让 vanilla
      * 逻辑原样跑完，只在提交穿过时换掉 RenderType。

@@ -74,8 +74,9 @@ public abstract class LevelRendererWorldPassMixin {
             at = @At("RETURN")
     )
     private void tacz$worldPolyMeshAfterSolid(ChunkSectionsToRender chunkSectionsToRender,
+                                              ChunkSectionsToRender.ImprovedFogTextures fogTextures,
                                               FeatureRenderDispatcher.PreparedFrame featureFrame,
-                                              RenderPass renderPass,
+                                              RenderPass renderPass, boolean improvedFog,
                                               CallbackInfo ci) {
         PolyMeshGpuRenderer.renderWorldAfterSolid(renderPass);
     }

@@ -10,7 +10,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
@@ -191,11 +192,12 @@ public class ProjectileExplosion extends ServerExplosion {
             float multiplier = this.power * radius / 500;
             // 启用击退效果
             if (AmmoConfig.EXPLOSIVE_AMMO_KNOCK_BACK.get() && this.knockback) {
-                entity.setDeltaMovement(entity.getDeltaMovement().add(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                if (entity instanceof Player player) {
-                    if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                    }
+                Vec3 impulse = new Vec3(deltaX, deltaY, deltaZ).scale(damage * multiplier);
+                entity.setDeltaMovement(entity.getDeltaMovement().add(impulse));
+                // 26.4 sends player motion separately from the explosion visuals.
+                if (entity instanceof ServerPlayer player && !player.isSpectator()
+                        && (!player.isCreative() || !player.getAbilities().flying)) {
+                    player.connection.send(new ClientboundAddEntityMotionPacket(player.getId(), impulse));
                 }
             }
         }
