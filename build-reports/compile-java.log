@@ -1,4 +1,4 @@
-commit: 4c1d663b3c951aaf9ed18865988185e69672f3a2
+commit: e0eb683675997b21ec47652fb58e70f8aa035f7e
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -17,308 +17,49 @@ Fabric Loom: 1.19.7
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/command/RootCommand.java:14: error: cannot find symbol
+                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS));
+                                                         ^
+  symbol:   variable LEVEL_MODERATORS
+  location: class Commands
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
+1 error
 2 warnings
 
-> Task :processResources
-> Task :classes
-> Task :compileGametestJava
-> Task :generateLog4jConfig
-> Task :generateDLIConfig
-> Task :configureLaunch
-> Task :processGametestResources
-> Task :gametestClasses
-
-> Task :runGameTest
-[00:59:15] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.4 with Fabric Loader 0.20.1
-[00:59:15] [main/INFO] (FabricLoader/Mappings) Mappings not present!
-[00:59:15] [main/WARN] (FabricLoader/Resolution) Warnings were found!
- - Mod 'Forge Config API Port' (forgeconfigapiport) 26.4.2 recommends any version of modmenu, which is missing!
-	 - You should install any version of modmenu for the optimal experience.
-[00:59:15] [main/INFO] (FabricLoader) Loading 49 mods:
-	- fabric-advancement-api-v1 1.0.11+766e951b72
-	- fabric-api 0.169.3+26.4
-	- fabric-api-base 2.1.2+59cb0b3b72
-	- fabric-api-lookup-api-v1 2.0.31+24b2efa972
-	- fabric-biome-api-v1 20.2.8+2519ef3672
-	- fabric-block-api-v1 3.2.0+766e951b72
-	- fabric-block-getter-api-v2 2.0.15+42ae23a172
-	- fabric-command-api-v2 4.0.4+0d7d78ed72
-	- fabric-content-registries-v0 16.0.1+10acde1b72
-	- fabric-convention-tags-v2 4.12.4+f30078ad72
-	- fabric-crash-report-info-v1 1.0.11+24b2efa972
-	- fabric-creative-tab-api-v1 5.0.32+766e951b72
-	- fabric-data-attachment-api-v1 2.2.52+69b0445972
-	- fabric-data-generation-api-v1 28.0.14+a287670172
-	- fabric-debug-api-v1 1.0.12+dc58e40672
-	- fabric-dimensions-v1 5.1.29+766e951b72
-	- fabric-entity-events-v1 6.0.11+766e951b72
-	- fabric-events-interaction-v0 5.3.22+766e951b72
-	- fabric-game-rule-api-v1 5.0.4+a287670172
-	- fabric-gametest-api-v1 4.0.53+24b2efa972
-	- fabric-item-api-v1 15.0.6+766e951b72
-	- fabric-lifecycle-events-v1 4.1.15+766e951b72
-	- fabric-loot-api-v3 4.0.19+766e951b72
-	- fabric-menu-api-v1 2.0.47+a287670172
-	- fabric-message-api-v1 7.1.4+766e951b72
-	- fabric-mod-protocol-api-v1 1.0.5+7459749272
-	- fabric-networking-api-v1 6.4.9+baf6b6fc72
-	- fabric-object-builder-api-v1 25.0.17+766e951b72
-	- fabric-particles-v1 5.0.41+766e951b72
-	- fabric-permission-api-v1 2.0.6+25a25de172
-	- fabric-recipe-api-v1 10.0.24+766e951b72
-	- fabric-registry-sync-v0 8.1.13+e21f894972
-	- fabric-rendering-fluids-v1 7.0.2+9745379772
-	- fabric-resource-conditions-api-v1 7.0.3+a287670172
-	- fabric-resource-loader-v0 3.3.36+4fc5413f72
-	- fabric-resource-loader-v1 3.1.8+3a27814372
-	- fabric-serialization-api-v1 2.0.13+c31dc04672
-	- fabric-tag-api-v1 2.1.20+24b2efa972
-	- fabric-transfer-api-v1 8.0.40+e9f5732772
-	- fabric-transitive-access-wideners-v1 9.0.8+fae1020b72
-	- fabricloader 0.20.1
-	- forgeconfigapiport 26.4.2
-	   |-- com_electronwill_night-config_core 3.9.0
-	   \-- com_electronwill_night-config_toml 3.9.0
-	- java 25
-	- minecraft 26.4
-	- mixinextras 0.5.5
-	- tacz 1.2.0+fabric.26.4.R1
-	- tacz_port_test 1.0.0
-[00:59:15] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
-[00:59:15] [main/INFO] (tacz) [TACZ Scope] Iris compat mixin config loaded: package=com.tacz.guns.mixin.client.iris, irisLoaded=false
-[00:59:15] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[00:59:21] [main/WARN] (CommonConfig) Configuration file ./config/forgeconfigapiport.toml is not correct. Correcting
-[00:59:21] [main/INFO] (CommonConfig) Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
-[00:59:21] [main/INFO] (CommonConfig) Incorrect key [disableConfigWatcher] was corrected from null to false
-[00:59:21] [main/INFO] (CommonConfig) Incorrect key [logUntranslatedConfigurationWarnings] was corrected from null to true
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:melee_cool_down for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:reload_state for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:aiming_progress for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:draw_cool_down for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:is_aiming for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:sprint_time for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:is_bolting for minecraft:living_entity
-[00:59:21] [main/INFO] (tacz) Registered synced data key tacz:throwable_using for minecraft:living_entity
-[00:59:21] [main/INFO] (lrtactical) LRTactical (unofficial 26.2 port) initialized
-[00:59:21] [main/INFO] (tacz) [TACZ Recipe Sync] Opted 22 vanilla recipe serializer(s) into Fabric recipe sync (so dedicated servers without JEI still send vanilla-type recipes to client JEI).
-[00:59:22] [main/ERROR] (Minecraft) Failed to load properties from file: server.properties
-
-java.nio.file.NoSuchFileException: server.properties
-	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
-	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
-	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
-	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
-	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
-	at java.base/java.nio.file.Files.newByteChannel(Files.java:357)
-	at java.base/java.nio.file.Files.newByteChannel(Files.java:399)
-	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:371)
-	at java.base/java.nio.file.Files.newInputStream(Files.java:154)
-	at knot//net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:62)
-	at knot//net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:161)
-	at knot//net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12)
-	at knot//net.minecraft.server.Main.main(Main.java:118)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[00:59:22] [main/WARN] (Minecraft) Failed to load eula.txt
-[00:59:22] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
-[00:59:22] [main/INFO] (FabricGameTestRunner) Starting test server
-[00:59:22] [main/INFO] (tacz) Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz/tacz_default_gun
-[00:59:22] [main/INFO] (tacz) Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz
-[00:59:22] [main/INFO] (tacz) Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/gameTest/tacz
-[00:59:24] [main/WARN] (Minecraft) Failed to load vanilla datapack, bit oops
-
-java.util.concurrent.ExecutionException: java.lang.UnsupportedOperationException: Unsupported predicate: com.tacz.guns.command.RootCommand$$Lambda/0x000000001d1fe3e8@40974e0e, use vanilla's PermissionProviderCheck or fabric's PermissionPredicates instead
-	at java.base/java.util.concurrent.CompletableFuture.wrapInExecutionException(CompletableFuture.java:345)
-	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:440)
-	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2094)
-	at knot//net.minecraft.gametest.framework.GameTestServer.create(GameTestServer.java:145)
-	at knot//net.fabricmc.fabric.impl.gametest.FabricGameTestRunner.lambda$runHeadlessServer$0(FabricGameTestRunner.java:61)
-	at knot//net.minecraft.server.MinecraftServer.spin(MinecraftServer.java:319)
-	at knot//net.fabricmc.fabric.impl.gametest.FabricGameTestRunner.runHeadlessServer(FabricGameTestRunner.java:61)
-	at knot//net.minecraft.server.Main.handler$zmn000$fabric-gametest-api-v1$main(Main.java:1543)
-	at knot//net.minecraft.server.Main.main(Main.java:173)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-Caused by: java.lang.UnsupportedOperationException: Unsupported predicate: com.tacz.guns.command.RootCommand$$Lambda/0x000000001d1fe3e8@40974e0e, use vanilla's PermissionProviderCheck or fabric's PermissionPredicates instead
-	at knot//net.minecraft.commands.CommandBox.convertNodePermissionCheck(CommandBox.java:64)
-	at knot//net.minecraft.commands.CommandBox.fabric$convertNodePermissionCheck$fabric-command-api-v2_$md$6df521$0(CommandBox.java)
-	at knot//net.fabricmc.fabric.mixin.command.CommandBoxAccessor.fabric$convertNodePermissionCheck(CommandBoxAccessor.java)
-	at knot//com.mojang.brigadier.builder.ArgumentBuilder.handler$zbj000$fabric-command-api-v2$validateRequirement(ArgumentBuilder.java:538)
-	at knot//com.mojang.brigadier.builder.ArgumentBuilder.requires(ArgumentBuilder.java)
-	at knot//com.tacz.guns.command.RootCommand.register(RootCommand.java:15)
-	at knot//com.tacz.guns.init.CommandRegistry.lambda$onServerStaring$0(CommandRegistry.java:9)
-	at knot//net.minecraft.commands.Commands.handler$zbk000$fabric-command-api-v2$fabric_addCommands(Commands.java:554)
-	at knot//net.minecraft.commands.Commands.registerVanillaCommands(Commands.java:302)
-	at knot//net.minecraft.commands.Commands.lambda$createVanilla$0(Commands.java:178)
-	at knot//net.minecraft.commands.Commands.<init>(Commands.java:171)
-	at knot//net.minecraft.commands.Commands.createVanilla(Commands.java:178)
-	at knot//net.minecraft.server.ReloadableServerResources.<init>(ReloadableServerResources.java:45)
-	at knot//net.minecraft.server.ReloadableServerResources.lambda$loadResources$2(ReloadableServerResources.java:89)
-	at java.base/java.util.concurrent.CompletableFuture$UniCompose.tryFire(CompletableFuture.java:1171)
-	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:531)
-	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1794)
-	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1781)
-	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
-	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
-	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
-	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
-
-> Task :runGameTest FAILED
-> Task :downloadAssets
-> Task :configureClientLaunch
-> Task :deleteGameTestRunDir UP-TO-DATE
-> Task :installClientSmokeConfig
-
-> Task :runClientGameTest
-Mesa: []
-[00:59:28] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.4 with Fabric Loader 0.20.1
-[00:59:28] [main/INFO] (FabricLoader/Mappings) Mappings not present!
-[00:59:28] [main/WARN] (FabricLoader/Resolution) Warnings were found!
- - Mod 'Forge Config API Port' (forgeconfigapiport) 26.4.2 recommends any version of modmenu, which is missing!
-	 - You should install any version of modmenu for the optimal experience.
-[00:59:28] [main/INFO] (FabricLoader) Loading 57 mods:
-	- fabric-advancement-api-v1 1.0.11+766e951b72
-	- fabric-api 0.169.3+26.4
-	- fabric-api-base 2.1.2+59cb0b3b72
-	- fabric-api-lookup-api-v1 2.0.31+24b2efa972
-	- fabric-biome-api-v1 20.2.8+2519ef3672
-	- fabric-block-api-v1 3.2.0+766e951b72
-	- fabric-block-getter-api-v2 2.0.15+42ae23a172
-	- fabric-client-gametest-api-v1 6.0.25+fae1020b72
-	- fabric-command-api-v2 4.0.4+0d7d78ed72
-	- fabric-content-registries-v0 16.0.1+10acde1b72
-	- fabric-convention-tags-v2 4.12.4+f30078ad72
-	- fabric-crash-report-info-v1 1.0.11+24b2efa972
-	- fabric-creative-tab-api-v1 5.0.32+766e951b72
-	- fabric-data-attachment-api-v1 2.2.52+69b0445972
-	- fabric-data-generation-api-v1 28.0.14+a287670172
-	- fabric-debug-api-v1 1.0.12+dc58e40672
-	- fabric-dimensions-v1 5.1.29+766e951b72
-	- fabric-entity-events-v1 6.0.11+766e951b72
-	- fabric-events-interaction-v0 5.3.22+766e951b72
-	- fabric-game-rule-api-v1 5.0.4+a287670172
-	- fabric-gametest-api-v1 4.0.53+24b2efa972
-	- fabric-item-api-v1 15.0.6+766e951b72
-	- fabric-key-mapping-api-v1 2.1.4+4382210272
-	- fabric-lifecycle-events-v1 4.1.15+766e951b72
-	- fabric-loot-api-v3 4.0.19+766e951b72
-	- fabric-menu-api-v1 2.0.47+a287670172
-	- fabric-message-api-v1 7.1.4+766e951b72
-	- fabric-mod-protocol-api-v1 1.0.5+7459749272
-	- fabric-model-loading-api-v1 8.1.3+676b821d72
-	- fabric-networking-api-v1 6.4.9+baf6b6fc72
-	- fabric-object-builder-api-v1 25.0.17+766e951b72
-	- fabric-particles-v1 5.0.41+766e951b72
-	- fabric-permission-api-v1 2.0.6+25a25de172
-	- fabric-recipe-api-v1 10.0.24+766e951b72
-	- fabric-registry-sync-v0 8.1.13+e21f894972
-	- fabric-renderer-api-v1 18.0.2+8eb8180072
-	- fabric-renderer-indigo 10.0.2+7677376772
-	- fabric-rendering-fluids-v1 7.0.2+9745379772
-	- fabric-rendering-v1 30.0.3+766e951b72
-	- fabric-resource-conditions-api-v1 7.0.3+a287670172
-	- fabric-resource-loader-v0 3.3.36+4fc5413f72
-	- fabric-resource-loader-v1 3.1.8+3a27814372
-	- fabric-screen-api-v1 6.0.8+766e951b72
-	- fabric-serialization-api-v1 2.0.13+c31dc04672
-	- fabric-sound-api-v1 2.0.11+24b2efa972
-	- fabric-tag-api-v1 2.1.20+24b2efa972
-	- fabric-transfer-api-v1 8.0.40+e9f5732772
-	- fabric-transitive-access-wideners-v1 9.0.8+fae1020b72
-	- fabricloader 0.20.1
-	- forgeconfigapiport 26.4.2
-	   |-- com_electronwill_night-config_core 3.9.0
-	   \-- com_electronwill_night-config_toml 3.9.0
-	- java 25
-	- minecraft 26.4
-	- mixinextras 0.5.5
-	- tacz 1.2.0+fabric.26.4.R1
-	- tacz_port_test 1.0.0
-[00:59:28] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[00:59:28] [main/INFO] (tacz) [TACZ Scope] Iris compat mixin config loaded: package=com.tacz.guns.mixin.client.iris, irisLoaded=false
-[00:59:28] [main/INFO] (tacz) [TACZ Scope] Iris compat mixin decision: apply=false, firstMixin=com.tacz.guns.mixin.client.iris.IrisShaderCreatorMixin, firstTarget=net.irisshaders.iris.pipeline.programs.ShaderCreator
-[00:59:30] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[00:59:30] [Datafixer Bootstrap #0/INFO] (Minecraft) 312 Datafixer optimizations took 409 milliseconds
-[00:59:35] [Render thread/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
-[00:59:35] [Render thread/INFO] (Minecraft) Setting user: Player0
-[00:59:35] [Render thread/WARN] (CommonConfig) Configuration file /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/run/clientGameTest/config/forgeconfigapiport.toml is not correct. Correcting
-[00:59:35] [Render thread/INFO] (CommonConfig) Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
-[00:59:35] [Render thread/INFO] (CommonConfig) Incorrect key [disableConfigWatcher] was corrected from null to false
-[00:59:35] [Render thread/INFO] (CommonConfig) Incorrect key [logUntranslatedConfigurationWarnings] was corrected from null to true
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:melee_cool_down for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:reload_state for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:aiming_progress for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:draw_cool_down for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:is_aiming for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:sprint_time for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:is_bolting for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (tacz) Registered synced data key tacz:throwable_using for minecraft:living_entity
-[00:59:36] [Render thread/INFO] (lrtactical) LRTactical (unofficial 26.2 port) initialized
-[00:59:36] [Render thread/INFO] (tacz) [TACZ Recipe Sync] Opted 22 vanilla recipe serializer(s) into Fabric recipe sync (so dedicated servers without JEI still send vanilla-type recipes to client JEI).
-[00:59:36] [Render thread/INFO] (tacz) [TACZ] Registering FeatureRenderers for 26.2...
-[00:59:36] [Render thread/INFO] (tacz) [TACZ] FeatureRenderers registered.
-[00:59:36] [Render thread/INFO] (TacZMeshLoader) [TacZMeshLoader] Registered TACZ gun model type: mesh
-[00:59:36] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[00:59:36] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[00:59:36] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
-[00:59:36] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App name: Minecraft
-[00:59:36] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App version: 26.4
-[00:59:36] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App ID: com.mojang.minecraft
-[00:59:36] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
-[00:59:36] [Render thread/ERROR] (Minecraft) Failed to create backend Vulkan
-
-com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
-	at knot//com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:77)
-	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:522)
-	at knot//net.minecraft.client.main.Main.main(Main.java:278)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[00:59:41] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
-
-com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
-	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:85)
-	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
-	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
-	at knot//net.minecraft.client.main.Main.main(Main.java:278)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-Requesting stop of task ':runClientGameTest' as it has exceeded its configured timeout of 7m.
-
-> Task :runClientGameTest FAILED
-> Task :stopSmokeDisplay
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797123515920.json
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797124050193.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
-FAILURE: Build completed with 2 failures.
+FAILURE: Build failed with an exception.
 
-1: Task failed with an exception.
------------
 * What went wrong:
-Execution failed for task ':runGameTest' (registered by plugin 'fabric-loom').
-> Process 'command '/usr/lib/jvm/temurin-25-jdk-amd64/bin/java'' finished with non-zero exit value 255
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  warning: unknown enum constant Level.FULL
+    reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+  warning: unknown enum constant Level.FULL
+  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/command/RootCommand.java:14: error: cannot find symbol
+                  .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS));
+                                                           ^
+    symbol:   variable LEVEL_MODERATORS
+    location: class Commands
+  Note: Some input files use or override a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use unchecked or unsafe operations.
+  Note: Recompile with -Xlint:unchecked for details.
+  1 error
+  2 warnings
 
 * Try:
-> Run with --info or --debug option to get more log output.
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runGameTest' (registered by plugin 'fabric-loom').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -345,11 +86,42 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runGame
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
-	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
-	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+warning: unknown enum constant Level.FULL
+  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+warning: unknown enum constant Level.FULL
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/command/RootCommand.java:14: error: cannot find symbol
+                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS));
+                                                         ^
+  symbol:   variable LEVEL_MODERATORS
+  location: class Commands
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+2 warnings
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$0(JavaCompile.java:213)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:78)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:52)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
@@ -357,35 +129,14 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runGame
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/lib/jvm/temurin-25-jdk-amd64/bin/java'' finished with non-zero exit value 255
-	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:485)
-	at org.gradle.process.internal.DefaultJavaExecAction.execute(DefaultJavaExecAction.java:59)
-	at org.gradle.api.tasks.JavaExec.exec(JavaExec.java:182)
-	at net.fabricmc.loom.task.AbstractRunTask.execInternal(AbstractRunTask.java:283)
-	at net.fabricmc.loom.task.AbstractRunTask.exec(AbstractRunTask.java:254)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:49)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:231)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:172)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:157)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
@@ -457,7 +208,7 @@ Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:85)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
@@ -483,160 +234,8 @@ Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 55 more
+	... 25 more
 
-==============================================================================
-
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':runClientGameTest' (registered by plugin 'fabric-loom').
-> Timeout has been exceeded
-
-* Try:
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runClientGameTest' (registered by plugin 'fabric-loom').
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:231)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
-	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
-	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
-	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
-	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
-	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
-	at java.base/java.lang.Thread.run(Thread.java:1474)
-Caused by: org.gradle.api.GradleException: Timeout has been exceeded
-	at org.gradle.internal.execution.steps.TimeoutStep.executeWithTimeout(TimeoutStep.java:69)
-	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:53)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
-	at org.gradle.internal.Either$Right.fold(Either.java:176)
-	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
-	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
-	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
-	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:85)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
-	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
-	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
-	... 55 more
-
-==============================================================================
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -644,7 +243,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 7m 57s
-12 actionable tasks: 11 executed, 1 up-to-date
+BUILD FAILED in 50s
+1 actionable task: 1 executed
 
 == job status: failure ==
