@@ -1,4 +1,4 @@
-commit: 1eea1a8c7557a3c8fc8eeeeeb28aa36a38856126
+commit: 9c651da2d487c4cb242fce33d275a86e069f226e
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
@@ -16,94 +16,76 @@ Fabric Loom: 1.19.7
 > Task :compileJava
 Compiled from "ParseContext.java"
 public interface ParseContext extends PermissionSetSupplier,PermissionContextOwner {
+  public abstract HolderGetter$Provider holderGetters();
   public static ParseContext of(CommandSourceStack);
   public static ParseContext of(ServerPlayer);
-  public void extract(DeltaTracker, boolean);
-  final Function<OitStage, RenderPipeline> pipelineProvider;
-  final Map<String, RenderSetup$TextureBinding> textures;
-  private RenderSetup(Function<OitStage, RenderPipeline>, Map<String, RenderSetup$TextureBinding>, boolean, boolean, LayeringTransform, TextureTransform, RenderSetup$OutlineProperty, String, boolean, boolean, boolean);
-final class RenderSetup$TextureBinding extends Record {
-  RenderSetup$TextureBinding(Identifier, Supplier<GpuSampler>);
-  public Identifier location();
-  private static RenderPipeline lambda$lines$0(RenderPipelines$LinesParameters);
-  private static void lambda$lines$1(RenderPipelines$LinesParameters, RenderPipeline$Builder);
-  private static RenderPipeline lambda$text$0(RenderPipelines$TextParameters);
-  private static void lambda$text$1(RenderPipelines$TextParameters, RenderPipeline$Builder);
-  private static RenderPipeline lambda$entityShadow$0(OitStage);
-  private static void lambda$entityShadow$1(RenderPipeline$Builder);
-  private static RenderPipeline lambda$entity$0(RenderPipelines$EntityParameters);
-  private static void lambda$entity$3(RenderPipelines$EntityParameters, RenderPipeline$Builder);
-  private static void lambda$entity$2(RenderPipelines$EntityParameters, RenderPipeline$Builder);
-  private static void lambda$entity$1(RenderPipelines$EntityParameters, RenderPipeline$Builder);
-  public static final String POSITION_SEMANTIC_NAME;
-  public static final String CHUNK_POSITION_SEMANTIC_NAME;
-  private static final GpuFormat POSITION_FORMAT;
-  private static final GpuFormat CHUNK_POSITION_FORMAT;
-  public static final VertexFormat POSITION_COLOR;
-  public static final VertexFormat POSITION_COLOR_NORMAL;
-  public static final VertexFormat POSITION_COLOR_LIGHTMAP;
-  public static final VertexFormat POSITION_TEX;
-  public static final VertexFormat POSITION_TEX_COLOR;
-  public static final VertexFormat POSITION_COLOR_TEX_LIGHTMAP;
-  public static final VertexFormat POSITION_TEX_LIGHTMAP_COLOR;
-  public static final VertexFormat POSITION_TEX_COLOR_NORMAL;
-  public static final VertexFormat POSITION_COLOR_LINE_WIDTH;
-  public static final VertexFormat POSITION_COLOR_NORMAL_LINE_WIDTH;
-  protected final void extractWidgetRenderState(GuiGraphicsExtractor);
-  protected abstract void extractContents(GuiGraphicsExtractor);
-  protected abstract void extractWidgetRenderState(GuiGraphicsExtractor);
- class IllegalArgumentException| InvokeDynamic #18| IllegalArgumentException."<init>"| Consumer.accept| 1.$SwitchMap$net$minecraft$client$renderer$oit$OitStage| OitStage.ordinal| 1 to 3
- OIT_DEPTH_BOUNDS_SNIPPET| withSnippet| OIT_TRANSMITTANCE_SNIPPET| withSnippet| OIT_ACCUMULATE_SNIPPET| withSnippet| Consumer.accept
- Consumer.accept| Consumer.accept| Consumer.accept| OitStage.name| Locale.ROOT| String.toLowerCase| InvokeDynamic #19
- String| InvokeDynamic #20| String| InvokeDynamic #21| withLocation| build| finishDynamicPipeline
- finishDynamicPipeline| finishDynamicPipeline| class RenderPipeline$Snippet| MATRICES_FOG_SNIPPET| RenderPipeline.builder| String rendertype_lines| withVertexShader
- String rendertype_lines| withFragmentShader| withCull| DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH| withVertexBinding| PrimitiveTopology.LINES| withPrimitiveTopology
- LinesParameters.variant| LineRenderPipelineVariant.name| InvokeDynamic #50| LinesParameters.variant| LineRenderPipelineVariant.supportsOit| LinesParameters.oitStage| InvokeDynamic #51
- finishDynamicPipeline| LinesParameters.variant| LineRenderPipelineVariant.nonOitColorTargetState| withColorTargetState| LinesParameters.variant| LineRenderPipelineVariant.nonOitDepthStencilState| withDepthStencilState
- class RenderPipeline$Snippet| GLOBALS_SNIPPET| RenderPipeline.builder| BindGroupLayouts.PROJECTION| withBindGroupLayout| BindGroupLayouts.DYNAMIC_TRANSFORMS| withBindGroupLayout
- BindGroupLayouts.SAMPLER0| withBindGroupLayout| String text| withVertexShader| String text| withFragmentShader| PrimitiveTopology.QUADS
- withPrimitiveTopology| TextParameters.variant| TextRenderPipelineVariant.affectedByFogAndLight| BindGroupLayouts.FOG| withBindGroupLayout| BindGroupLayouts.SAMPLER2| withBindGroupLayout
- DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR| withVertexBinding| String AFFECTED_BY_FOG_AND_LIGHT| withShaderDefine| DefaultVertexFormat.POSITION_TEX_COLOR| withVertexBinding| TextParameters.variant
- TextRenderPipelineVariant.isGrayscale| String IS_GRAYSCALE| withShaderDefine| TextParameters.variant| TextRenderPipelineVariant.name| Locale.ROOT| String.toLowerCase
- InvokeDynamic #56| TextParameters.variant| TextRenderPipelineVariant.supportsOit| TextParameters.oitStage| InvokeDynamic #57| finishDynamicPipeline| class ColorTargetState
- BlendFunction.TRANSLUCENT| ColorTargetState."<init>"| withColorTargetState| TextParameters.variant| TextRenderPipelineVariant.hasPolygonOffset| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL
- float 10.0f| DepthStencilState."<init>"| withDepthStencilState| TextParameters.variant| TextRenderPipelineVariant.affectedByFogAndLight| DepthStencilState.DEFAULT| withDepthStencilState
- Optional.empty| withDepthStencilState| class RenderPipeline$Snippet| MATRICES_FOG_SNIPPET| RenderPipeline.builder| String rendertype_entity_shadow| withVertexShader
- String rendertype_entity_shadow| withFragmentShader| BindGroupLayouts.SAMPLER0| withBindGroupLayout| DefaultVertexFormat.ENTITY| withVertexBinding| PrimitiveTopology.QUADS
- withPrimitiveTopology| class DepthStencilState| CompareOp.GREATER_THAN_OR_EQUAL| DepthStencilState."<init>"| withDepthStencilState| String entity_shadow| InvokeDynamic #63
- finishDynamicPipeline| class ColorTargetState| BlendFunction.TRANSLUCENT| ColorTargetState."<init>"| withColorTargetState| class RenderPipeline$Snippet| GLOBALS_SNIPPET
- RenderPipeline.builder| BindGroupLayouts.PROJECTION| withBindGroupLayout| BindGroupLayouts.DYNAMIC_TRANSFORMS| withBindGroupLayout| BindGroupLayouts.FOG| withBindGroupLayout
- String entity| withVertexShader| String entity| withFragmentShader| DefaultVertexFormat.ENTITY| withVertexBinding| PrimitiveTopology.QUADS
- withPrimitiveTopology| BindGroupLayouts.SAMPLER0| withBindGroupLayout| 1.$SwitchMap$net$minecraft$client$renderer$pipeline$variant$EntityRenderPipelineVariant$Lighting| EntityParameters.variant| EntityRenderPipelineVariant.lighting| EntityRenderPipelineVariant$Lighting.ordinal
- 1 to 3| String NO_CARDINAL_LIGHTING| withShaderDefine| BindGroupLayouts.LIGHTING| withBindGroupLayout| BindGroupLayouts.LIGHTING| withBindGroupLayout
- String PER_FACE_LIGHTING| withShaderDefine| EntityParameters.variant| EntityRenderPipelineVariant.hasAlphaCutout| String ALPHA_CUTOUT| float 0.1f| withShaderDefine
- EntityParameters.variant| EntityRenderPipelineVariant.hasBackFaceCulling| withCull| EntityParameters.variant| EntityRenderPipelineVariant.hasGlint| GLINT_SNIPPET| withSnippet
- EntityParameters.variant| EntityRenderPipelineVariant.applyTextureMatrix| String APPLY_TEXTURE_MATRIX| withShaderDefine| EntityParameters.variant| EntityRenderPipelineVariant.dissolve| String DISSOLVE
- withShaderDefine| BindGroupLayouts.DISSOLVE_MASK_SAMPLER| withBindGroupLayout| EntityParameters.variant| EntityRenderPipelineVariant.name| InvokeDynamic #64| EntityParameters.variant
- EntityRenderPipelineVariant.supportsOit| EntityParameters.oitStage| InvokeDynamic #65| InvokeDynamic #66| InvokeDynamic #67| finishDynamicPipeline| EntityParameters.variant
- EntityRenderPipelineVariant.hasOverlay| BindGroupLayouts.SAMPLER1| withBindGroupLayout| String NO_OVERLAY| withShaderDefine| EntityParameters.variant| EntityRenderPipelineVariant.isEmissive
- String EMISSIVE| withShaderDefine| BindGroupLayouts.SAMPLER2| withBindGroupLayout| EntityParameters.variant| EntityRenderPipelineVariant.additive| String OIT_ADDITIVE
- withShaderDefine| EntityParameters.variant| EntityRenderPipelineVariant.nonOitColorTargetState| withColorTargetState| EntityParameters.variant| EntityRenderPipelineVariant.nonOitDepthStencilState| withDepthStencilState
- ParseContext.holderGetters| Registries.PARTICLE_TYPE| HolderGetter$Provider.lookupOrThrow| readParticleType| VALUE_PARSER| readParticle
+  private static HumanoidModel$ArmPose getArmPose(Avatar, HumanoidArm);
+  private static HumanoidModel$ArmPose getArmPose(Avatar, ItemStack, InteractionHand);
+  public void submitRightHand(PoseStack, SubmitNodeCollector, int, Identifier, boolean);
+  public void submitLeftHand(PoseStack, SubmitNodeCollector, int, Identifier, boolean);
+  private void submitHand(PoseStack, SubmitNodeCollector, int, Identifier, ModelPart, boolean);
+Error: class not found: ItemInHandRenderer
+Compiled from "FirstPersonHandsAndItemsRenderer.java"
+public class FirstPersonHandsAndItemsRenderer {
+  public FirstPersonHandsAndItemsRenderer(Minecraft);
+  private void submitPlayerHand(PoseStack, SubmitNodeCollector, int, HumanoidArm, PlayerRenderState);
+  private void submitMapHand(PoseStack, SubmitNodeCollector, int, HumanoidArm, PlayerRenderState);
+  private void submitOneHandedMap(PoseStack, SubmitNodeCollector, int, float, InteractionHand, HumanoidArm, float, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
+  private void submitTwoHandedMap(PoseStack, SubmitNodeCollector, int, float, float, float, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
+  private void applyTwoHandedMapTilt(PoseStack, float, float);
+  private void submitMap(PoseStack, SubmitNodeCollector, int, boolean, FirstPersonHandsAndItemsRenderState);
+  private void submitPlayerArm(PoseStack, SubmitNodeCollector, int, float, float, InteractionHand, HumanoidArm, PlayerRenderState);
+  private void applyArmSwing(PoseStack, float, float, float, SwingAnimationType);
+  private void positionArmPreSwing(PoseStack, float, float, float, float);
+  private void applyEatTransform(PoseStack, float, HumanoidArm, float, int);
+  private void applyBrushTransform(PoseStack, float, HumanoidArm, float);
+  private void applyItemArmAttackTransform(PoseStack, HumanoidArm, float);
+  private void applyItemArmTransform(PoseStack, HumanoidArm, float);
+  public void submitHandsWithItems(float, PoseStack, SubmitNodeCollector, PlayerRenderState, FirstPersonHandsAndItemsRenderState);
+  private void submitArmWithItem(PlayerRenderState, FirstPersonHandsAndItemsRenderState, float, float, InteractionHand, float, ItemStack, float, PoseStack, SubmitNodeCollector, int);
+  private void applyItemSwingAnimation(InteractionHand, float, PoseStack, LivingEntity$SwingDescription, int, HumanoidArm);
+  private void swingArmWithItem(float, PoseStack, int, HumanoidArm);
+  protected SlotWidget getHoveredSlot();
+  public abstract NarratableEntry$NarrationPriority narrationPriority(NarrationTrigger);
+  protected boolean isHovered;
+  private final WidgetTooltipHolder tooltip;
+  protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor);
+  public void setTooltip(Tooltip);
+  public void setTooltipDelay(Duration);
+  public boolean isHovered();
+  public NarratableEntry$NarrationPriority narrationPriority(NarrationTrigger);
+  protected void updateTooltipNarration(NarrationElementOutput);
+public abstract class Screen extends AbstractContainerEventHandler implements Renderable,Updatable {
+  public final void extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor);
+  public static List<Component> getTooltipFromItem(Minecraft, ItemStack);
+  protected static void defaultHandleGameClickEvent(ClickEvent, Minecraft, Screen);
+  protected static void defaultHandleClickEvent(ClickEvent, Minecraft, Screen);
+  public abstract T parse(StringReader, ParseContext) throws CommandSyntaxException;
+  public default ArgumentType<T> toBrigadier();
+  public static <T> SerializableArgument$BrigadierWrapper<T> castOrThrow(ArgumentType<T>);
+  public static <T> SerializableArgument<T> unwrapOrThrow(ArgumentType<T>);
+  public static void executeCommandInContext(CommandSourceStack, Consumer<ExecutionContext<CommandSourceStack>>);
+  public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String, ArgumentType<T>);
+  public static CommandBuildContext createValidationContext();
+  public static <T extends PermissionSetSupplier> PermissionProviderCheck<T> hasPermission(PermissionCheck);
+ model| class PlayerModel| PlayerModel.rightArm| submitHand| model| class PlayerModel| PlayerModel.leftArm
+ submitHand| getModel| class PlayerModel| ModelPart.resetPose| ModelPart.visible| PlayerModel.leftSleeve| ModelPart.visible
+ PlayerModel.rightSleeve| ModelPart.visible| PlayerModel.leftArm| float -0.1f| ModelPart.zRot| PlayerModel.rightArm| float 0.1f
+ ModelPart.zRot| RenderTypes.entityTranslucent| OverlayTexture.NO_OVERLAY| SubmitNodeCollector.submitModelPart| radius| float 1.0E-5f| radius
+ center| Vec3.x| Mth.floor| center| Vec3.x| Mth.floor| center
+ Vec3.y| Mth.floor| center| Vec3.y| Mth.floor| center| Vec3.z
+ Mth.floor| center| Vec3.z| Mth.floor| level| source| class AABB
+ AABB."<init>"| ServerLevel.getEntities| List.iterator| Iterator.hasNext| Iterator.next| class Entity| Entity.ignoreExplosion
+ center| Entity.distanceToSqr| Math.sqrt| class PrimedTnt| Entity.position| Entity.getEyePosition| center
+ Vec3.subtract| Vec3.normalize| damageCalculator| ExplosionDamageCalculator.shouldDamageEntity| damageCalculator| ExplosionDamageCalculator.getKnockbackMultiplier| center
+ getSeenPercent| source| source| Entity.doTeamsAllowDamage| level| damageSource| damageCalculator
+ ExplosionDamageCalculator.getEntityDamageAmount| Entity.hurtServer| Entity.isPushedByExplosions| class LivingEntity| class LivingEntity| Attributes.EXPLOSION_KNOCKBACK_RESISTANCE| LivingEntity.getAttributeValue
+ Vec3.scale| Entity.getControllingPassengerOrSelf| class ServerPlayer| class ServerPlayer| ServerPlayer.connection| class ClientboundAddEntityMotionPacket| Entity.getId
+ ClientboundAddEntityMotionPacket."<init>"| ServerGamePacketListenerImpl.send| Entity.canSimulateMovement| Entity.pushFromExplosion| Entity.pushFromExplosion| EntityTypeTags.REDIRECTABLE_PROJECTILE| Entity.is
+ class Projectile| class Projectile| damageSource| DamageSource.getEntity| Projectile.setOwner| source| Entity.onExplosionHit
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/common/ServerLevelMixin.java:20: error: constructor Level in class Level cannot be applied to given types;
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-        ^
-  required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-  found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/client/ClientLevelMixin.java:23: error: constructor Level in class Level cannot be applied to given types;
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-        ^
-  required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-  found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                            ^
-  symbol: method getHitPlayers()
 /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
                 renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
                         ^
@@ -114,127 +96,19 @@ warning: unknown enum constant Level.FULL
                         ^
   symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
   location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:115: error: method does not override or implement a method from a supertype
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:90: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:294: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:107: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:85: error: cannot find symbol
-            gui.outline(x, y, w, 16, isHoveredOrFocused() ? -1 : 0xFF64747E);
-                                     ^
-  symbol:   method isHoveredOrFocused()
-  location: class TuningColorPicker.Swatch
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:63: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:75: error: cannot find symbol
-            var tooltip = new ArrayList<>(getTooltipFromContainerItem(entry.sample()));
-                                          ^
-  symbol:   method getTooltipFromContainerItem(ItemStack)
-  location: class AmmoStorageScreen
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:82: error: cannot find symbol
-        super.extractTooltip(graphics, mouseX, mouseY);
-             ^
-  symbol: method extractTooltip(GuiGraphicsExtractor,int,int)
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:653: error: cannot find symbol
-        List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
-                                                  ^
-  symbol:   method getTooltipFromContainerItem(ItemStack)
-  location: class GunSmithTableScreen
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/GunPackList.java:168: error: method extractListItems in class AbstractSelectionList<E> cannot be applied to given types;
-        this.extractListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-            ^
-  required: GuiGraphicsExtractor
-  found:    GuiGraphicsExtractor,int,int,float
-  reason: actual and formal argument lists differ in length
-  where E is a type-variable:
-    E extends Entry<E> declared in class AbstractSelectionList
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/FlatColorButton.java:52: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/TaczImageButton.java:72: error: cannot find symbol
-        } else if (this.isHoveredOrFocused()) {
-                       ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:21: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class RefitUnloadButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:30: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:36: error: cannot find symbol
-        if (this.isHoveredOrFocused() && !attachmentItem.isEmpty()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:43: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:60: error: cannot find symbol
-        if (isHoveredOrFocused() || selected) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class GunAttachmentSlot
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:38: error: cannot find symbol
-        if (this.isHoveredOrFocused()) consumer.accept(getItemStack());
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:44: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class InventoryAttachmentSlot
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:25: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class RefitTurnPageButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:34: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:28: error: cannot find symbol
-            if (isHoveredOrFocused()) {
-                ^
-  symbol:   method isHoveredOrFocused()
-  location: class ResultButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:34: error: cannot find symbol
-            if (isHoveredOrFocused()) {
-                ^
-  symbol:   method isHoveredOrFocused()
-  location: class ResultButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:66: error: cannot find symbol
-        if (this.isHoveredOrFocused() && !this.stack.isEmpty()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/TypeButton.java:24: error: cannot find symbol
-        int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
-                      ^
-  symbol:   method isHoveredOrFocused()
-  location: class TypeButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/compat/cloth/widget/OpenGunPackDirEntry.java:16: error: OpenGunPackDirEntry is not abstract and does not override abstract method narrationPriority(NarrationTrigger) in NarratableEntry
-public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
-       ^
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
+                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
+                            ^
+  symbol: method getHitPlayers()
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-31 errors
+3 errors
 2 warnings
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122652793.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797122778133.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/build/reports/problems/problems-report.html
 
@@ -246,22 +120,6 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
   warning: unknown enum constant Level.FULL
     reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
   warning: unknown enum constant Level.FULL
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/common/ServerLevelMixin.java:20: error: constructor Level in class Level cannot be applied to given types;
-          super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-          ^
-    required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-    found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/client/ClientLevelMixin.java:23: error: constructor Level in class Level cannot be applied to given types;
-          super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-          ^
-    required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-    found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-    reason: actual and formal argument lists differ in length
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                          this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                              ^
-    symbol: method getHitPlayers()
   /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
                   renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
                           ^
@@ -272,123 +130,15 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
                           ^
     symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
     location: variable renderer of type AvatarRenderer<?>
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:115: error: method does not override or implement a method from a supertype
-      @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
-      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:90: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:294: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:107: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:85: error: cannot find symbol
-              gui.outline(x, y, w, 16, isHoveredOrFocused() ? -1 : 0xFF64747E);
-                                       ^
-    symbol:   method isHoveredOrFocused()
-    location: class TuningColorPicker.Swatch
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:63: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:75: error: cannot find symbol
-              var tooltip = new ArrayList<>(getTooltipFromContainerItem(entry.sample()));
-                                            ^
-    symbol:   method getTooltipFromContainerItem(ItemStack)
-    location: class AmmoStorageScreen
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:82: error: cannot find symbol
-          super.extractTooltip(graphics, mouseX, mouseY);
-               ^
-    symbol: method extractTooltip(GuiGraphicsExtractor,int,int)
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:653: error: cannot find symbol
-          List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
-                                                    ^
-    symbol:   method getTooltipFromContainerItem(ItemStack)
-    location: class GunSmithTableScreen
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/GunPackList.java:168: error: method extractListItems in class AbstractSelectionList<E> cannot be applied to given types;
-          this.extractListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-              ^
-    required: GuiGraphicsExtractor
-    found:    GuiGraphicsExtractor,int,int,float
-    reason: actual and formal argument lists differ in length
-    where E is a type-variable:
-      E extends Entry<E> declared in class AbstractSelectionList
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/FlatColorButton.java:52: error: cannot find symbol
-          if (this.isHoveredOrFocused()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/TaczImageButton.java:72: error: cannot find symbol
-          } else if (this.isHoveredOrFocused()) {
-                         ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:21: error: cannot find symbol
-          if (isHoveredOrFocused()) {
-              ^
-    symbol:   method isHoveredOrFocused()
-    location: class RefitUnloadButton
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:30: error: cannot find symbol
-          if (this.isHoveredOrFocused()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:36: error: cannot find symbol
-          if (this.isHoveredOrFocused() && !attachmentItem.isEmpty()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:43: error: cannot find symbol
-          if (this.isHoveredOrFocused()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:60: error: cannot find symbol
-          if (isHoveredOrFocused() || selected) {
-              ^
-    symbol:   method isHoveredOrFocused()
-    location: class GunAttachmentSlot
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:38: error: cannot find symbol
-          if (this.isHoveredOrFocused()) consumer.accept(getItemStack());
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:44: error: cannot find symbol
-          if (isHoveredOrFocused()) {
-              ^
-    symbol:   method isHoveredOrFocused()
-    location: class InventoryAttachmentSlot
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:25: error: cannot find symbol
-          if (isHoveredOrFocused()) {
-              ^
-    symbol:   method isHoveredOrFocused()
-    location: class RefitTurnPageButton
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:34: error: cannot find symbol
-          if (this.isHoveredOrFocused()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:28: error: cannot find symbol
-              if (isHoveredOrFocused()) {
-                  ^
-    symbol:   method isHoveredOrFocused()
-    location: class ResultButton
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:34: error: cannot find symbol
-              if (isHoveredOrFocused()) {
-                  ^
-    symbol:   method isHoveredOrFocused()
-    location: class ResultButton
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:66: error: cannot find symbol
-          if (this.isHoveredOrFocused() && !this.stack.isEmpty()) {
-                  ^
-    symbol: method isHoveredOrFocused()
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/TypeButton.java:24: error: cannot find symbol
-          int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
-                        ^
-    symbol:   method isHoveredOrFocused()
-    location: class TypeButton
-  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/compat/cloth/widget/OpenGunPackDirEntry.java:16: error: OpenGunPackDirEntry is not abstract and does not override abstract method narrationPriority(NarrationTrigger) in NarratableEntry
-  public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
-         ^
+  /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
+                          this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
+                              ^
+    symbol: method getHitPlayers()
   Note: Some input files use or override a deprecated API.
   Note: Recompile with -Xlint:deprecation for details.
   Note: Some input files use unchecked or unsafe operations.
   Note: Recompile with -Xlint:unchecked for details.
-  31 errors
+  3 errors
   2 warnings
 
 * Try:
@@ -423,28 +173,42 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
+	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
+	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
 warning: unknown enum constant Level.FULL
   reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
 warning: unknown enum constant Level.FULL
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/common/ServerLevelMixin.java:20: error: constructor Level in class Level cannot be applied to given types;
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-        ^
-  required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-  found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/cn/sh1rocu/tacz/mixin/client/ClientLevelMixin.java:23: error: constructor Level in class Level cannot be applied to given types;
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, maxChainedNeighborUpdates);
-        ^
-  required: WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,int
-  found:    WritableLevelData,ResourceKey<Level>,RegistryAccess,Holder<DimensionType>,boolean,boolean,int
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
-                            ^
-  symbol: method getHitPlayers()
 /home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/RenderHelper.java:118: error: cannot find symbol
                 renderer.renderRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
                         ^
@@ -455,123 +219,15 @@ warning: unknown enum constant Level.FULL
                         ^
   symbol:   method renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean)
   location: variable renderer of type AvatarRenderer<?>
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:115: error: method does not override or implement a method from a supertype
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:90: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:294: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:107: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:85: error: cannot find symbol
-            gui.outline(x, y, w, 16, isHoveredOrFocused() ? -1 : 0xFF64747E);
-                                     ^
-  symbol:   method isHoveredOrFocused()
-  location: class TuningColorPicker.Swatch
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:63: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:75: error: cannot find symbol
-            var tooltip = new ArrayList<>(getTooltipFromContainerItem(entry.sample()));
-                                          ^
-  symbol:   method getTooltipFromContainerItem(ItemStack)
-  location: class AmmoStorageScreen
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:82: error: cannot find symbol
-        super.extractTooltip(graphics, mouseX, mouseY);
-             ^
-  symbol: method extractTooltip(GuiGraphicsExtractor,int,int)
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:653: error: cannot find symbol
-        List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
-                                                  ^
-  symbol:   method getTooltipFromContainerItem(ItemStack)
-  location: class GunSmithTableScreen
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/GunPackList.java:168: error: method extractListItems in class AbstractSelectionList<E> cannot be applied to given types;
-        this.extractListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-            ^
-  required: GuiGraphicsExtractor
-  found:    GuiGraphicsExtractor,int,int,float
-  reason: actual and formal argument lists differ in length
-  where E is a type-variable:
-    E extends Entry<E> declared in class AbstractSelectionList
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/FlatColorButton.java:52: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/TaczImageButton.java:72: error: cannot find symbol
-        } else if (this.isHoveredOrFocused()) {
-                       ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:21: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class RefitUnloadButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitUnloadButton.java:30: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:36: error: cannot find symbol
-        if (this.isHoveredOrFocused() && !attachmentItem.isEmpty()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:43: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.java:60: error: cannot find symbol
-        if (isHoveredOrFocused() || selected) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class GunAttachmentSlot
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:38: error: cannot find symbol
-        if (this.isHoveredOrFocused()) consumer.accept(getItemStack());
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.java:44: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class InventoryAttachmentSlot
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:25: error: cannot find symbol
-        if (isHoveredOrFocused()) {
-            ^
-  symbol:   method isHoveredOrFocused()
-  location: class RefitTurnPageButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/refit/RefitTurnPageButton.java:34: error: cannot find symbol
-        if (this.isHoveredOrFocused()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:28: error: cannot find symbol
-            if (isHoveredOrFocused()) {
-                ^
-  symbol:   method isHoveredOrFocused()
-  location: class ResultButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:34: error: cannot find symbol
-            if (isHoveredOrFocused()) {
-                ^
-  symbol:   method isHoveredOrFocused()
-  location: class ResultButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/ResultButton.java:66: error: cannot find symbol
-        if (this.isHoveredOrFocused() && !this.stack.isEmpty()) {
-                ^
-  symbol: method isHoveredOrFocused()
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/client/gui/components/smith/TypeButton.java:24: error: cannot find symbol
-        int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
-                      ^
-  symbol:   method isHoveredOrFocused()
-  location: class TypeButton
-/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/compat/cloth/widget/OpenGunPackDirEntry.java:16: error: OpenGunPackDirEntry is not abstract and does not override abstract method narrationPriority(NarrationTrigger) in NarratableEntry
-public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
-       ^
+/home/runner/work/TaCZ_Refabricated_Unofficial/TaCZ_Refabricated_Unofficial/src/main/java/com/tacz/guns/util/block/ProjectileExplosion.java:197: error: cannot find symbol
+                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
+                            ^
+  symbol: method getHitPlayers()
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-31 errors
+3 errors
 2 warnings
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
@@ -704,7 +360,7 @@ Note: Recompile with -Xlint:unchecked for details.
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 25 more
+	... 55 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -713,7 +369,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 44s
+BUILD FAILED in 50s
 1 actionable task: 1 executed
 
 == job status: failure ==
