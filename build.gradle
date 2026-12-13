@@ -392,7 +392,7 @@ if (ciProbe) {
         environment 'LIBGL_ALWAYS_SOFTWARE', '1'
         doFirst {
             def install = new ProcessBuilder("bash", file("scripts/install_client_smoke_deps.sh").absolutePath).redirectErrorStream(true).start()
-            println install.in.text.takeRight(1400)
+            println install.in.text.takeRight(2300)
             if (install.waitFor() != 0) throw new GradleException("Mesa setup failed")
             def icd = fileTree('/usr/share/vulkan/icd.d').matching { include 'lvp*.json' }.files
             println "Mesa: $icd"
