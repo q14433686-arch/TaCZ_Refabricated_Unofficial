@@ -14,6 +14,7 @@ on:
     branches:
       - 'arena/**'
       - 'port/**'
+      - '26.4'
       - '26.4-snapshot-3'
       - '26.2(main)'
       - '26.1.2'
@@ -90,7 +91,8 @@ jobs:
         run: ./gradlew build --console=plain --stacktrace --no-daemon
 
       - name: Verify server GameTest ran
-        run: grep -F 'PORT_CATALOG: server loaded 229 indexes' build/run/gameTest/logs/latest.log
+        run: |
+          grep -F 'PORT_CATALOG: server loaded 229 indexes' build/run/gameTest/logs/latest.log
 
       - name: Install Mesa software Vulkan
         timeout-minutes: 10
