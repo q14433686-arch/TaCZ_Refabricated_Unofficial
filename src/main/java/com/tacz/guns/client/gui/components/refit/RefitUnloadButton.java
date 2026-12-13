@@ -18,7 +18,7 @@ public class RefitUnloadButton extends Button implements IComponentTooltip {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX(), y = getY();
-        if ((isHovered() || isFocused())) {
+        if (isHovered() || isFocused()) {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, 0, 0, width, height, 80, 80, 160, 80);
         } else {
             graphics.blit(GuiPipeline.TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, 80, 0, width, height, 80, 80, 160, 80);
@@ -27,7 +27,7 @@ public class RefitUnloadButton extends Button implements IComponentTooltip {
 
     @Override
     public void renderTooltip(Consumer<List<Component>> consumer) {
-        if ((this.isHovered() || this.isFocused())) {
+        if (this.isHovered() || this.isFocused()) {
             consumer.accept(Collections.singletonList(Component.translatable("tooltip.tacz.refit.unload")));
         }
     }

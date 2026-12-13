@@ -9,6 +9,9 @@ import com.tacz.guns.GunMod;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -101,9 +104,9 @@ public final class ScopeTextRenderTypes {
      */
     private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
             RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER2)
-                    .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_clipped"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
@@ -121,9 +124,9 @@ public final class ScopeTextRenderTypes {
 
     private static final RenderPipeline FINAL_TEXT_PIPELINE =
             RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER2)
-                    .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_final"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))

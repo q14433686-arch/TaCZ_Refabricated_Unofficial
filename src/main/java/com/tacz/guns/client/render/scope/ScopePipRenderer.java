@@ -1,7 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
 import net.minecraft.client.renderer.RenderPassLayouts;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;

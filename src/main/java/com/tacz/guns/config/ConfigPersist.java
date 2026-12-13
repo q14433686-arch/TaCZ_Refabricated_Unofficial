@@ -65,7 +65,8 @@ public final class ConfigPersist {
      * 回调上（幂等；reloading 时实例不变，重放无害）。
      */
     public static void track(@Nullable ModConfig config) {
-        if (config != null && GunMod.MOD_ID.equals(config.getModId())) {
+        // The bootstrap file shares LOCAL with tacz-common.toml but is not edited by Cloth.
+        if (config != null && GunMod.MOD_ID.equals(config.getModId()) && !"tacz-pre.toml".equals(config.getFileName())) {
             TRACKED.put(config.getType(), config);
         }
     }

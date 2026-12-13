@@ -69,7 +69,7 @@ public class TaczImageButton extends Button {
         int v = this.yTexStart;
         if (!this.isActive()) {
             v = this.yTexStart + this.yDiffTex * 2;
-        } else if ((this.isHovered() || this.isFocused())) {
+        } else if (this.isHovered() || this.isFocused()) {
             v = this.yTexStart + this.yDiffTex;
         }
         gui.blit(GuiPipeline.TEXTURED, this.texture,

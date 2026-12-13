@@ -338,25 +338,3 @@ publishing {
         }
     }
 }
-// Temporary 26.4 API signature inventory for the port.
-tasks.named('compileJava') {
-    doFirst {
-        def cp = classpath.asPath
-        def names = ['net.minecraft.commands.ParseContext','net.minecraft.commands.arguments.SerializableArgument','net.minecraft.commands.arguments.SerializableArgument$BrigadierWrapper','net.minecraft.commands.arguments.ParticleArgument','net.minecraft.server.permissions.PermissionSet','com.mojang.blaze3d.pipeline.RenderPipeline$Builder','com.mojang.blaze3d.vertex.DefaultVertexFormat','net.minecraft.client.renderer.rendertype.RenderSetup','net.minecraft.core.particles.ParticleType']
-        classpath.files.findAll {it.name.startsWith('minecraft') && it.name.endsWith('.jar')}.each { file ->
-            new java.util.zip.ZipFile(file).withCloseable { jar ->
-                jar.entries().findAll{it.name.contains('SerializableArgument') && it.name.endsWith('.class')}.each{ names.add(it.name.replace('/','.').replace('.class','')) }
-                jar.entries().findAll{it.name =~ /shaders\/(core\/(entity|text|screentriangle|rendertype_lines)\.vsh|include\/[^\/]*glsl)/}.each { entry ->
-                    println entry.name
-                    if(entry.name.endsWith('.vsh')) println jar.getInputStream(entry).text.readLines().findAll{it.contains(') in ')}.join(' ')
-                }
-            }
-        }
-        def proc = new ProcessBuilder(['javap','-classpath',cp,'-p','-c']+names.unique()).redirectErrorStream(true).start()
-        def show=false
-        proc.in.text.readLines().findAll{line ->
-          if(line.startsWith('  ') && !line.startsWith('   ')) show = (line =~ /lambda.nonOitBuilder|parse\(|withVertexShader\(java.lang.String|readParticle\(|static \{\}/).find()
-          (show && line.contains('//')) || (line =~ / (class|interface) net.minecraft.commands|abstract .*\(|public static final .*PermissionSet/).find()
-        }.collect{it.replaceAll(/^.*?\/\/ /,'').replaceAll(/(\w+[\/.]){2,}/,'').replaceAll(/Method |Field |InterfaceMethod /,'')}.collate(4).each{println it.join('|')}
-    }
-}

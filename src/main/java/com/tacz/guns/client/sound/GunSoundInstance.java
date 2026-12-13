@@ -67,7 +67,7 @@ public class GunSoundInstance extends AbstractSoundInstance {
         return registryName;
     }
 
-    // Snapshot 4 selects the sound and returns success before applying the gun-pack path.
+    // 26.4 selects the sound and returns success before applying the gun-pack path.
     @Override
     public boolean resolveAndSelectSound(SoundManager manager) {
         boolean resolved = super.resolveAndSelectSound(manager);

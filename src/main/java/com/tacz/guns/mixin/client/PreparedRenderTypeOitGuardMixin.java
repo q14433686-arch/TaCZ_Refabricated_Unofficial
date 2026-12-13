@@ -15,10 +15,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Safety net for TaCZ-owned render types under 26.3 Improved Transparency (OIT).
+ * Safety net for TaCZ-owned render types under 26.4 Improved Transparency (OIT).
  *
  * <p>The real fix lives in {@code OitMaterials} and its callers: every blended TaCZ material that can be
- * submitted to the level storage now carries an {@code Stages}. This guard only covers a TaCZ type
+ * submitted to the level storage now supplies a pipeline for each stage. This guard only covers a TaCZ type
  * that was missed: instead of vanilla's {@code IllegalStateException("Render type X does not have OIT
  * pipelines set up")} taking the whole client down (2026-12 crash report: {@code tacz_muzzle_surface}),
  * the draw is <b>skipped</b> (that geometry is simply not visible in that frame) and the type name is

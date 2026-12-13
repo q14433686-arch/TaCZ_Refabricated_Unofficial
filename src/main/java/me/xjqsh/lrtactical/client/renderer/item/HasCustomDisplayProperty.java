@@ -56,7 +56,7 @@ import javax.annotation.Nullable;
  * 那是 {@code select} 版；本类是 {@code condition} 版，注册入口不同，见下。）
  *
  * <h2>注册入口</h2>
- * {@code ConditionalItemModelProperties.ID_MAPPER}，必须在<b>客户端物品 JSON 解码之前</b>
+ * {@code BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE}，必须在<b>客户端物品 JSON 解码之前</b>
  * 完成（与 {@code TaczDynamicItemModel.registerType()} 同一时机），
  * 否则解码时找不到该属性类型会直接报错。
  */

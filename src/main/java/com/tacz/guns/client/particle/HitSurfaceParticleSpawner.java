@@ -1,6 +1,5 @@
 package com.tacz.guns.client.particle;
 
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientAmmoIndex;
@@ -13,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
@@ -134,7 +132,7 @@ public final class HitSurfaceParticleSpawner {
         boolean hasArguments = trimmedName.indexOf('{') >= 0 || trimmedName.indexOf(' ') >= 0;
         if (hasArguments) {
             try {
-                return ParticleArgument.particle().parse(new StringReader(trimmedName));
+                return PackParticleParser.parse(trimmedName, level.registryAccess());
             } catch (CommandSyntaxException ignored) {
                 return null;
             }
@@ -157,7 +155,7 @@ public final class HitSurfaceParticleSpawner {
             return null;
         }
         try {
-            return ParticleArgument.particle().parse(new StringReader(trimmedName));
+            return PackParticleParser.parse(trimmedName, level.registryAccess());
         } catch (CommandSyntaxException ignored) {
             return null;
         }

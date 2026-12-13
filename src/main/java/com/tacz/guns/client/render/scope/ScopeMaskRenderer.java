@@ -3,7 +3,6 @@ package com.tacz.guns.client.render.scope;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -131,7 +130,7 @@ public final class ScopeMaskRenderer {
             // 不混合、不写深度：掩码就是「盖到=白，没盖到=清空色」的二值图，
             // 直接覆写即可。Optional.empty() 表示【不启用 blend】
             // （对照 ColorTargetState 的两个构造：单参版是「带 blend」，
-            //  三参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
+            //  两参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
             .withColorTargetState(new ColorTargetState(
                     Optional.empty(), ColorTargetState.WRITE_ALL))
             // 掩码 target 是 useDepth=false 建的 —— 它【没有深度附件】。

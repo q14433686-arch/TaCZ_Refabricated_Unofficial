@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/** Snapshot 4 stores renderer and menu factories in client registries. */
+/** 26.4 stores renderer and menu factories in client registries. */
 public final class ClientRendererRegistration {
     private ClientRendererRegistration() {}
 
