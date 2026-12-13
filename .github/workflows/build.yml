@@ -111,7 +111,8 @@ jobs:
         run: |
           log=build/run/clientGameTest/logs/latest.log
           if [[ -f "$log" ]]; then
-            grep -E 'PORT_|Using graphics backend|ERROR|Caused by:|AssertionError|Exception:' "$log" | tail -15 | cut -c1-450 | sed 's/^/::notice::/'
+            grep -E 'PORT_|Using graphics backend|ERROR|Caused by:|AssertionError|Exception:' "$log" | grep -viE 'Realms|401|SignedJWT' | tail -8 | cut -c1-450 | sed 's/^/::notice::/'
+            ls build/run/clientGameTest/screenshots | sed 's/^/::notice::/'
           fi
 
       - name: Upload GameTest logs and screenshots

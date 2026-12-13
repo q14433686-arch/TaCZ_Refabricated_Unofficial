@@ -12,12 +12,16 @@ case "$backend" in
         [[ -r ${icds[0]} ]] || { echo 'Missing Lavapipe ICD' >&2; exit 1; }
         export VK_DRIVER_FILES=${icds[0]}
         ;;
-    OpenGL) ;;
+    OpenGL)
+        # Simulate a machine without a Vulkan ICD. Don't allow a silent Vulkan run.
+        export VK_DRIVER_FILES="$XDG_RUNTIME_DIR/no-vulkan.json"
+        ;;
     *) echo 'Expected Vulkan or OpenGL' >&2; exit 2 ;;
 esac
 ./gradlew -PtaczClientSmoke -PtaczSmokeBackend="${backend,,}" runClientGameTest --console=plain --stacktrace --no-daemon
 run=build/run/clientGameTest
 log=$run/logs/latest.log
+grep -F 'Using graphics backend' "$log" | sed 's/^/::notice::/'
 grep -F "Using graphics backend $backend" "$log"
 grep -F 'PORT_CATALOG: client loaded 229 indexes' "$log"
 grep -F 'PORT_SMOKE_CLIENT: refit input contexts passed' "$log"
