@@ -19,6 +19,8 @@
 > 渲染回归覆盖 8 种普通材质和 4 种最终叠加材质的深度状态、镜片遮挡、三视图切换、粒子裁剪、经典与画中画缩放、动态实体及墙体遮挡；资源重载和重进同一存档后复查遮罩。像素检查针对默认包的特定场景，不代表全部模型、第三方包、独立服多人联机、Iris 光影或实体显卡均已验证。
 > 复测：`./gradlew runGameTest`；客户端 `./gradlew -PtaczClientSmoke runClientGameTest`。Ubuntu CI 在 Xvfb 下分别执行 `bash scripts/run_client_smoke.sh Vulkan` 和 `bash scripts/run_client_smoke.sh OpenGL`，后者模拟 Vulkan 驱动不可用。每次核对实际后端，日志和截图分存于 `build/smoke/`。
 
+**26.4 维护入口**：[按症状找调用点](docs/CALLS_26_4.md) · [Mixin 源码索引](docs/MIXINS_26_4.md) · [定位 JAR 与反编译](docs/DEBUG_26_4.md) · [CI 复测](docs/ci/README.md) · [R1 变更记录](docs/CHANGELOG_26_4_R1.md)
+
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated)
 · [问题反馈](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues)
@@ -125,12 +127,12 @@ authored 对齐（实机验证待补）；其余内容不变。
 
 本仓库包含：
 
-- TaCZ 的 Fabric 26.2 端口及随上游带来的默认枪包；
+- TaCZ 的 Fabric 26.4 端口及随上游带来的默认枪包；
 - 为 26.x API 改写的网络、资源加载、GUI 和渲染接线；
 - 一套内置的 **LRTactical 兼容框架**；
 - 内置的 **TacZ Mesh Loader [TML]**（`model_type: "mesh"` 高模 poly_mesh 渲染，
   移植自 VellEagle 的 [TacZMeshLoader](https://github.com/VellEagle/TacZMeshLoader)，GPL-3.0。
-  含第一人称 GPU 静态烘焙——高模枪的逐顶点 CPU 变换成本归零，光影下同样生效；
+  含第一人称 GPU 静态烘焙——高模枪不再每帧由 CPU 逐顶点变换，26.4 光影路径待实测；
   世界语境有近距全模豁免与顶点预算保护。依赖外置 TML 的枪包在本 mod 下
   视为依赖满足（`provides: ["taczmeshloader"]`）。范围、配置与已知边界见
   [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)）；
@@ -167,7 +169,7 @@ melee、consumable、detonator，以及 explode / sticky / smoke / stun / effect
 使用 stencil 值控制目镜、镜身、准星和枪体片元；镜片后看到的
 仍是同一次世界渲染。它没有第二台相机，也没有第二次 `renderLevel`。
 
-26.2 端口的**默认实现**仍是目镜掩码方案，无法沿用上游的即时 stencil 调用与绘制时序，因此改为：
+26.4 端口的**默认实现**仍是目镜掩码方案，无法沿用上游的即时 stencil 调用与绘制时序，因此改为：
 
 1. 把目镜几何写入一张离屏**掩码纹理**；
 2. 枪身、相关配件、枪口火光和准星的 shader 采样该掩码并按区域丢弃片元；
@@ -183,7 +185,7 @@ Sulkan 目前没有等价接线，检测到时会回退到不启用镜内掩码�
 
 ### 4.2 实验性镜内画中画（Scope PIP）：默认关闭，按需开启
 
-26.2 主线最新合并（[PR #66](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/66)）
+26.2 主线当时合入的改动（[PR #66](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/66)）
 新增了可选的镜内画中画：**镜筒外保持 1×，只有镜片内按瞄具倍率放大**。这是对上游行为的
 刻意偏离，属于**实验性功能**：
 
@@ -191,7 +193,7 @@ Sulkan 目前没有等价接线，检测到时会回退到不启用镜内掩码�
 - 两种镜内成像方式：**重投影**（默认；复用已渲染好的主画面，代价小，但高倍镜下镜内偏软）
   与**二次渲染**（`ScopePipRerender=true`；用窄 FOV 把世界真画一遍，镜内原生分辨率，
   代价是每帧多一遍完整世界渲染）；
-- 光影包（Iris）下也可用：光影开启时镜内走独立的第二世界渲染通道，需额外开关放行（见下）；
+- 保留了光影包（Iris）接线，26.4 尚未实测：光影开启时镜内走独立的第二世界渲染通道，需额外开关放行（见下）；
 - 对 Sodium、Voxy、Physics Mod 的投影同步做了专门处理，但兼容面仍在扩大中。
 
 #### 开启教程
@@ -363,7 +365,7 @@ Minecraft 26.3 收紧了翻译加载：**任意一个**资源包里的 `assets/<
 ## 7. 当前已知边界
 
 - LRTactical 是部分兼容框架，`flash_shield` 未实现；第三方包兼容性需要逐包验证。
-- 26.2 的瞄具裁剪默认仍是 branch-specific 的掩码实现，不应描述成上游行为；镜内画中画（PIP）
+- 26.4 的瞄具裁剪默认仍是本分支的掩码实现，不应描述成上游行为；镜内画中画（PIP）
   是实验性可选开关（见第 4 节），不保证每个 shader pack 与渲染模组组合都得到完全相同的结果。
 - 26.2 的现有实测记录中，Player Animation Library 在经历 TaCZ 趴姿再站起后，下一次切枪的
   短暂第三人称 crossfade 仍可能带入旧姿态；切换完成后的稳态持枪不是该问题。

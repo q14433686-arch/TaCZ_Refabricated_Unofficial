@@ -4,10 +4,18 @@
 > 判断标准只有一条：**这份文档描述的是「现在」还是「当时」？**
 > 描述现在 → 根目录；描述当时（调查、交接、已被取代的结论）→ 对应存档目录。
 
-## 根目录 —— 现行参考（描述当前代码状态，滞后了就要改）
+## 26.4 正式版维护入口
 
-> 2026-09-21 归档轮（26.3 R1 实机验证完成后）：26.2 专属的 release notes / 专题记录移入 `archive/`，
-> 26.2 诊疗长文移入 `investigations/`。根目录只留对 26.3 线仍然成立的文档。
+| 要做什么 | 从这里开始 |
+|---|---|
+| 对照现象、找入口和断点 | [26.4 调用点大纲](CALLS_26_4.md) |
+| 从原版类或方法反查注入 | [Mixin 索引](MIXINS_26_4.md) · [生成器](tools/mixin_index.py)，改动注解或行号后执行 `python3 docs/tools/mixin_index.py` |
+| 找 Loom 实际编译的 JAR、反编译、比较注入前后 | [查源与调试](DEBUG_26_4.md) · [按类定位工具](tools/locate-class.init.gradle) |
+| 查迁移基线和未验证项 | [R1 记录（未发布）](CHANGELOG_26_4_R1.md) · [验证命令及日志](ci/README.md) · [发布检查](publish/RELEASE_CHECKLIST.md) |
+
+## 专题与旧版参考
+
+[Snapshot 3](PORT_26_4_SNAPSHOT_3.md) 和 [Snapshot 4](PORT_26_4_SNAPSHOT_4.md) 仅供回溯，不能照搬依赖或覆盖配置。
 
 | 文件 | 内容 |
 |---|---|
@@ -15,7 +23,7 @@
 | `MESH_LOADER.md` | 内置 TML（mesh 高模加载 + GPU 静态烘焙）的当前状态、配置、边界 |
 | `PORTING_NOTES.md` | 26.2 移植经验总结（字节码级验证过的方法论，26.3 仍适用；26.3 具体差异见 lineage 移植指南） |
 | `AMMO_SOURCE_API.md` | 可替换弹药 API 表面 |
-| `CARRYON_COMPAT.md` | Carry On 工作台兼容（26.3 上 Carry On 尚无构件，接线保留） |
+| `CARRYON_COMPAT.md` | Carry On 工作台兼容（26.4 运行兼容性待验证） |
 | `README_26_1_2.md` | **26.1.2 分支根 README 的替换蓝本**（AGENTS.md §3：改 README 结构时同步它） |
 
 ## `investigations/` —— 日期型调查/审计记录（完结即入，不再更新）
@@ -50,14 +58,9 @@
 | `DISCOVERABILITY_CHECKLIST.md` | 三站可发现性与许可红线 |
 | `README.md` + `CurseForge.md` / `Modrinth.md` / `MCMOD.md` | 三站发布文案与站规依据 |
 
-## `ci/` —— workflow 暂存区
+## `ci/` —— [26.4 复测与诊断](ci/README.md)
 
-沙箱凭据无 workflow 权限，`.github/workflows/` 由维护者手动上线。
-**此目录是本分支正式件的镜像**（2026-09-02 实测：三件全部已上线且逐字一致）；
-与正式件不一致时以 `.github/workflows/` 为准。
-`pending/` 子目录放**目标在别的分支/别的仓**的待上线件（refab 1.21.11 的两个 verify 脚本件、
-TaCZ_Renovated 三线的 build/compile-check）；六条线的逐分支手动动作清单见
-`INSTALL_MATRIX_20260902.md`。
+实际运行的是 [`.github/workflows/`](../.github/workflows)，本目录的旧 YAML 不是同步镜像。`pending/` 和 `INSTALL_MATRIX_20260902.md` 是历史部署资料。
 
 ## `archive/` —— 历史（只增不改）
 

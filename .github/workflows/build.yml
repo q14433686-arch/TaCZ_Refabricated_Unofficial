@@ -59,6 +59,9 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
+      - name: Check Mixin source links
+        run: python3 docs/tools/mixin_index.py --check
+
       - name: Lang key parity (en_us 与 zh_cn 键集合必须一致)
         run: |
           python3 - <<'EOF'
@@ -94,6 +97,12 @@ jobs:
             grep -m 4 -A2 -E 'error:|Caused by:|Execution failed|Could not ' "$RUNNER_TEMP/build.log" | cut -c1-350 | sed 's/^/::notice::/' || true
             exit 1
           }
+
+      - name: Verify 26.4 class lookup and javap example
+        run: |
+          ./gradlew --no-configuration-cache -I docs/tools/locate-class.init.gradle locateTaczClass -PinspectClass=net.minecraft.client.renderer.GameRenderer
+          javap -classpath "$(cat build/inspect/classpath-entry.txt)" -p -s -c -l net.minecraft.client.renderer.GameRenderer > build/inspect/GameRenderer.txt
+          grep -F 'LevelRenderer.render:' build/inspect/GameRenderer.txt
 
       - name: Verify server GameTest ran
         run: |

@@ -1,0 +1,25 @@
+// Opt-in diagnostics only. Do not guess which of several Loom caches is current.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    project.tasks.register('locateTaczClass') {
+        doLast {
+            def binaryName = project.findProperty('inspectClass') ?: 'net.minecraft.client.renderer.GameRenderer'
+            if (!(binaryName ==~ /[\w$]+(\.[\w$]+)*/)) {
+                throw new GradleException('Use a Java binary name (nested classes use $)')
+            }
+            def entry = binaryName.replace('.', '/') + '.class'
+            def matches = project.sourceSets.main.compileClasspath.files.findAll { file ->
+                if (file.isDirectory()) return new File(file, entry).isFile()
+                if (!file.name.endsWith('.jar')) return false
+                new java.util.zip.ZipFile(file).withCloseable { zip -> zip.getEntry(entry) != null }
+            }
+            matches.each { println it.absolutePath }
+            if (matches.size() != 1) {
+                throw new GradleException("${binaryName}: ${matches.size()} compile classpath matches; expected one")
+            }
+            def output = project.layout.buildDirectory.file('inspect/classpath-entry.txt').get().asFile
+            output.parentFile.mkdirs()
+            output.setText(matches.first().absolutePath, 'UTF-8')
+        }
+    }
+}
