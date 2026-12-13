@@ -270,7 +270,7 @@ if (clientSmoke) {
     }
     tasks.named('runClientGameTest') {
         dependsOn installClientConfig
-        timeout = Duration.ofMinutes(7)
+        timeout = Duration.ofMinutes(4)
     }
 }
 
@@ -373,9 +373,12 @@ if (ciProbe) {
         environment 'XDG_RUNTIME_DIR', System.getenv('RUNNER_TEMP') + '/xdg'
         environment 'LIBGL_ALWAYS_SOFTWARE', '1'
         doFirst {
+            def install = new ProcessBuilder("bash", "scripts/install_client_smoke_deps.sh").inheritIO().start()
+            if (install.waitFor() != 0) throw new GradleException("Mesa setup failed")
             def icd = fileTree('/usr/share/vulkan/icd.d').matching { include 'lvp*.json' }.files
             println "Mesa: $icd"
-            if (icd) environment 'VK_DRIVER_FILES', icd.first().absolutePath
+            if (!icd) throw new GradleException("Mesa ICD missing")
+            environment 'VK_DRIVER_FILES', icd.first().absolutePath
             def xdg = new File(System.getenv('RUNNER_TEMP'), 'xdg')
             xdg.mkdirs()
             java.nio.file.Files.setPosixFilePermissions(xdg.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString('rwx------'))
