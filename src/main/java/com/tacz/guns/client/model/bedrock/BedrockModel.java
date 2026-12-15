@@ -375,7 +375,8 @@ public class BedrockModel {
         }
         poseStack.popPose();
         for (IFunctionalRenderer renderer : delegateRenderers) { renderer.render(poseStack, consumer, transformType, light, overlay); }
-        delegateRenderers = new ArrayList<>();
+        // 复用同一个列表：本方法每帧每把枪都会走一次，原来每次都新建一个 ArrayList
+        delegateRenderers.clear();
     }
     public void renderInto(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, int light, int overlay) { renderInto(poseStack, transformType, consumer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F); }
     public void submit(PoseStack poseStack, ItemDisplayContext transformType, SubmitNodeCollector collector, RenderType renderType, int light, int overlay, float red, float green, float blue, float alpha) {
@@ -391,7 +392,8 @@ public class BedrockModel {
         // Legacy delegate renderers cannot safely submit nested RenderTypes from a VertexConsumer
         // callback. A3 migrates them to collector-aware immutable tasks; never retain them across
         // submissions in the meantime.
-        delegateRenderers = new ArrayList<>();
+        // 复用同一个列表：本方法每帧每把枪都会走一次，原来每次都新建一个 ArrayList
+        delegateRenderers.clear();
     }
     public void submit(PoseStack matrixStack, ItemDisplayContext transformType, SubmitNodeCollector collector, RenderType renderType, int light, int overlay) { submit(matrixStack, transformType, collector, renderType, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F); }
 
