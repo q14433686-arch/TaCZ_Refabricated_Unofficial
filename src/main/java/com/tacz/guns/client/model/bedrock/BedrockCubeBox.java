@@ -9,6 +9,8 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 public class BedrockCubeBox implements BedrockCube {
+    /** 渲染线程复用的临时法线：每个方块每帧原本要新建 6 个 Vector3f。 */
+    private static final Vector3f TEMP_NORMAL = new Vector3f();
     public final float minX;
     public final float minY;
     public final float minZ;
@@ -95,20 +97,23 @@ public class BedrockCubeBox implements BedrockCube {
         Matrix3f matrix3f = pose.normal();
 
         for (BedrockPolygon polygon : this.polygons) {
-            Vector3f vector3f = new Vector3f(polygon.normal);
-            vector3f.mul(matrix3f);
-            float nx = vector3f.x();
-            float ny = vector3f.y();
-            float nz = vector3f.z();
+            // 复用临时向量，避免每帧每方块 6 次法线分配
+            TEMP_NORMAL.set(polygon.normal).mul(matrix3f);
+            float nx = TEMP_NORMAL.x();
+            float ny = TEMP_NORMAL.y();
+            float nz = TEMP_NORMAL.z();
 
             for (BedrockVertex vertex : polygon.vertices) {
                 float x = vertex.pos.x() / 16.0F;
                 float y = vertex.pos.y() / 16.0F;
                 float z = vertex.pos.z() / 16.0F;
+                // 手写 4x4 变换（等价于 new Vector4f(x,y,z,1).mul(matrix4f)），
+                // 每顶点少一次 Vector4f 分配；枪械模型单帧数百个顶点，这里是热路径。
+                float tx = matrix4f.m00() * x + matrix4f.m10() * y + matrix4f.m20() * z + matrix4f.m30();
+                float ty = matrix4f.m01() * x + matrix4f.m11() * y + matrix4f.m21() * z + matrix4f.m31();
+                float tz = matrix4f.m02() * x + matrix4f.m12() * y + matrix4f.m22() * z + matrix4f.m32();
                 // 26.2 迁移: 旧 API consumer.vertex(x,y,z,r,g,b,a,u,v,overlay,light,nx,ny,nz) 已移除
                 // 新 API 使用链式 addVertex + setColor + setUv + setOverlay + setLight + setNormal
-                Vector4f vector4f = new Vector4f(x, y, z, 1.0F);
-                vector4f.mul(matrix4f);
                 // 【法线修复：枪械阴影方向错误 / 视平线高度看枪过暗】
                 // 上面的 mul(matrix3f) 已经把法线变换了一次；
                 // 26.2 的 setNormal(Pose,FFF) 内部还会再做一次 pose.transformNormal
@@ -117,7 +122,7 @@ public class BedrockCubeBox implements BedrockCube {
                 // 枪的"上表面"在光照计算里实际朝下 —— 水平视角下两个平行光(Light0/1，+y 分量)
                 // 都照不到 → 枪身过暗，且阴影朝向随视角漂移。vanilla 26.2
                 // ModelPart$Cube#compile 只做一次 transformNormal 后直接写裸值，对齐之。
-                consumer.addVertex(vector4f.x(), vector4f.y(), vector4f.z())
+                consumer.addVertex(tx, ty, tz)
                         .setColor(red, green, blue, alpha)
                         .setUv(vertex.u, vertex.v)
                         .setOverlay(overlay)
