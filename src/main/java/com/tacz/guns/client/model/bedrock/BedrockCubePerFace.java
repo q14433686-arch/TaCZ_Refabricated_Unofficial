@@ -13,6 +13,8 @@ import org.joml.Vector4f;
 public class BedrockCubePerFace implements BedrockCube {
     private static final BedrockVertex EMPTY = new BedrockVertex(0, 0, 0, 0.0F, 0.0F);
     private static final BedrockVertex[] EMPTY_VERTEX = new BedrockVertex[]{EMPTY, EMPTY, EMPTY, EMPTY};
+    /** 渲染线程复用的临时法线：每个方块每帧原本要新建 6 个 Vector3f。 */
+    private static final Vector3f TEMP_NORMAL = new Vector3f();
     public final float minX;
     public final float minY;
     public final float minZ;
@@ -91,23 +93,24 @@ public class BedrockCubePerFace implements BedrockCube {
             // six-face getPolygons() layout for mask/compat readers; never submit that quad.
             // Real faces with a zero-sized UV still cover pixels and must not be culled.
             if (polygon.vertices == EMPTY_VERTEX) continue;
-            Vector3f vector3f = new Vector3f(polygon.normal);
-            vector3f.mul(matrix3f);
-            float nx = vector3f.x();
-            float ny = vector3f.y();
-            float nz = vector3f.z();
+            // 复用临时向量，避免每帧每方块 6 次法线分配
+            TEMP_NORMAL.set(polygon.normal).mul(matrix3f);
+            float nx = TEMP_NORMAL.x();
+            float ny = TEMP_NORMAL.y();
+            float nz = TEMP_NORMAL.z();
 
             for (BedrockVertex vertex : polygon.vertices) {
                 float x = vertex.pos.x() / 16.0F;
                 float y = vertex.pos.y() / 16.0F;
                 float z = vertex.pos.z() / 16.0F;
-                // 26.2 迁移: 使用新 VertexConsumer API
-                Vector4f vector4f = new Vector4f(x, y, z, 1.0F);
-                vector4f.mul(matrix4f);
+                // 手写 4x4 变换（等价于 new Vector4f(x,y,z,1).mul(matrix4f)），每顶点少一次 Vector4f 分配
+                float tx = matrix4f.m00() * x + matrix4f.m10() * y + matrix4f.m20() * z + matrix4f.m30();
+                float ty = matrix4f.m01() * x + matrix4f.m11() * y + matrix4f.m21() * z + matrix4f.m31();
+                float tz = matrix4f.m02() * x + matrix4f.m12() * y + matrix4f.m22() * z + matrix4f.m32();
                 // 法线已在上面经 matrix3f 变换过一次，必须写裸值：
                 // setNormal(Pose,…) 会再乘一次 pose.transformNormal（26.2 字节码确认），
                 // 曾导致枪械光照方向错误（见 BedrockCubeBox#compile 注释）。
-                consumer.addVertex(vector4f.x(), vector4f.y(), vector4f.z())
+                consumer.addVertex(tx, ty, tz)
                         .setColor(red, green, blue, alpha)
                         .setUv(vertex.u, vertex.v)
                         .setOverlay(overlay)
