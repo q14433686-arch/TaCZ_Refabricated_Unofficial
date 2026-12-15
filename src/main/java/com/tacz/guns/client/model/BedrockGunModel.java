@@ -29,6 +29,13 @@ import java.util.function.Predicate;
 import static com.tacz.guns.client.model.GunModelConstant.*;
 
 public class BedrockGunModel extends BedrockAnimatedModel {
+    /**
+     * 渲染用的配件类型快照：{@code AttachmentType.values()} 每次调用都会克隆整个枚举数组，
+     * 而 {@code prepareRenderState} 每帧每把枪都会执行一次。这里静态算好并剔除 NONE。
+     */
+    private static final AttachmentType[] RENDER_ATTACHMENT_TYPES = Arrays.stream(AttachmentType.values())
+            .filter(type -> type != AttachmentType.NONE)
+            .toArray(AttachmentType[]::new);
     protected final EnumMap<AttachmentType, List<BedrockPart>> refitAttachmentViewPath = Maps.newEnumMap(AttachmentType.class);
     private final EnumMap<AttachmentType, ItemStack> currentAttachmentItem = Maps.newEnumMap(AttachmentType.class);
     private @Nullable ImpactMarkerRender impactMarker;
@@ -257,10 +264,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         renderMount = false;
         adapterToRender.clear();
         // 更新配件物品的缓存，以供渲染使用
-        for (AttachmentType type : AttachmentType.values()) {
-            if (type == AttachmentType.NONE) {
-                continue;
-            }
+        for (AttachmentType type : RENDER_ATTACHMENT_TYPES) {
             ItemStack attachmentItem = iGun.getAttachment(gunItem, type);
             if (attachmentItem.isEmpty()) {
                 attachmentItem = iGun.getBuiltinAttachment(gunItem, type);
@@ -268,17 +272,23 @@ public class BedrockGunModel extends BedrockAnimatedModel {
             currentAttachmentItem.put(type, attachmentItem);
             IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
             if (attachment != null) {
-                TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(attachmentItem)).ifPresent(index -> {
+                // 每帧每把枪都会走到这里：去掉 lambda + Optional，直接判空
+                var index = TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(attachmentItem)).orElse(null);
+                if (index != null) {
+                    // 读取扩容等级，为扩容弹匣渲染做准备
                     if (type == AttachmentType.EXTENDED_MAG) {
                         currentExtendMagLevel = index.getData().getExtendedMagLevel();
                     }
+                    // 读取瞄具 Mount 的渲染需求
                     if (type == AttachmentType.SCOPE) {
                         renderMount = index.isShowMount();
                     }
-                    if (index.getAdapterNodeName() != null) {
-                        adapterToRender.add(index.getAdapterNodeName());
+                    // 添加需要渲染的转接口
+                    String adapterNode = index.getAdapterNodeName();
+                    if (adapterNode != null) {
+                        adapterToRender.add(adapterNode);
                     }
-                });
+                }
             }
         }
         return true;
