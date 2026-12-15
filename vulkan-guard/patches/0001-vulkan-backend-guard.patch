@@ -1,0 +1,42 @@
+From: RetroStudio <noreply@users.noreply.github.com>
+Subject: [PATCH] Guard GL-only Iris paths on non-OpenGL render backends
+
+--- a/src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java
++++ b/src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java
+@@ -1,5 +1,6 @@
+ package com.tacz.guns.compat.iris;
+ 
++import com.tacz.guns.compat.GlBackendGuard;
+ import org.lwjgl.opengl.GL11;
+ 
+ /** Scoped OpenGL-only replay state. Shader-pack jitter makes equality against the
+@@ -16,7 +17,14 @@
+         units = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
+         replay = true;
+     }
+-    public static IrisThermalDepthBias begin() { return IrisCompat.isUsingRenderPack() ? new IrisThermalDepthBias() : null; }
++    public static IrisThermalDepthBias begin() {
++        // Vulkan 后端下没有可用的 GL 上下文（Iris 本身也不在 Vulkan 上工作），
++        // 这里直接跳过，让热成像回放退化为不带 polygon offset 的普通绘制。
++        if (!GlBackendGuard.isOpenGl()) {
++            return null;
++        }
++        return IrisCompat.isUsingRenderPack() ? new IrisThermalDepthBias() : null;
++    }
+     /** After pipeline binding, which otherwise resets polygon offset on each draw. */
+     public static void apply() {
+         if (replay) {
+--- a/src/main/java/com/tacz/guns/compat/iris/IrisScopeMaskState.java
++++ b/src/main/java/com/tacz/guns/compat/iris/IrisScopeMaskState.java
+@@ -319,6 +319,11 @@
+      * 两处谁最后跑都得到正确值 —— 与 mixin 应用顺序无关。</p>
+      */
+     public static void applyToShaderProgram(Object shader) {
++        // 26.3 的 Vulkan 后端没有 GL 上下文；本方法整段都是 glGetProgrami/glUniform1i 语义，
++        // 在 Vulkan 下必须整体跳过（Iris 本身也不在 Vulkan 上工作）。
++        if (!com.tacz.guns.compat.GlBackendGuard.isOpenGl()) {
++            return;
++        }
+         try {
+             int programId = getProgramId(shader);
+             if (programId <= 0) {
