@@ -1,10 +1,10 @@
 # TaCZ Refabricated 26.3 — Vulkan 后端守卫补丁
 
-> 目标仓库：https://github.com/Anki-Samke/TaCZ_Refabricated_Unofficial_26.3-Fabric-Vulkan
-> 本补丁内容应放入该仓库的 `vulkan-guard/` 目录（当前仓库默认分支为 26.2 源码，补丁基于 26.3）。
-
 一个独立的、最小化的兼容补丁：让 TaCZ 的 **26.3 Fabric 社区移植版**在 Minecraft 26.3 的
 Vulkan 渲染后端下不会因为调用 OpenGL 专用 API 而崩溃。
+
+**补丁位置**：本仓库 [`26.3-vulkan-guard`](https://github.com/Anki-Samke/TaCZ_Refabricated_Unofficial_26.3-Fabric-Vulkan/tree/26.3-vulkan-guard) 分支的 `vulkan-guard/` 目录。
+默认分支 `26.2(main)` 是从上游 fork 的完整 26.2 源码，未做改动；补丁单独放在上述分支，避免与 26.2 代码混在一起。
 
 ## 来源与授权
 
@@ -13,8 +13,8 @@ Vulkan 渲染后端下不会因为调用 OpenGL 专用 API 而崩溃。
 - **本补丁基线**：上游 tag `26.3的mod文件_1.2.0_R1`（commit `60a995b750c77eb80b71216a2adbb1afe36db668`，
   模组版本 `1.2.0+fabric.26.3.R1`）
 - **补丁作者**：RetroStudio（GitHub: Anki-Samke）
-- **许可证**：GPL-3.0。本仓库只含对上游 GPL-3.0 代码的修改，派生作品沿用同一许可证。
-  上游默认枪包素材为 CC BY-NC-ND 4.0，不包含在本仓库中。
+- **许可证**：GPL-3.0。本补丁只含对上游 GPL-3.0 代码的修改，派生作品沿用同一许可证。
+  上游默认枪包素材为 CC BY-NC-ND 4.0，不包含在补丁文件中。
 
 ## 这个补丁做什么
 
@@ -38,6 +38,9 @@ Minecraft 26.3 引入 Vulkan 渲染后端（实验性选项，默认仍是 OpenG
 
 ## 文件
 
+目录位置：`26.3-vulkan-guard` 分支 → `vulkan-guard/`
+
+- `README.md` — 本说明
 - `patches/0001-vulkan-backend-guard.patch` — 针对上述基线的完整补丁（两处修改）
 - `src/main/java/com/tacz/guns/compat/GlBackendGuard.java` — 需要一并新增的类（补丁本身不含新文件）
 
@@ -59,7 +62,7 @@ cp /path/to/GlBackendGuard.java src/main/java/com/tacz/guns/compat/
 
 因此：
 
-- 本仓库是作者早期（2026-12-02）独立实现的最小守卫补丁，作为独立记录与备选方案保存；
+- 本补丁是作者早期（2026-12-02）独立实现的最小守卫补丁，作为独立记录与备选方案保存；
 - 生产环境建议直接使用上游 `R1-hotfix2` 或更新版本，其修复覆盖面更完整；
 - 从 `R1-hotfix2` 往前应用本补丁会产生冲突，不应叠加。
 
