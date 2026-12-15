@@ -24,15 +24,27 @@ public final class GunTime {
     static final class Clock {
         private final LongSupplier nanos;
         private final long origin;
-        private long pauseStarted, pausedTime;
+        private volatile long pauseStarted, pausedTime;
         private volatile boolean paused;
         private volatile long epoch;
 
         Clock(LongSupplier nanos) { this.nanos = nanos; origin = nanos.getAsLong(); }
         long generation() { return epoch; }
-        synchronized long now() {
+
+        /**
+         * Lock-free fast path. This is read several times per rendered gun per frame, and the old
+         * synchronized method put a monitor enter/exit on every one of those reads. Pause
+         * transitions write {@code paused} last (and whole-second snapshot fields are volatile),
+         * so a reader that sees {@code paused == false} also sees the final pausedTime.
+         */
+        long now() {
+            if (paused) {
+                synchronized (this) {
+                    return 100_000_000_000L + pauseStarted - origin - pausedTime;
+                }
+            }
             // Keep the legacy -1 sentinel outside short action windows, even at startup.
-            return 100_000_000_000L + (paused ? pauseStarted : nanos.getAsLong()) - origin - pausedTime;
+            return 100_000_000_000L + nanos.getAsLong() - origin - pausedTime;
         }
         synchronized void pause(boolean value) {
             if (value == paused) return;
