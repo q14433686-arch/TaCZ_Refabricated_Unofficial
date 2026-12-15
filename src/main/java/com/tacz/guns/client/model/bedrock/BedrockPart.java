@@ -2,7 +2,6 @@ package com.tacz.guns.client.model.bedrock;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.fabricmc.api.EnvType;
@@ -15,6 +14,8 @@ import java.util.Random;
 
 @Environment(EnvType.CLIENT)
 public class BedrockPart {
+    /** 渲染线程复用的临时四元数，避免每次骨骼旋转都分配。 */
+    private static final Quaternionf TEMP_ROTATION = new Quaternionf();
     @Nullable
     public final String name;
     public final ObjectList<BedrockCube> cubes = new ObjectArrayList<>();
@@ -39,6 +40,11 @@ public class BedrockPart {
     public float yScale = 1;
     public float zScale = 1;
     protected BedrockPart parent;
+    /**
+     * 渲染快照使用的不可变 cube 视图。cubes 只在模型加载期填充，渲染期不再变化，
+     * 因此这份视图可以跨帧复用；否则每帧每个部件都要 List.copyOf 一次。
+     */
+    private java.util.List<BedrockCube> cubeView;
     private float initRotX;
     private float initRotY;
     private float initRotZ;
@@ -95,14 +101,16 @@ public class BedrockPart {
     public void translateAndRotateAndScale(PoseStack poseStack) {
         poseStack.translate(this.offsetX, this.offsetY, this.offsetZ);
         poseStack.translate((this.x / 16.0F), (this.y / 16.0F), (this.z / 16.0F));
+        // 复用临时四元数：Axis.*.rotation() 每次都会 new 一个 Quaternionf，
+        // 而每个骨骼每帧最多三次，整枪几十个骨骼、还要算上配件与第三人称。
         if (this.zRot != 0.0F) {
-            poseStack.rotate(Axis.ZP.rotation(this.zRot));
+            poseStack.rotate(TEMP_ROTATION.rotationZ(this.zRot));
         }
         if (this.yRot != 0.0F) {
-            poseStack.rotate(Axis.YP.rotation(this.yRot));
+            poseStack.rotate(TEMP_ROTATION.rotationY(this.yRot));
         }
         if (this.xRot != 0.0F) {
-            poseStack.rotate(Axis.XP.rotation(this.xRot));
+            poseStack.rotate(TEMP_ROTATION.rotationX(this.xRot));
         }
         poseStack.rotate(additionalQuaternion);
         poseStack.scale(xScale, yScale, zScale);
@@ -146,5 +154,14 @@ public class BedrockPart {
 
     public BedrockPart getParent() {
         return parent;
+    }
+
+    /** Immutable view of {@link #cubes} for render snapshots; built once after model load. */
+    public java.util.List<BedrockCube> cubeView() {
+        java.util.List<BedrockCube> view = cubeView;
+        if (view == null) {
+            cubeView = view = java.util.List.copyOf(cubes);
+        }
+        return view;
     }
 }
