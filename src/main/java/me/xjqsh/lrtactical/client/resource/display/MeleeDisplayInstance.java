@@ -72,6 +72,8 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
     /** 官方 0.4.3 {@code display_offset}：方块单位的纯平移，施加在 transforms 之后。 */
     private Vector3f displayOffset = new Vector3f();
     private Map<String, Identifier> sounds;
+    @Nullable
+    private me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation;
 
     private MeleeDisplayInstance() {
     }
@@ -107,6 +109,12 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
      */
     public Vector3f getDisplayOffset() {
         return displayOffset;
+    }
+
+    /** 第三人称动画配置（需要安装 Player Animation Library），没写时为 {@code null}。 */
+    @Nullable
+    public me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig getThirdPersonAnimation() {
+        return thirdPersonAnimation;
     }
 
     @Override
@@ -154,6 +162,7 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
         // 这里 field / getter / record / create 四处一起改）。
         display.displayOffset = Objects.requireNonNullElseGet(pojo.displayOffset, Vector3f::new);
         display.sounds = Objects.requireNonNullElseGet(pojo.sounds, Maps::newHashMap);
+        display.thirdPersonAnimation = pojo.thirdPersonAnimation;
 
         return display;
     }
@@ -179,7 +188,9 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
             @SerializedName("display_offset")
             Vector3f displayOffset,
             @SerializedName("sounds")
-            Map<String, Identifier> sounds
+            Map<String, Identifier> sounds,
+            @SerializedName("third_person_animation")
+            me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation
     ) {
     }
 }

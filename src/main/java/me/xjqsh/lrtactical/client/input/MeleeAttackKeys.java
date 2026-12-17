@@ -117,6 +117,9 @@ public final class MeleeAttackKeys {
         // 本移植此前只做了冷却/位移/发包/vanilla swing，漏掉了这一句；所以 draw、inspect
         // 这类由其它输入触发的动画正常，唯独左右键攻击没有内容包动作。
         triggerAttackAnimation(stack, action);
+        // 第三人称（PAL）攻击动画。preAttack 已经自增过计数，减 1 得到与服务端广播一致的 combo
+        me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.onAttack(
+                player, action, combat.getActionCount(action) - 1);
         // 通知服务端做权威结算
         ClientPlayNetworking.send(new ClientMessagePrepareMeleeAttack(action, origin, direction));
         // 挥手动画（纯表现）

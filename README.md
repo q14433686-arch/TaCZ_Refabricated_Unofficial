@@ -188,13 +188,15 @@ melee、consumable、detonator，以及 explode / sticky / smoke / stun / effect
 （[原作 #28](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/issues/28)，仅限移植版、不得拿去卖），
 本分支开始附带原作的模型、贴图、动画、音效和内容数据：
 M67、RGN、烟雾弹、闪光弹、C4、燃烧瓶，三把近战武器，十种消耗品，闪光盾，以及 LR 锻造台的原作外观。
-背刺附魔、易燃效果（火焰伤害 ×2）、投掷物/近战的 display 音效与手雷弹跳声也已接上。
+背刺附魔、易燃效果（火焰伤害 ×2）、投掷物/近战的 display 音效与手雷弹跳声也已接上；
+近战武器的第三人称动画需要另装 [Player Animation Library](https://modrinth.com/mod/player-animation-library)
+（与 TaCZ 枪械第三人称动画用的是同一个可选依赖），没装时退回原版持握姿势。
 
 同时必须说明：
 
 - 这**不是正式授权**。原作美术由多位作者完成，任一作者提出异议，相关文件会在下一个版本移除；
 - 这些美术资源仍是 **All Rights Reserved**，不因放进本模组而变成 GPL，请勿单独提取或转发；
-- 还没有移植的部分：第三人称近战动画、交互键提示；
+- 原作资源已全部附带（清单里没有 `defer` 项）；个别玩法细节与原作的差异见 `docs/PORTING_NOTES.md`；
 - 已附带资源的物品是否在游戏内表现正常，以发布说明中的实测结论为准；
 - `provides` 只能满足 Fabric 的依赖 ID 检查，不等于任意 LRTactical 内容包都能直接运行；
 - 本移植产生的问题请反馈到本仓库，不要要求原作者为本端口提供支持。
@@ -414,7 +416,7 @@ Minecraft 26.3 收紧了翻译加载：**任意一个**资源包里的 `assets/<
 
 ## 7. 当前已知边界
 
-- LRTactical 是部分兼容框架（26.3 线：第三人称近战动画未实现）；第三方包兼容性需要逐包验证。
+- LRTactical 是部分兼容框架（26.3 线：近战第三人称动画需要 Player Animation Library）；第三方包兼容性需要逐包验证。
 - 26.3 的瞄具裁剪默认仍是本分支的掩码实现，不应描述成上游行为；镜内画中画（PIP）
   是实验性可选开关（见第 4 节），不保证每个 shader pack 与渲染模组组合都得到完全相同的结果。
 - 26.2 的现有实测记录中，Player Animation Library 在经历 TaCZ 趴姿再站起后，下一次切枪的

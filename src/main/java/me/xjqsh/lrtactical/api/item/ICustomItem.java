@@ -14,12 +14,12 @@ import java.util.Optional;
  * <h2>26.2 移植说明</h2>
  * <ul>
  *   <li>{@code ResourceLocation} → {@link Identifier}；</li>
- *   <li>上游的 {@code shouldBlockAttack/Use/PickBlock} 三个方法依赖 NeoForge 的
- *       {@code InputEvent.InteractionKeyMappingTriggered}，Fabric 无对应事件，
- *       <b>暂不移植</b>（它们只影响「持该物品时屏蔽左右键默认行为」的手感，
- *       不影响核心功能）。待客户端输入层移植时再一并处理，
- *       <b>不</b>先留空方法占位 —— 空实现会让调用方误以为功能已生效。</li>
- *   <li>{@code getAttackCoolDown(stack, MeleeAction)} 属近战子系统，随该模块一并移植。</li>
+ *   <li>上游的 {@code shouldBlockAttack/Use} 挂在 NeoForge 的
+ *       {@code InputEvent.InteractionKeyMappingTriggered} 上；本仓库的 TACZ 移植层已在
+ *       {@code cn.sh1rocu.tacz.api.event.InputEvent} 里模拟了这个事件（{@code MinecraftMixin} 触发），
+ *       消费方是 {@code client.input.LrClickBlocker}。上游的 {@code shouldBlockPickBlock} 没有任何调用方
+ *       （选取方块也是看 {@code shouldBlockUse}），故不移植。</li>
+ *   <li>{@code getAttackCoolDown(stack, MeleeAction, combo)} 属近战子系统，随该模块一并移植。</li>
  * </ul>
  */
 public interface ICustomItem {
@@ -72,5 +72,21 @@ public interface ICustomItem {
 
     default boolean blockOffhandRendering(ItemStack stack) {
         return true;
+    }
+
+    /**
+     * 主手持有时是否屏蔽原版攻击键（左键挖掘 / 攻击实体 / 挥手）。按住 TACZ 交互键时不屏蔽。
+     * 见 {@code client.input.LrClickBlocker}。
+     */
+    default boolean shouldBlockAttack() {
+        return false;
+    }
+
+    /**
+     * 主手持有时是否屏蔽原版使用键与选取方块（开门、放方块、和村民交易……）。按住 TACZ 交互键时不屏蔽；
+     * 持近战武器时交互改由 TACZ 交互键完成（{@code InteractKey}）。
+     */
+    default boolean shouldBlockUse() {
+        return false;
     }
 }

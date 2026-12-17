@@ -81,6 +81,9 @@ public class TaCZFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(
                 me.xjqsh.lrtactical.client.audio.DeafenState::tick);
         me.xjqsh.lrtactical.network.LrNetworkHandler.registerS2CPackets();
+        // 近战武器的第三人称 PAL 动画（可选依赖）。必须在 ClientSetupEvent.init() 之后：
+        // PlayerAnimatorCompat.isInstalled() 要等它跑过才有值。
+        me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.init();
         // 附属模块 LRTactical 的近战按键监听。
         // 直接复用原版左右键（不新建 KeyMapping，避免与原版冲突），
         // 挥空也会发包 -> 解决「AOE 必须先命中一个」与「右键没反应」。
@@ -132,6 +135,9 @@ public class TaCZFabricClient implements ClientModInitializer {
         EntityKillByGunEvent.CALLBACK.register(ClientHitMark::onEntityKill);
 
         InputEvent.InteractionKeyMappingTriggered.EVENT.register(ClientPreventGunClick::onClickInput);
+        // LRTactical：持近战武器时屏蔽原版左右键（上游 ClientEventsHandler#onClickInput）
+        InputEvent.InteractionKeyMappingTriggered.EVENT.register(
+                me.xjqsh.lrtactical.client.input.LrClickBlocker::onClickInput);
 
         com.tacz.guns.client.event.PackCompatibilityNotice.register();
         ClientTickEvents.START_CLIENT_TICK.register(ClientGunTimeLifecycle::tick);

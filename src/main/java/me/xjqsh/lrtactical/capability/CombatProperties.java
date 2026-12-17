@@ -97,6 +97,10 @@ public class CombatProperties {
 
         if (coolDownTick > 0) {
             coolDownTick--;
+            // 上游：不允许疾跑攻击的武器（闪光盾）在冷却期间强制取消疾跑
+            if (mainHand.getItem() instanceof IMeleeWeapon weapon && !weapon.canSprintingAttack()) {
+                entity.setSprinting(false);
+            }
         }
         if (drawingTick > 0) {
             drawingTick--;
@@ -159,17 +163,23 @@ public class CombatProperties {
 
         // 计数放在门禁之后：冷却中或被内容包禁用的动作不消耗连击序号，
         // 否则连点会把 counter 推高，而实际一次都没打出去。
-        actionCounts.put(action, actionCounts.getOrDefault(action, 0) + 1);
+        // combo = 自增前的次数（第一击为 0），与上游 preAttack 的 cnt 一致
+        int combo = actionCounts.getOrDefault(action, 0);
+        actionCounts.put(action, combo + 1);
 
-        coolDownTick = weapon.getAttackCoolDown(stack, action);
+        coolDownTick = weapon.getAttackCoolDown(stack, action, combo);
         lastMaxTick = coolDownTick;
 
-        int delay = weapon.getAttackDelay(stack, action);
+        int delay = weapon.getAttackDelay(stack, action, combo);
 
         if (entity instanceof ServerPlayer) {
             // 服务端宽限 1 tick，平衡网络延迟造成的「客户端已好、服务端还差一点」
             this.coolDownTick = Math.max(0, coolDownTick - 1);
-            DelayAttack attack = new DelayAttack(delay, stack, action, origin, direction);
+            // 第三人称攻击动画：通知追踪者（不含攻击者本人，他在按键时已本地播放）
+            com.tacz.guns.network.NetworkHandler.sendToTrackingEntity(
+                    new me.xjqsh.lrtactical.network.ServerMessageMeleeAnimation(entity.getId(), action, combo),
+                    entity);
+            DelayAttack attack = new DelayAttack(delay, stack, action, origin, direction, combo);
             if (delay <= 0) {
                 attack.perform(entity);
             } else {
@@ -261,9 +271,11 @@ public class CombatProperties {
         private final MeleeAction action;
         private final Vec3 origin;
         private final Vec3 direction;
+        private final int combo;
 
-        DelayAttack(int delay, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction) {
+        DelayAttack(int delay, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction, int combo) {
             super(delay);
+            this.combo = combo;
             this.stack = stack;
             this.action = action;
             this.origin = origin;
@@ -285,7 +297,7 @@ public class CombatProperties {
             // origin/direction 仅作为客户端上报的参考，这里以服务端权威状态为准。
             Vec3 realOrigin = serverPlayer.getEyePosition();
             Vec3 realDirection = serverPlayer.getLookAngle().normalize();
-            weapon.performAttack(serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection);
+            weapon.performAttack(serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection, combo);
         }
     }
 

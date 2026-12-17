@@ -87,6 +87,17 @@ public interface IMeleeWeapon extends ICustomItem {
     }
 
     @Override
+    default boolean shouldBlockAttack() {
+        return true;
+    }
+
+    /** 右键是重击，因此默认屏蔽原版使用（上游同）。 */
+    @Override
+    default boolean shouldBlockUse() {
+        return true;
+    }
+
+    @Override
     default boolean isSame(ItemStack i, ItemStack j) {
         IMeleeWeapon a = IMeleeWeapon.of(i);
         IMeleeWeapon b = IMeleeWeapon.of(j);
@@ -118,18 +129,24 @@ public interface IMeleeWeapon extends ICustomItem {
         return me.xjqsh.lrtactical.api.LrTacticalAPI.getMeleeIndex(stack);
     }
 
-    /** 本次动作的冷却（tick）。 */
-    default int getAttackCoolDown(ItemStack stack, MeleeAction action) {
+    /**
+     * 本次动作的冷却（tick）。
+     *
+     * <p>{@code combo} = 该动作此前已执行的次数（第一击为 0）。index 里某个动作可以写成<b>数组</b>
+     * 表示连招，第 n 击取 {@code 数组[n % 长度]}（上游 0.4.4 {@code CombatData#getAttackInfo(action, index)}）；
+     * 写成单个对象时与 combo 无关。延迟与结算同理。
+     */
+    default int getAttackCoolDown(ItemStack stack, MeleeAction action, int combo) {
         return getMeleeIndex(stack)
-                .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
+                .map(index -> index.getData().getAttackInfo().getAttackInfo(action, combo))
                 .map(CombatData.MeleeAttackInfo::getCooldown)
                 .orElse(0);
     }
 
     /** 从按下到判定的延迟（tick），用于对齐挥击动画。 */
-    default int getAttackDelay(ItemStack stack, MeleeAction action) {
+    default int getAttackDelay(ItemStack stack, MeleeAction action, int combo) {
         return getMeleeIndex(stack)
-                .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
+                .map(index -> index.getData().getAttackInfo().getAttackInfo(action, combo))
                 .map(CombatData.MeleeAttackInfo::getDelay)
                 .orElse(0);
     }
@@ -146,6 +163,14 @@ public interface IMeleeWeapon extends ICustomItem {
                 .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
                 .map(CombatData.MeleeAttackInfo::getMovement)
                 .orElse(null);
+    }
+
+    /**
+     * 冷却期间是否允许保持疾跑。返回 false 的武器（闪光盾）在攻击冷却中会被强制取消疾跑
+     * （上游 {@code CombatProperties#tick}）。
+     */
+    default boolean canSprintingAttack() {
+        return true;
     }
 
     /**
@@ -184,15 +209,16 @@ public interface IMeleeWeapon extends ICustomItem {
      *
      * @param origin    索敌起点（攻击者眼睛位置）
      * @param direction 索敌方向（单位向量）
+     * @param combo     连招序号，见 {@link #getAttackCoolDown}
      * @return 实际命中的目标数
      */
     default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
-                              Vec3 origin, Vec3 direction) {
+                              Vec3 origin, Vec3 direction, int combo) {
         MeleeWeaponIndex<?> index = getMeleeIndex(stack).orElse(null);
         if (index == null) {
             return 0;
         }
-        CombatData.MeleeAttackInfo info = index.getData().getAttackInfo().getAttackInfo(action);
+        CombatData.MeleeAttackInfo info = index.getData().getAttackInfo().getAttackInfo(action, combo);
         if (info == null) {
             return 0;
         }

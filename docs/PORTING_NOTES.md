@@ -117,6 +117,40 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
 }
 ```
 
+### 2.5.1 与上游 1.21.1（`cd7a39c`）有意不同的地方
+
+对照上游逐项核过之后，下面几处是**故意**和上游不一样的，改之前先读理由：
+
+- **近战命中判定在服务端。** 上游是客户端在前摇结束时索敌，再用 `CMeleeAttackRequest`
+  把目标列表发给服务端；服务端判失败时回 `SResetMeleeSyncMessage`，另有 `preparingAttack` 超时。
+  这里客户端只发一个 `ClientMessagePrepareMeleeAttack`，前摇计时、索敌、结算都在服务端
+  （`CombatProperties.DelayAttack`）。因此上面那两个包和超时**不需要移植**，
+  也少了一个可以被伪造的输入。前冲位移、挥击音效和动画仍由客户端本地播放。
+- **连击序号 `combo`**：`IMeleeWeapon#getAttackCoolDown / getAttackDelay / performAttack` 都带
+  `int combo`（这次攻击之前已经打出的次数，第一击为 0），与上游 `preAttack` 的 `cnt` 一致。
+  内置近战 JSON 是单个对象，所以目前看不出区别；内容包把某个动作写成数组时按 `combo % size` 选取。
+- **闪光盾挡住所有来自正面的伤害**，与上游一致：子弹按视线方向的点积判断，
+  其他伤害按头部朝向判断，跳过 `bypasses_shield` 和穿透箭。全挡时播放 `SHIELD_BLOCK`，
+  被斧子打中会禁用（`canDisableBlocking`）。26.3 没有 `isDamageSourceBlocked` / `disableShield`，
+  所以走的是 `LivingEntityFlashShieldMixin` → `blockUsingItem`。闪光盾不允许疾跑攻击：
+  冷却期间 `CombatProperties.tick` 会取消疾跑。
+- **左右键屏蔽**（上游 `ClientEventsHandler#onClickInput`）：`ICustomItem#shouldBlockAttack /
+  shouldBlockUse`，近战武器两者都为 true，闪光盾的使用键为 false。实现在
+  `client/input/LrClickBlocker`，按住 TACZ 交互键、或交互键正在代发使用时不屏蔽。
+  上游还有 `shouldBlockPickBlock`，但上游没有任何地方调用它，这里没有移植；鼠标中键沿用 `shouldBlockUse`。
+- **交互键**：手持近战武器时，TACZ 交互键对配置白名单里的方块/实体代发一次使用
+  （`InteractKey#doMeleeInteractLogic`），提示文字同样对近战显示。
+- **第三人称近战动画**改用 TACZ 已接入的 zigythebird PAL（上游的 KosmX PlayerAnimator 没有 26.3 版）。
+  代码在 `compat/pal/LrPalAnimations`，只有装了 PAL 才会加载。
+  - 四层：下半身 97、上半身待机 98、攻击 99、视角修正 100，都排在 TACZ 的 93-96 之上。
+    上游的攻击与待机共用一层，每帧检查攻击动画是否播完；PAL 的一次性动画播完后控制器会自己停下，
+    所以这里把攻击单独放一层叠在待机上，不需要那段检查。
+  - 攻击者本人在按键时本地播放；其他玩家靠 `ServerMessageMeleeAnimation`（服务端发给追踪者，不含本人）。
+  - 移动状态的速度用位置差而不是 `getDeltaMovement()`：远端玩家在客户端上的 deltaMovement 基本不更新。
+  - 停止同样只能「FADE_IN 到 null」，理由见 `PalAnimationManager#stop`。
+  - 消耗品 display 里的 `third_person_animation` 仍然忽略（上游的 `IdleAnimationHandler` 也只读近战）。
+- **低抛提示箭头** `textures/gui/arrow.png` 原图 16×8，按上游参数缩到 8×4、0.7 透明度画出。
+
 ---
 
 ## 3. 渲染层：26.2 的硬约束

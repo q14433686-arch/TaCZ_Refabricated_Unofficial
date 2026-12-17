@@ -85,9 +85,8 @@ MERGE_JSON = {
 }
 
 # (substring, reason). First match wins. Each entry names the code that is still missing.
-DEFER = [
-    ('player_animator/', 'needs third-person melee animation via PAL'),
-    ('textures/gui/arrow.png', 'needs InteractKeyTextOverlay'),
+DEFER: list[tuple[str, str]] = [
+    # Empty: every upstream asset now has the code that consumes it.
 ]
 
 # 1.21.1 NeoForge tag ids that do not exist on 26.3 Fabric.

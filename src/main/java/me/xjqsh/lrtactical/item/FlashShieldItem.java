@@ -40,7 +40,8 @@ import org.jetbrains.annotations.Nullable;
  * <h2>行为（与上游 0.4.4 对齐）</h2>
  * <ul>
  *   <li><b>被动格挡</b>：主手持有（不用按右键）、不在切入期、未被破防且还有耐久时，
- *       <b>只</b>挡正面来的 TACZ 子弹伤害（{@code #tacz:bullets}），按剩余耐久吸收，吸收多少扣多少耐久。
+ *       挡正面来的伤害（近战、箭、爆炸、TACZ 子弹等，规则同上游，见 {@link #tryBlock}），
+ *       按剩余耐久吸收，吸收多少扣多少耐久。
  *       见 {@link #tryBlock} 与 {@code mixin.common.LivingEntityFlashShieldMixin}；</li>
  *   <li><b>破防</b>：格挡时若直接伤害来源是手持破盾武器（斧）的生物，进入 {@value #DISABLE_TICKS} tick
  *       冷却，期间不能格挡、不能推击、不能闪光；</li>
@@ -134,13 +135,25 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
     }
 
     @Override
-    public int getAttackCoolDown(ItemStack stack, MeleeAction action) {
+    public int getAttackCoolDown(ItemStack stack, MeleeAction action, int combo) {
         return ATTACK_COOLDOWN;
     }
 
     @Override
-    public int getAttackDelay(ItemStack stack, MeleeAction action) {
+    public int getAttackDelay(ItemStack stack, MeleeAction action, int combo) {
         return ATTACK_DELAY;
+    }
+
+    /** 右键是蓄力闪光，走原版使用流程，不能屏蔽（上游同）。 */
+    @Override
+    public boolean shouldBlockUse() {
+        return false;
+    }
+
+    /** 上游：持盾推击后的冷却期间不能疾跑。 */
+    @Override
+    public boolean canSprintingAttack() {
+        return false;
     }
 
     @Override
@@ -149,7 +162,8 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
     }
 
     @Override
-    public int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction) {
+    public int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction,
+                             int combo) {
         if (action != MeleeAction.LEFT || !(attacker.level() instanceof ServerLevel level)) {
             return 0;
         }
@@ -257,14 +271,32 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
     }
 
     /**
-     * 上游 {@code LivingEntityMixin#isDamageSourceBlocked} + {@code ShieldBlockEventHandler}，
-     * 合并到 26.3 的 {@code LivingEntity#applyItemBlocking} 入口。
+     * 上游 {@code LivingEntityMixin#isDamageSourceBlocked} / {@code isBlocking} + {@code ShieldBlockEventHandler}
+     * + {@code PlayerMixin#disableShield}，合并到 26.3 的 {@code LivingEntity#applyItemBlocking} 入口。
+     *
+     * <h2>挡什么（对照 1.21.1 原版 + 上游 mixin）</h2>
+     * 上游把 {@code isBlocking()} 改成「持盾即为 true」，于是原版 {@code isDamageSourceBlocked} 对
+     * <b>所有</b>正面来的、不带 {@code #bypasses_shield}、不是穿透箭的伤害都返回 true（近战、箭、爆炸……），
+     * 另外再单独放行正面的 {@code #tacz:bullets}。本方法照此实现：
+     * <ul>
+     *   <li>子弹：来源 → 自己的水平向量与视线（{@code getViewVector}）点积 &lt; 0；</li>
+     *   <li>其它：同原版，用头部朝向（{@code calculateViewVector(0, yHeadRot)}）判断；</li>
+     *   <li>没有来源位置的伤害（摔落、着火、药水……）不挡。</li>
+     * </ul>
+     * 挡下量 = {@code min(伤害, 剩余耐久)}，挡多少扣多少耐久；完全挡下时播放原版盾牌格挡音
+     * （1.21.1 的实体事件 29）。
+     *
+     * <h2>破防</h2>
+     * 非弹射物、直接来源是生物、且该生物主手武器带 {@code minecraft:weapon} 的
+     * {@code disable_blocking_for_seconds}（26.3 的斧）时破防 {@value #DISABLE_TICKS} tick
+     * ——对应 1.21.1 {@code Player#blockUsingShield} → {@code attacker.canDisableShield()} → {@code disableShield}。
+     * 攻击者被弹开由 mixin 调原版 {@code blockUsingItem} 完成。
      *
      * @return 挡下的伤害量；{@code null} 表示闪光盾不处理这次伤害（交还原版格挡逻辑）
      */
     @Nullable
     public static Float tryBlock(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float damage) {
-        if (damage <= 0F || !source.is(com.tacz.guns.init.ModDamageTypes.BULLETS_TAG)) {
+        if (damage <= 0F) {
             return null;
         }
         ItemStack stack = entity.getMainHandItem();
@@ -275,10 +307,22 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
         if (sourcePos == null) {
             return null;
         }
-        // 上游判定：来源 → 自己 的水平向量与视线反向（点积 < 0）即为正面
         Vec3 toSelf = sourcePos.vectorTo(entity.position());
         toSelf = new Vec3(toSelf.x, 0.0, toSelf.z);
-        if (toSelf.dot(entity.getViewVector(1.0F)) >= 0.0) {
+        boolean frontal;
+        if (source.is(com.tacz.guns.init.ModDamageTypes.BULLETS_TAG)) {
+            frontal = toSelf.dot(entity.getViewVector(1.0F)) < 0.0;
+        } else {
+            if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)
+                    || source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+                    && arrow.getPierceLevel() > 0) {
+                return null;
+            }
+            float yaw = entity.getYHeadRot() * ((float) Math.PI / 180F);
+            Vec3 head = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+            frontal = toSelf.normalize().dot(head) < 0.0;
+        }
+        if (!frontal) {
             return null;
         }
         int rest = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
@@ -288,8 +332,13 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
         boolean disable = blocked > 0F && player != null
                 && !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
                 && source.getDirectEntity() instanceof LivingEntity attacker
-                && attacker.getSecondsToDisableBlocking() > 0F;
+                && canDisableBlocking(attacker);
         stack.hurtAndBreak((int) blocked, entity, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if (blocked >= damage) {
+            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                    net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, entity.getSoundSource(),
+                    1.0F, 0.8F + entity.getRandom().nextFloat() * 0.4F);
+        }
         if (player != null && blocked >= 1F) {
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
                     new me.xjqsh.lrtactical.network.ServerMessageShieldFeedback(
@@ -299,6 +348,14 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
             disable(player, player.getMainHandItem());
         }
         return blocked;
+    }
+
+    /**
+     * 攻击者手里的武器能否破盾。26.3 原版 {@code getSecondsToDisableBlocking()} 另要求武器是
+     * {@code getActiveItem()}（攻击者正在使用别的物品时为 0），这里同样沿用它，保持与原版盾牌一致。
+     */
+    private static boolean canDisableBlocking(LivingEntity attacker) {
+        return attacker.getSecondsToDisableBlocking() > 0F;
     }
 
     /** 破防（上游 {@code PlayerMixin#disableShield}）。只在服务端调用。 */
