@@ -9,7 +9,9 @@
   "_comment": "LRTactical (unofficial 26.3 port) mixins. Kept separate from tacz.*.mixins.json because those are bound to the cn.sh1rocu.tacz.mixin package.",
   "mixins": [
     "common.LivingEntityFlashShieldMixin",
-    "common.PlayerAttackBackstabMixin"
+    "common.PlayerAttackBackstabMixin",
+    "common.LivingEntityFlammableMixin",
+    "common.PlayerFlammableMixin"
   ],
   "client": [
     "client.GuiGraphicsExtractorMixin",

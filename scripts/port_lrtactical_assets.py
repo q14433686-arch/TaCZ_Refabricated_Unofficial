@@ -86,8 +86,6 @@ MERGE_JSON = {
 
 # (substring, reason). First match wins. Each entry names the code that is still missing.
 DEFER = [
-    ('molotov', "needs effect lrtactical:flammable (BurnedEffect)"),
-    ('textures/mob_effect/flammable.png', "needs effect lrtactical:flammable (BurnedEffect)"),
     ('player_animator/', 'needs third-person melee animation via PAL'),
     ('textures/gui/arrow.png', 'needs InteractKeyTextOverlay'),
 ]
