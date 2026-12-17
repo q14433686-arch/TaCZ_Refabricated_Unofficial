@@ -82,6 +82,7 @@ public class PackClientSmoke implements FabricClientGameTest {
                 GunMod.LOGGER.info("PORT_IRIS: thermal and new-item regression passed");
                 return;
             }
+            LrTacticalSmoke.run(context, world);
             // Remote clients get the derived capability, never the server's logic file.
             context.waitFor(client -> {
                 var index = CommonNetworkCache.INSTANCE.getGunIndex(Identifier.parse("port_test:scripted"));

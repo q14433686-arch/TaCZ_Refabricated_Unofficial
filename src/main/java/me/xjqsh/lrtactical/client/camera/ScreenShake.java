@@ -40,6 +40,15 @@ public final class ScreenShake {
         shakeType = 2 * (Math.random() - 0.5);
     }
 
+    /** 立即结束当前震动（客户端测试用它让后续截图回到静止镜头）。 */
+    public static void stop() {
+        shakeTime = 0;
+    }
+
+    public static boolean isActive() {
+        return shakeTime > 0;
+    }
+
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         if (shakeTime <= 0) {
             return;

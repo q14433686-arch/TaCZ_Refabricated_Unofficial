@@ -78,6 +78,11 @@ fi
 if [[ ${TACZ_SMOKE_PAL:-} == true ]]; then
     grep -F 'PORT_PAL: re-entry support arm' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_PAL: offscreen' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -F 'PORT_PAL_LR:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -Fq 'PORT_PAL_LR: bat idle arm' "$run/logs/latest.log"
+    for frame in tacz_pal_remote_melee_{dagger,idle,attack}; do
+        test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
+    done
     exit
 fi
 # Require both material paths, not just a generic "rendered" message. Frame data stays in the job artifact.
@@ -181,6 +186,15 @@ printf '::notice::%s\n' "$(grep -F 'PORT_CONFIG:' "$run/logs/latest.log")"
 
 grep -Fq 'PORT_CORE:' "$run/logs/latest.log"
 printf '::notice::%s\n' "$(grep -F 'PORT_CORE:' "$run/logs/latest.log")"
+
+# LRTactical parity: toggle-use input path, anvil guard, grenade screen shake (each has a negative control).
+for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline'; do
+    grep -Fq "$marker" "$run/logs/latest.log"
+done
+grep -E 'PORT_LR_(TOGGLE|ANVIL|SHAKE):' "$run/logs/latest.log" | sed 's/^/::notice::/'
+for frame in tacz_lr_toggle_using tacz_lr_toggle_cancelled tacz_lr_shake_far tacz_lr_shake_near; do
+    test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
+done
 
 for marker in PORT_RACK_PREVIEW: PORT_OUTLINE: PORT_MATERIALS: PORT_WORLD_TRACER: PORT_FRAGMENTS: PORT_HOVER: PORT_RACK_LOAD:; do
     grep -F "$marker" "$run/logs/latest.log" | sed 's/^/::notice::/'

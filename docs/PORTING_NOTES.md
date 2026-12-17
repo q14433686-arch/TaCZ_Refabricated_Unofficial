@@ -150,6 +150,33 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
   - 停止同样只能「FADE_IN 到 null」，理由见 `PalAnimationManager#stop`。
   - 消耗品 display 里的 `third_person_animation` 仍然忽略（上游的 `IdleAnimationHandler` 也只读近战）。
 - **低抛提示箭头** `textures/gui/arrow.png` 原图 16×8，按上游参数缩到 8×4、0.7 透明度画出。
+- **切换式消耗品**（`use_mode: toggle`，内置 10 种消耗品都是）：右键一次开始读条，松开也继续，
+  读完生效或再按一次右键取消。上游用 `MinecraftMixin` 拦掉松键时的
+  `releaseUsingItem`。这里的 `MinecraftToggleUseMixin` 做同样的事；再次按下使用键时由
+  `client/input/ConsumableToggleUse` 调用原版 `releaseUsingItem`（走原版 RELEASE_USE_ITEM 包，
+  **没有新增 C2S 包**），并通过 `UsePressGate.consumeCurrentPress` 吞掉这一次按键，
+  免得同一下又开始一次新的使用。打开界面、旁观模式、副手物品都不触发。
+- **铁砧**（上游 `AnvilMenuMixin`）：同类 LR 物品共用一个注册物品（所有近战武器都是 `MeleeItem`，
+  靠 `CUSTOM_DATA` 里的 id 区分），原版铁砧会允许「拿棒球棍修匕首」并合并附魔。`createResult` 开头
+  拦下两个输入都是 LR 物品但 `ICustomItem#isSame` 不同的情况；同款物品修复、单件改名不受影响。
+- **爆炸震屏**：上游的 `SShakeScreenMessage` 对应这里的 `ServerMessageScreenShake`
+  （`lrtactical:s2c_screen_shake`）。`GrenadeEntity` 爆炸时发给爆炸半径 ×2 内的玩家，
+  时长/幅度取内容 JSON 的 `screen_shake_time` / `screen_shake_amplitude`。镜头偏移在
+  `client/camera/ScreenShake`，挂在 `ViewportEvent.CAMERA` 上。上游的震屏倍率配置没有移植，固定为 1.0。
+- **创造栏的枪包筛选、枪械工作台的包信息与链接按钮**（上游 `CreativePackFiltersMixin` /
+  `GunSmithTableScreenMixin`）直接改在 TACZ 自己的 `CreativePackFilters` / `GunSmithTableScreen` 里，
+  不另写 mixin：两边的源码都在本仓库。
+- **第一人称手臂与副手**（上游 `PlayerModelMixin` 与 `ClientEventsHandler` 的副手取消）：
+  手持 LR 物品时重置手臂姿态；`ICustomItem#blockOffhandRendering` 为 true 时不画副手。
+- **闪光与耳鸣**：上游在 `GameRendererMixin` 里直接画全屏白色；这里是 HUD 层的 `BlindnessOverlay`，
+  alpha 至少为 1，因为 26.x 在 alpha=0 时整段跳过。耳鸣的消声在 `SoundInstanceVolumeMixin`
+  （`AbstractSoundInstance#getVolume`）里，系数和豁免表与上游 `SoundHandler` 相同；
+  上游的 `BLACK_FLASH` 配置没有移植，固定为白色。
+- **仍然缺的部分**：
+  - `destroy_multiplier`（爆炸破坏力倍率）会读取，但不生效：26.3 的 `Level#explode` 没有这个参数，
+    要支持就得另写一套爆炸逻辑。
+  - `ConsumableUseEvent` 没有移植：它是 NeoForge 事件总线上的扩展 API，本仓库没有调用方。
+- 上游的 `breakItem`、`ItemAttributesHandler`、`SSplashParticle`、`SightTraceUtil` 已经由原版组件或现有代码覆盖，不需要单独移植。
 
 ---
 
