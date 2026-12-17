@@ -1,0 +1,31 @@
+package me.xjqsh.lrtactical.mixin.common;
+
+import me.xjqsh.lrtactical.item.FlashShieldItem;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * 闪光盾的被动格挡。
+ *
+ * <p>上游 1.21.1 改的是 {@code isDamageSourceBlocked} / {@code isBlocking}，再由
+ * {@code LivingShieldBlockEvent} 按剩余耐久截断格挡量。26.3 这两个方法都没了：格挡统一走
+ * {@code LivingEntity#applyItemBlocking}，且只认「正在使用、带 {@code BLOCKS_ATTACKS} 组件」的物品，
+ * 而闪光盾是<b>持有即格挡</b>、不需要按住右键。所以在入口处接管，规则见
+ * {@link FlashShieldItem#tryBlock}；不适用时原样交还原版逻辑。
+ */
+@Mixin(LivingEntity.class)
+public abstract class LivingEntityFlashShieldMixin {
+    @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
+    private void lrtactical$flashShieldBlock(ServerLevel level, DamageSource source, float damage,
+                                             CallbackInfoReturnable<Float> cir) {
+        Float blocked = FlashShieldItem.tryBlock((LivingEntity) (Object) this, source, damage);
+        if (blocked != null) {
+            cir.setReturnValue(blocked);
+        }
+    }
+}

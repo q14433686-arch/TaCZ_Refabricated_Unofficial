@@ -94,7 +94,7 @@ public final class MeleeAttackKeys {
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return;
         }
-        if (!weapon.canAttack(stack, action)) {
+        if (!weapon.canAttack(player, stack, action)) {
             return;
         }
 

@@ -56,8 +56,12 @@ public final class MeleeAttackHandler {
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return InteractionResult.PASS;
         }
+        // 闪光盾被破防时 canAttack 为 false，但也不该退回「拿盾当普通物品打人」（上游 shouldBlockAttack）
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem) {
+            return InteractionResult.FAIL;
+        }
         // 拿的是近战武器但没配左键动作：交还原版，表现为普通物品打人
-        if (!weapon.canAttack(stack, me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT)) {
+        if (!weapon.canAttack(player, stack, me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT)) {
             return InteractionResult.PASS;
         }
         // 结算由 MeleeAttackKeys -> C2S -> CombatProperties 完成，这里只负责挡住原版

@@ -1,0 +1,24 @@
+{
+  "_comment": [
+    "结构与 items/melee.json 相同，说明见该文件。",
+    "上游 models/item/flash_shield.json 用 builtin/entity（26.x 已移除），故改写成本仓的 condition 分流；",
+    "on_false 用原版盾牌贴图的平面占位，不引用上游美术。"
+  ],
+  "model": {
+    "type": "minecraft:condition",
+    "property": "lrtactical:has_custom_display",
+    "on_true": {
+      "type": "lrtactical:dynamic_item",
+      "base": "lrtactical:item/flash_shield_dynamic"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "lrtactical:item/flash_shield"
+    }
+  },
+  "properties": {
+    "oversized_in_gui": true,
+    "hand_animation_on_swap": false,
+    "swap_animation_scale": 0.0
+  }
+}

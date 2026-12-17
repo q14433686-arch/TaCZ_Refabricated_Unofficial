@@ -60,6 +60,7 @@ SKIP = {
 # Upstream files whose jar path this port already ships in an adapted form. Ours stay.
 MAIN_ADAPTED = {
     'assets/lrtactical/models/item/consumable.json': '26.3 item model, kept',
+    'assets/lrtactical/models/item/flash_shield.json': 'upstream uses builtin/entity (removed in 26.x); 26.3 item model, kept',
     'assets/lrtactical/models/item/melee.json': '26.3 item model, kept',
     'assets/lrtactical/models/item/throwable.json': '26.3 item model, kept',
     'data/lrtactical/data/blocks/smith_table.json': '26.3 workbench data, kept',
@@ -85,12 +86,8 @@ MERGE_JSON = {
 
 # (substring, reason). First match wins. Each entry names the code that is still missing.
 DEFER = [
-    ('flash_shield', 'needs FlashShieldItem + renderer/animation/block handling'),
-    ('/shield/', 'needs FlashShieldItem + renderer/animation/block handling'),
     ('molotov', "needs effect lrtactical:flammable (BurnedEffect)"),
     ('textures/mob_effect/flammable.png', "needs effect lrtactical:flammable (BurnedEffect)"),
-    ('backstab', 'needs the backstab enchantment hook'),
-    ('data/minecraft/tags/', 'enchantable tags; only meaningful with backstab'),
     ('player_animator/', 'needs third-person melee animation via PAL'),
     ('textures/gui/arrow.png', 'needs InteractKeyTextOverlay'),
 ]

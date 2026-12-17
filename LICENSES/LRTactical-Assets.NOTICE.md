@@ -47,8 +47,11 @@ LRTactical 美术作者 LeComte（[@LeComte909](https://github.com/LeComte909)�
   另有 `sounds.json` 与两个语言文件只追加了缺少的键（`merge-main`）。
 - 适配：模型、贴图、动画、音效**一律原样**。唯一的内容改动是 7 个配方里的物品标签
   `c:leather` → `c:leathers`（1.21.1 NeoForge 的标签名在 26.3 Fabric 上不存在）。
-- 暂缓（`defer`，未写入）：闪光盾、燃烧瓶（依赖未移植的燃烧效果）、背刺附魔及相关标签、
-  第三人称近战动画、交互键提示箭头。对应代码移植后再导入。
+- 暂缓（`defer`，未写入）：燃烧瓶（依赖未移植的燃烧效果）、第三人称近战动画、交互键提示箭头。
+  对应代码移植后再导入。
+- 放在 `src/main/resources` 而不是隔离目录的上游文件：背刺附魔 `data/lrtactical/enchantment/backstab.json`
+  与 `data/minecraft/tags/` 下的 6 个附魔标签。它们是程序数据、不是美术；放进隔离目录的话，
+  移除美术时会留下引用不存在附魔的标签，导致标签加载报错。清单中状态为 `skip`（与上游逐字节相同）。
 
 重新生成与校验：
 

@@ -153,7 +153,7 @@ public class CombatProperties {
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return false;
         }
-        if (coolDownTick > 0 || !weapon.canAttack(stack, action)) {
+        if (coolDownTick > 0 || !weapon.canAttack(entity, stack, action)) {
             return false;
         }
 
@@ -199,10 +199,9 @@ public class CombatProperties {
      * （专用服务器上连 display 类都加载不到）。因此上游也是在客户端本地播放：
      * {@code level().playLocalSound(...)} 只在本机出声、不发包。
      *
-     * <p>代价是「别人听不到你的挥刀声」。这与上游行为一致，也是数据放在资源包里的必然结果 ——
-     * 内容包若希望全场可闻，应当改用 {@code index}（数据包）里的音效字段，
-     * 由服务端 {@code level.playSound(null, ...)} 广播。<b>此处刻意不自行加广播</b>：
-     * 那需要新增一个 S2C 包与数据通道，属于超出「动画层补完」范围的设计变更。
+     * <p>其他玩家听到的那一份由服务端在结算时经 {@code ServerMessageCustomSound} 广播
+     * （{@code IMeleeWeapon#performAttack}，与上游 0.4.4 一样跳过攻击者本人），
+     * 所以这里只负责攻击者自己、零延迟的那一份。
      *
      * <h2>26.2 签名核对</h2>
      * {@code Level#playLocalSound(double,double,double,SoundEvent,SoundSource,float,float,boolean)}

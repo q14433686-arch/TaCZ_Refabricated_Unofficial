@@ -148,6 +148,14 @@ public interface IMeleeWeapon extends ICustomItem {
                 .orElse(null);
     }
 
+    /**
+     * 带攻击者的版本（上游签名）。默认等同 {@link #canAttack(ItemStack, MeleeAction)}；
+     * 需要看攻击者状态的物品（闪光盾：被斧头破防期间不能推击）覆写它。所有调用方都走这一版。
+     */
+    default boolean canAttack(net.minecraft.world.entity.player.Player attacker, ItemStack stack, MeleeAction action) {
+        return canAttack(stack, action);
+    }
+
     /** 本次动作是否有配置（没配就不该响应该按键）。 */
     default boolean canAttack(ItemStack stack, MeleeAction action) {
         return getMeleeIndex(stack)
@@ -195,11 +203,20 @@ public interface IMeleeWeapon extends ICustomItem {
 
         // 基础伤害 = 攻击者的 ATTACK_DAMAGE 属性（已含武器的属性修饰）× 本段倍率
         float base = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * info.getFactor();
+        Identifier displayId = getDisplayId(stack);
+
+        // 上游：挥击音效广播给「别人」（攻击者本人在客户端 CombatProperties#playAttackSound 已本地播过）
+        playMeleeSound(attacker, displayId, action.getId(), false);
 
         int hitCount = 0;
+        boolean crit = false;
+        boolean kill = false;
         for (Entity target : info.getHitbox().filterTargets(attacker, origin, direction)) {
-            if (hurtSingle(attacker, target, level, base, info.getKnockback())) {
+            int result = hurtTarget(attacker, target, level, base, info.getKnockback());
+            if ((result & HIT) != 0) {
                 hitCount++;
+                crit |= (result & CRIT) != 0;
+                kill |= (result & KILL) != 0;
             }
         }
 
@@ -209,21 +226,50 @@ public interface IMeleeWeapon extends ICustomItem {
             if (durabilityDamage > 0) {
                 stack.hurtAndBreak(durabilityDamage, attacker, EquipmentSlot.MAINHAND);
             }
+            // 上游 MeleeItem#attack：命中音效键 kill > crit > <action>_hit；
+            // 别人听普通键，攻击者本人收到 _feedback 键（display 没配反馈音时回退到普通键）
+            String soundKey = kill ? "kill" : crit ? "crit" : action.getId() + "_hit";
+            playMeleeSound(attacker, displayId, soundKey, false);
+            playMeleeSound(attacker, displayId,
+                    soundKey + me.xjqsh.lrtactical.client.audio.ICustomSoundSupplier.FEEDBACK_SUFFIX, true);
         }
         attacker.causeFoodExhaustion(0.1F);
         return hitCount;
     }
 
+    /** {@link #hurtTarget} 的结果位。 */
+    int HIT = 1;
+    int CRIT = 2;
+    int KILL = 4;
+
     /**
-     * 对单个目标结算。
+     * 广播 display 里声明的近战音效（上游 {@code playMeleeSound(..., exceptSelf=true)} /
+     * {@code playMeleeSoundToAttacker}）。
      *
-     * @return 是否真的造成了伤害
+     * @param toAttackerOnly true = 只发给攻击者本人；false = 发给 64 格内除攻击者外的所有人
      */
-    private static boolean hurtSingle(ServerPlayer attacker, Entity target, ServerLevel level,
-                                      float base, float knockback) {
+    static void playMeleeSound(ServerPlayer attacker, Identifier displayId, String key, boolean toAttackerOnly) {
+        var message = new me.xjqsh.lrtactical.network.ServerMessageCustomSound(
+                me.xjqsh.lrtactical.network.ServerMessageCustomSound.Kind.MELEE,
+                displayId, key, attacker.position(), 2.0F, 1.0F);
+        if (toAttackerOnly) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(attacker, message);
+        } else {
+            me.xjqsh.lrtactical.network.ServerMessageCustomSound.sendNearby(
+                    attacker.level(), attacker.position(), message, attacker);
+        }
+    }
+
+    /**
+     * 对单个目标结算。闪光盾（{@code FlashShieldItem}）的推击也走这里。
+     *
+     * @return {@link #HIT} / {@link #CRIT} / {@link #KILL} 的位组合；0 表示没有造成伤害
+     */
+    static int hurtTarget(ServerPlayer attacker, Entity target, ServerLevel level,
+                          float base, float knockback) {
         if (target == attacker || !target.isAlive() || !target.isAttackable()
                 || target.skipAttackInteraction(attacker)) {
-            return false;
+            return 0;
         }
 
         float damage = base;
@@ -234,7 +280,12 @@ public interface IMeleeWeapon extends ICustomItem {
         // 上游依赖 NeoForge 的 CriticalHitEvent（Fabric 无），
         // 但原版判定本身在 26.2 是公开可用的，行为与原版完全一致而非「近似」。
         boolean critical = attacker.canCriticalAttack(target);
-        if (critical) {
+        // 【背刺】上游挂在 CriticalHitEvent 上：从背后命中强制暴击，倍率 = 原版倍率 + 等级×0.25。
+        float backstab = me.xjqsh.lrtactical.enchantment.Backstab.multiplier(attacker, target, critical);
+        if (backstab > 0) {
+            critical = true;
+            damage *= backstab;
+        } else if (critical) {
             damage *= 1.5F;   // 与原版 Player#attack 中的倍率一致（字节码确认常量 1.5）
         }
 
@@ -252,7 +303,7 @@ public interface IMeleeWeapon extends ICustomItem {
         // 26.2: Entity#hurt 返回 void，服务端判定入口是 hurtServer -> boolean（字节码确认）
         boolean hurt = target.hurtServer(level, source, damage);
         if (!hurt) {
-            return false;
+            return 0;
         }
 
         if (knockback > 0) {
@@ -265,6 +316,13 @@ public interface IMeleeWeapon extends ICustomItem {
         }
         // 附魔命中后效（火焰附加的点燃、抢夺的战利品等）
         EnchantmentHelper.doPostAttackEffects(level, target, source);
-        return true;
+        int result = HIT;
+        if (critical) {
+            result |= CRIT;
+        }
+        if (target instanceof net.minecraft.world.entity.LivingEntity living && living.isDeadOrDying()) {
+            result |= KILL;
+        }
+        return result;
     }
 }
