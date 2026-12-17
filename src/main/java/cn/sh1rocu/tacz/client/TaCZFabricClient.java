@@ -89,6 +89,11 @@ public class TaCZFabricClient implements ClientModInitializer {
         // 挥空也会发包 -> 解决「AOE 必须先命中一个」与「右键没反应」。
         InputEvent.MouseButton.Post.EVENT.register(
                 me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMousePress);
+        // 切换使用模式的消耗品：使用中再按一次使用键取消（松手不结束由 MinecraftToggleUseMixin 负责）。
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onMousePress);
+        InputEvent.Key.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onKeyPress);
         ParticleFactories.registerParticles();
         // All three blocks return RenderShape.INVISIBLE, so registration is mandatory:
         // without these renderers, placed tables/targets/statues are functional but invisible.
@@ -123,6 +128,8 @@ public class TaCZFabricClient implements ClientModInitializer {
         RenderTickEvent.EVENT.register(RefitTransform::tickInterpolation);
 
         ViewportEvent.CAMERA.register(CameraSetupEvent::applyLevelCameraAnimation);
+        // LRTactical 手雷爆炸的屏幕震动（ServerMessageScreenShake）
+        ViewportEvent.CAMERA.register(me.xjqsh.lrtactical.client.camera.ScreenShake::onComputeCameraAngles);
         BeforeRenderHandEvent.CALLBACK.register(CameraSetupEvent::applyItemInHandCameraAnimation);
         ViewportEvent.FOV.register(CameraSetupEvent::applyScopeMagnification);
         ViewportEvent.FOV.register(CameraSetupEvent::applyGunModelFovModifying);
