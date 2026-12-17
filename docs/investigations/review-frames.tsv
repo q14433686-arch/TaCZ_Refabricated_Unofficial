@@ -1,15 +1,26 @@
+# 86f4150c: LRTactical parity smoke. Toggle consumable mid-use (green HUD bar) / after the cancelling press;
+# grenade outside radius x2 (still) vs 1.8 blocks away (camera yaw/pitch/roll offset).
+50186502418	smoke	tacz_lr_toggle_using
+50186502418	smoke	tacz_lr_toggle_cancelled
+50186502418	smoke	tacz_lr_shake_far
+50186502418	smoke	tacz_lr_shake_near
+# 86f4150c: remote avatar, dagger (no third_person_animation) control / bat hold_upper / bat attack_right at ~10 ticks.
+50186502473	pal	tacz_pal_remote_melee_dagger
+50186502473	pal	tacz_pal_remote_melee_idle
+50186502473	pal	tacz_pal_remote_melee_attack
+# Earlier nominations (already saved under build-reports/visual/):
 # a2f53dda: first real rendered frame after each funded local shot / tracked server hit. No frozen time.
-44626162907	smoke	tacz_surface_ak_off
-44626162907	smoke	tacz_surface_ak_on
-44626162907	smoke	tacz_surface_rpg_off
-44626162907	smoke	tacz_surface_rpg_on
-44626162782	reimagined-act	tacz_surface_ak_off
-44626162782	reimagined-act	tacz_surface_ak_on
-44626162782	reimagined-act	tacz_surface_rpg_off
-44626162782	reimagined-act	tacz_surface_rpg_on
+# 44626162907	smoke	tacz_surface_ak_off
+# 44626162907	smoke	tacz_surface_ak_on
+# 44626162907	smoke	tacz_surface_rpg_off
+# 44626162907	smoke	tacz_surface_rpg_on
+# 44626162782	reimagined-act	tacz_surface_ak_off
+# 44626162782	reimagined-act	tacz_surface_ak_on
+# 44626162782	reimagined-act	tacz_surface_rpg_off
+# 44626162782	reimagined-act	tacz_surface_rpg_on
 # a3847d0d: both frames following real shots, successful ACT 128 receiver job.
-44639006524	reimagined-act	tacz_surface_objects_off
-44639006524	reimagined-act	tacz_surface_objects_on
+# 44639006524	reimagined-act	tacz_surface_objects_off
+# 44639006524	reimagined-act	tacz_surface_objects_on
 # a28882da: same occupied lane, no shader pack, real local shots.
-44640438182	smoke	tacz_surface_objects_off
-44640438182	smoke	tacz_surface_objects_on
+# 44640438182	smoke	tacz_surface_objects_off
+# 44640438182	smoke	tacz_surface_objects_on

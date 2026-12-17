@@ -87,6 +87,10 @@ if [[ ${TACZ_SMOKE_PAL:-} == true ]]; then
 fi
 # Require both material paths, not just a generic "rendered" message. Frame data stays in the job artifact.
 if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
+    # LRTactical verdicts first: later notices are dropped by the per-step cap. Enforced below.
+    if grep -Fq 'PORT_LR_' "$run/logs/latest.log"; then
+        printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
+    fi
     surface_frames
     for marker in 'spill=false, 64' 'spill=true, 64' 'third 3 blocks away retains its own'; do grep -Fq "$marker" "$run/logs/latest.log"; done
     # Geometry counts (deferred replay) and live frame samples are different measurements.
@@ -191,7 +195,6 @@ printf '::notice::%s\n' "$(grep -F 'PORT_CORE:' "$run/logs/latest.log")"
 for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline'; do
     grep -Fq "$marker" "$run/logs/latest.log"
 done
-grep -E 'PORT_LR_(TOGGLE|ANVIL|SHAKE):' "$run/logs/latest.log" | sed 's/^/::notice::/'
 for frame in tacz_lr_toggle_using tacz_lr_toggle_cancelled tacz_lr_shake_far tacz_lr_shake_near; do
     test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
 done

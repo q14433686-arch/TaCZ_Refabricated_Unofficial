@@ -17,6 +17,8 @@ git log --oneline cc990c3..de43f82 -- src/main/java/cn/sh1rocu/tacz/compat/rei
 git show de43f82:docs/investigations/ORDINARY_CRAFTING_26_3.md
 ```
 
+> **LRTactical 对齐包**（原作资源、闪光盾、燃烧瓶、近战第三人称动画、切换式消耗品、铁砧保护、震屏）移到 26.4 与 1.21.11 的执行单：[LR_TACTICAL.md](LR_TACTICAL.md)。
+>
 > **R1-hotfix 之后的 Iris 1.12 / Vulkan 修复**（崩溃、镜片发黑、热成像深度）单独成册：[R1_HOTFIX_IRIS_VULKAN.md](R1_HOTFIX_IRIS_VULKAN.md)。它还覆盖 `26.4` 与 Renovated（NeoForge）。
 
 ## 分批移植：带走行为和测试，重写平台接口
