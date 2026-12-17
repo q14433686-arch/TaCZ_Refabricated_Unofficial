@@ -94,7 +94,11 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
 边界必须写清楚：
 
 - `fabric.mod.json` 通过 `provides: ["lrtactical"]` 让内容包依赖检查能识别该附属；
-- 内置的是运行框架和少量测试数据，不包含原作 All Rights Reserved 的美术资源；
+- 内置运行框架和少量测试数据；原作 All Rights Reserved 的美术资源自 2026-12 起经作者非正式许可
+  附带（仅限移植版、不得拿去卖、任一作者可撤回），放在独立资源根 `src/lrtactical_assets/resources/`，
+  由 `scripts/port_lrtactical_assets.py` 从固定上游提交导入并生成 `LRTACTICAL_ASSETS.tsv`。
+  **不要**把这些文件挪进 `src/main/resources`，否则就不能一步移除。依据见
+  `LICENSES/LRTactical-Assets.NOTICE.md`；
 - 近战武器的伤害/攻速来自数据包 `attributes`，并兼容旧写法
   `generic.attack_damage` / `minecraft:generic.movement_speed` → 26.2 的
   `minecraft:attack_damage` / `minecraft:movement_speed`；

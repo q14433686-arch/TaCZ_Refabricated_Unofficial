@@ -40,6 +40,8 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 JAVA_ROOT = REPO / "src" / "main" / "java"
 SCRIPT_DIR = REPO / "src" / "main" / "resources" / "assets" / "lrtactical" / "scripts"
+# Imported LRTactical scripts (scripts/port_lrtactical_assets.py) land in a second resource root.
+SCRIPT_DIRS = [SCRIPT_DIR, REPO / "src" / "lrtactical_assets" / "resources" / "assets" / "lrtactical" / "scripts"]
 
 # Lua 状态机脚本里 `context:foo(` / `context.foo(` 的调用点
 CALL_RE = re.compile(r"[\w.]*context\s*[:.]\s*([A-Za-z_]\w*)\s*\(")
@@ -114,7 +116,7 @@ def main() -> int:
         return 0
 
     gaps: list[tuple[str, str]] = []
-    for lua in sorted(SCRIPT_DIR.glob("*.lua")):
+    for lua in sorted(p for d in SCRIPT_DIRS if d.exists() for p in d.glob("*.lua")):
         text = lua.read_text(encoding="utf-8", errors="ignore")
         called = sorted(set(CALL_RE.findall(text)))
         missing = [name for name in called if name not in available]

@@ -155,6 +155,9 @@ Release 正文首行必须是环境行（MC + 加载器 + Java + Fabric API + Fo
   是维护者置顶的本项目入口，措辞已协调好，改动前请谨慎。
 - 许可：代码 GPL-3.0；默认枪包资源 **CC BY-NC-ND 4.0**（ND 意味着**改动后再分发受限**，
   这是 Modrinth 发布的前置障碍）；MAE 为 MIT。
+- LRTactical 美术资源：All Rights Reserved，经作者**非正式**许可附带（不得拿去卖、任一作者可撤回）。
+  只放在 `src/lrtactical_assets/resources/`，只通过 `scripts/port_lrtactical_assets.py` 导入；
+  对外不得写成“已获授权”。见 `LICENSES/LRTactical-Assets.NOTICE.md`。
   详见 [`LICENSES.md`](LICENSES.md) 与
   [`docs/publish/DISCOVERABILITY_CHECKLIST.md`](docs/publish/DISCOVERABILITY_CHECKLIST.md) §4。
 

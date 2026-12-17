@@ -184,13 +184,22 @@ authored 对齐（实机验证待补）；其余内容不变。
 melee、consumable、detonator，以及 explode / sticky / smoke / stun / effect-cloud
 五类 throwable 的数据加载和基础运行路径。
 
+**原作内容（开发中，26.3 线）**：经 LRTactical 作者非正式许可
+（[原作 #28](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/issues/28)，仅限移植版、不得拿去卖），
+本分支开始附带原作的模型、贴图、动画、音效和内容数据：
+M67、RGN、烟雾弹、闪光弹、C4，三把近战武器，十种消耗品，以及 LR 锻造台的原作外观。
+
 同时必须说明：
 
-- 这是**部分代码与数据驱动框架**，不是原作的完整 Fabric 发行版；
-- `flash_shield` 没有移植；
-- 仓库没有打包原作的完整美术资源集，内容包仍需自带其获准分发的模型、贴图、动画和音效；
+- 这**不是正式授权**。原作美术由多位作者完成，任一作者提出异议，相关文件会在下一个版本移除；
+- 这些美术资源仍是 **All Rights Reserved**，不因放进本模组而变成 GPL，请勿单独提取或转发；
+- 还没有移植的部分：`flash_shield`（闪光盾）、燃烧瓶、背刺附魔、第三人称近战动画；
+- 已附带资源的物品是否在游戏内表现正常，以发布说明中的实测结论为准；
 - `provides` 只能满足 Fabric 的依赖 ID 检查，不等于任意 LRTactical 内容包都能直接运行；
 - 本移植产生的问题请反馈到本仓库，不要要求原作者为本端口提供支持。
+
+逐文件来源见 [`LRTACTICAL_ASSETS.tsv`](LRTACTICAL_ASSETS.tsv)，许可依据与移除流程见
+[`LICENSES/LRTactical-Assets.NOTICE.md`](LICENSES/LRTactical-Assets.NOTICE.md)。
 
 ---
 
