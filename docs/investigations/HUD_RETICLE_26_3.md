@@ -6,9 +6,10 @@
 
 持枪 XYZ 是每个账号一份；HUD 的查找顺序是 **具体枪包 ID → 枪包索引里的 `type` → 账号默认**。不按物品注册名（许多枪共用同一种物品）、翻译显示名或服务器地址分配。打开「准星 → 分配」，选当前手持，或按类别、枪名／ID 查找；样式、颜色、开火反馈、PNG 模式与 HUD 分享码作用于所选目标。覆盖保存的是**完整样式**。浏览不会创建覆盖；「移除覆盖 · 恢复继承」才会重新跟随上一级。按 Esc／取消，连待删除的覆盖也不会生效。
 
-例如：给 `rpg` 类别设圆环，再给 `tacz:m320` 单独导入下面的静态阶梯。`tacz:rpg7` 仍用圆环，步枪也不会跟着变。阶梯没有标距，用线长、粗细、间距、纵向比例和颜色控制外观，不读取弹道。旧版 HUD2 能导入这里已有的形状；不认识 `LADDER` 的旧客户端不能导入这个新形状。
+例如：给 `rpg` 类别设圆环，再给 `tacz:m320` 单独导入下面的静态阶梯。`tacz:rpg7` 仍用圆环，步枪也不会跟着变。阶梯没有标距，用线长、粗细、间距、纵向比例和颜色控制外观，不读取弹道。当前版本导出 HUD3；下面的 HUD2 写法也照样可导入（外观相同）。不认识 `LADDER` 的旧客户端不能导入这个形状，只认 HUD2 的客户端也不能导入 HUD3 码。
 
 ```
+TACZ-HUD3:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300,1.00,000000,255,35,2.00,10.00,1.00,90
 TACZ-HUD2:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300
 ```
 
@@ -27,8 +28,12 @@ TACZ-HUD2:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,
 | 回收时间 | 80–1500 ms | 默认 300 ms；快速连发从当前开度继续，不会每发先跳回原点 |
 | 枪械散布比例 | 0–400% | 默认为 100%；0% 只关掉基于枪械数据的那部分，仍有每发开合 |
 | 不透明度 | 0–255 | 8 位 alpha，0 全透明、255 不透明 |
+| 四段弧弧长 | 1–100% | 每段占 90° 的百分比；内半径、粗细同圆环 |
+| 描边宽度 / 描边不透明度 | 0.05–8.00 / 0–255 | 「更多」页。描边颜色输入 `#RRGGBB`，默认黑色；不透明度为 0 时不画描边 |
+| 外线长度 / 外线距中心 | 0.00–96.00 / −32.00–192.00 | 「更多」页，仅十字、T 字、双线。距中心从准星中心算起，不随内线间距变化 |
+| 外线粗细 / 外线不透明度 | 0.05–32.00 / 0–255 | 颜色与内线相同；外线画在内线下面 |
 
-几何量与单发扩张量可以输入两位小数；比例、毫秒和不透明度是整数。输入框可用 `.` 或 `,` 作小数点，分享码用 `.`。数值在浮点坐标中生效，不是把滑杆标签格式化后再取整绘制。**不是每次改 0.01 都会多亮一个屏幕像素**：这取决于 GUI 缩放和边界是否跨过像素采样中心。特别大的设计仅在预览卡片上等比缩小，不限制实际 HUD 尺寸。
+「外线移动」在动态间距下决定哪组线张开：两组／只外线／只内线／都不动。几何量与单发扩张量可以输入两位小数；比例、毫秒和不透明度是整数。输入框可用 `.` 或 `,` 作小数点，分享码用 `.`。数值在浮点坐标中生效，不是把滑杆标签格式化后再取整绘制。**不是每次改 0.01 都会多亮一个屏幕像素**：这取决于 GUI 缩放和边界是否跨过像素采样中心。特别大的设计仅在预览卡片上等比缩小，不限制实际 HUD 尺寸。
 
 ## 为什么改中心
 
@@ -51,9 +56,42 @@ TACZ-HUD2:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,
 ## 对照来源与边界
 
 - **CF 端游，不是手游或 CFHD**：[腾讯版本说明](https://cf.qq.com/webplat/info/news_version3/125/860/862/m640/202307/937743.shtml)、[策划对旧版扩散手感的回应](https://cf.qq.com/webplat/info/news_version3/125/860/m640/202309/940507.shtml)和[官方 PC 指南的「准星设置」](https://cf.qq.com/cp/a20241120mguide/pc/index.html)。参考的是可调颜色、线长、粗细、外围线、中心间距，圆形／十字加点，静态开关和代码分享。可核实的自定义设计说明始于 2023 年；[2026 年 1 月的端游更新](https://cf.qq.com/webplat/info/news_version3/125/860/862/m640/202601/981357.shtml)是给匠心工坊加了关闭准星的能力，不是重写玩家编辑参数。
-- **CS2，而非旧 CS:GO CVars**：Valve [2026-09-23 更新](https://www.counter-strike.net/news/updates)解释新版像素长度／厚度、分辨率缩放、零间距、静态方形和动态散布显示上限；[09-30 更新](https://store.steampowered.com/news/app/730/view/675133527946166402)又补了经典动态负间距、描边颜色和分享码字段。TaCZ 用 Minecraft **GUI 像素**；这里的 0.01 几何精度是本编辑器的设计，不是把 Valve 所说的 **alpha 步长 0.01** 当作线宽，也不照搬其真实散布算法或分享码。
+- **CS2，而非旧 CS:GO CVars**：Valve [2026-09-23 更新](https://www.counter-strike.net/news/updates)解释新版像素长度／厚度、分辨率缩放、零间距、静态方形和动态散布显示上限；[09-30 更新](https://store.steampowered.com/news/app/730/view/675133527946166402)又补了经典动态负间距、描边颜色和分享码字段。TaCZ 用 Minecraft **GUI 像素**；这里的 0.01 几何精度是本编辑器的设计，不是把 Valve 所说的 **alpha 步长 0.01** 当作线宽，也不照搬其真实散布算法。CS2 分享码只作为**导入／导出格式**读写，见下文「导入 CS2 / 无畏契约准星」。
 - **Minecraft 模组**：读了 MrCrayfish's Gun Mod 1.19.X 的 [`CrosshairHandler.onGunFired`](https://github.com/MrCrayfish/MrCrayfishGunMod/blob/2ddb4d43f567e23dbb2073a5b93dcea5decfbe0d/src/main/java/com/mrcrayfish/guns/client/handler/CrosshairHandler.java) 与 [`TechCrosshair`](https://github.com/MrCrayfish/MrCrayfishGunMod/blob/2ddb4d43f567e23dbb2073a5b93dcea5decfbe0d/src/main/java/com/mrcrayfish/guns/client/render/crosshair/TechCrosshair.java)。它把击发后事件传给准星，在点心外单独画动画，按 tick 衰减并插值。沿用「击发通知与视效分开」的思路；这里按经过的时间做渐开和有界回收，不复制其 Forge 渲染器、素材或数值。
 - **另一个对照是 ModularWarfare**：[`GunUI`](https://github.com/ModularMods/ModularWarfare/blob/3d3b929d9ae93e15c75a35c6f32e3f2c7b656bca/src/main/java/com/modularwarfare/client/hud/GunUI.java#L154-L198) 分开画固定点与四条外线；杆距由 [`calculateAccuracyClient`](https://github.com/ModularMods/ModularWarfare/blob/3d3b929d9ae93e15c75a35c6f32e3f2c7b656bca/src/main/java/com/modularwarfare/utility/RayUtil.java#L74-L102) 的枪械、移动和姿态等因素算出。它的动态旋转是另一回事。固定点与可动外线值得借鉴，但只看这个精度值不能满足「站定、散布不变，开火也要张开」；所以在 TaCZ 单独监听每发击发，而不让整套准星跟着枪模转。
+
+## 导入 CS2 / 无畏契约准星
+
+[#139](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues/139)。在「准星 → 分享」点「粘贴」：先按 TaCZ 自己的 HUD3/HUD2/HUD1 解析，失败后再试外部代码。外部代码只写入当前目标的草稿，保存才落盘；状态栏写「近似导入自 …」，黄字最多五行列出未转换的设置。
+
+| 能粘贴什么 | 识别方式 | 尺寸基准 |
+|---|---|---|
+| CS2 分享码 `CS` + 44 个字符 | 32 字节，首字节为校验和；分辨率高度为 0 视为无效 | 代码里记录的屏幕高度 |
+| 旧 `CSGO-xxxxx-…`（v1/v3/v4） | 按版本号分别解析 | v1 为 CS:GO 经典单位（屏高 / 480）；v3/v4（2026 年 9 月版 CS2）为代码里的屏幕高度，记录为 0 时按 1080 |
+| CS2 控制台指令 | 含 `cl_crosshair…` 的文本，可多行、可带分号。出现新版像素变量（如 `cl_crosshair_length`、`cl_crosshair_screen_height`）时按新版解析、未写的取新版默认值；否则按旧 CS:GO 变量解析、未写的取 CS:GO 默认值 | 新版：`cl_crosshair_screen_height`，未写按 1080；旧版：屏高 / 480 |
+| 无畏契约 `0;P;…` | 只读「主准星」段，遇到开镜（`A`）、狙击（`S`）段即停止并标注未转换 | 1080p：1 单位按 1 像素 |
+
+**换算只做一次**：`物理像素 = round(数值 × 当前窗口高度 / 基准高度)`，再除以界面缩放得到 GUI 像素，按 HUD3 精度保留两位小数。导入后就是普通的自画准星；之后改窗口大小、全屏或界面缩放不会重新换算，需要的话重新粘贴即可。最后整段先经 HUD3 编码再解码校验，任何越界都不会写进草稿（超出范围的值截断到边界，并标注「超出范围的数值」）。
+
+| 来源形状 | TaCZ 底形 | 开合方式 |
+|---|---|---|
+| CS2 动态十字 / 经典动态 / 旧式 | 十字（无竖线时为双线，T 形为 T 字） | 动态，枪械散布 100%；旧式（Legacy）为仅开火张开（散布 0%） |
+| CS2 静态十字 | 十字 | 静态 |
+| CS2 动态 / 静态圆环 | 圆环（CS2 的间距成为内半径） | 动态 / 静态 |
+| CS2 静态方形 / 静态四段弧 | 方框 / 四段弧 | 静态 |
+| CS2 动态四段弧 | 十字，动态 | 标注「动态四段弧」未转换 |
+| CS2 圆点 | 只留中心点 | 静态 |
+| 无畏契约内线 + 外线 | 十字 + 外线 | 内外线各自的「移动误差／射击误差」决定哪组线张开；内线静止、外线移动时设为动态、内线固定、散布 0% |
+
+间距按设计器的定义换算：十字类的间距从线和点中较粗者的边缘算起，所以 `设计器间距 = 来源间距 − max(线宽, 点径) / 2`。
+
+**通常会丢失的**：CS2 的分离线、跟随后坐、叠加混合、武器间距、半描边（改为全描边）、开镜圆点、单独竖线长度；无畏契约的开镜／狙击准星、随射击误差淡出、误差倍率、射击误差偏移、外线单独竖向长度；以及来源有、TaCZ 无法表达的点不透明度。完整列表见语言文件 `gui.tacz.view_tuning.foreign.lost.*`。
+
+**导出**（「复制为 CS2」「复制为无畏契约」）只对自画准星可用，同样按当前窗口换算，结果是近似值：CS2 不支持外线、描边只有 1 像素宽；无畏契约没有圆环、方框和四段弧，遇到这些形状提示「没有相近的形状」。阶梯导出为十字，椭圆比例丢失。CS2 导出的总是新的 `CS…` 码，不生成旧 `CSGO-` 码。
+
+**未核实的部分**：无畏契约「1 单位 = 1080p 下 1 像素」来自社区工具，没有官方说明；CS2 的像素长度按 [setposgg/cs2-crosshair](https://github.com/setposgg/cs2-crosshair) 对 2026-09-23 新版渲染的移植推算，均未与真实游戏截图逐像素比对。Valve 于 2026-10-01 改了分享码格式，游戏本身拒绝更早的码；这里仍按旧格式导入它们。目标是「看起来相近」，不是复刻对方游戏的散布与渲染算法。
+
+**实现与测试**：编解码都在 `client/tuning/foreign/`，不依赖 Minecraft；`ForeignCrosshairs` 负责与草稿互转。JUnit（`Cs2CodesTest`、`ForeignCodesTest`）用 [csgo-sharecode](https://www.npmjs.com/package/csgo-sharecode) 公开的 v1/v3/v4 样例码和几位职业选手的无畏契约代码做解码与往返测试（独立实现，未复制其代码）。`ViewTuningSmoke` 在真实客户端粘贴一条无畏契约码和一条 CS2 码，检查颜色；把 CS2 导出再粘贴回去，要求 HUD3 码完全一致；无畏契约导出须以 `0;P;` 开头；通过后输出 `PORT_HUD3`，`scripts/run_client_smoke.sh` 强制检查这一行。其他参考：[Kisak-Strike](https://github.com/SwagSoftware/Kisak-Strike) 的 `weapon_csbase.cpp`（CS:GO 绘制与默认值）、[OpenAIM](https://github.com/Banezzz/OpenAIM) 的无畏契约解析规则。
 
 ## 兼容与验证
 
