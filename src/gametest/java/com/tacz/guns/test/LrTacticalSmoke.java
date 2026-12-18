@@ -278,6 +278,7 @@ final class LrTacticalSmoke {
             return new Object[]{husk.getId(), anchor};
         });
         int target = (Integer) spawned[0];
+        var probes = new java.util.ArrayList<String>();
         Vec3 anchor = (Vec3) spawned[1];
         try {
             ctx.waitFor(mc -> mc.level.getEntity(target) != null);
@@ -285,35 +286,35 @@ final class LrTacticalSmoke {
             ready(ctx, world);
 
             // control: the fixture is hit at all, and how much one hit takes off
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             observe(ctx, world, target, anchor, 4);
             float perHit = 1000 - health(world, target);
-            if (perHit <= 0) throw new AssertionError("Fixture: a ready dagger click did not damage the husk");
+            if (perHit <= 0) throw new AssertionError("Fixture: a ready dagger click did not damage the husk; clicks " + probes);
 
             // 1) server 3 ticks behind: the click at client-ready must still land (was: animation only)
             skewServer(world, 3);
             ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0);
             float before = health(world, target);
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             observe(ctx, world, target, anchor, 10);
             int lagged = hits(before, health(world, target), perHit);
             GunMod.LOGGER.info("PORT_LR_MELEE_STEP: {} hp per hit; server 3 ticks late -> {} hit", perHit, lagged);
 
             // 2) server 10 ticks behind (beyond the 5-tick buffer): still rejected, the server stays authoritative
             ready(ctx, world);
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             observe(ctx, world, target, anchor, 2);
             skewServer(world, 10);
             ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0);
             before = health(world, target);
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             observe(ctx, world, target, anchor, 12);
             int early = hits(before, health(world, target), perHit);
             GunMod.LOGGER.info("PORT_LR_MELEE_STEP: server 10 ticks late -> {} hit", early);
 
             // 3) a click 2 ticks before the client is ready is kept and fires when it is (was: swallowed)
             ready(ctx, world);
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             var cds = new java.util.ArrayList<Integer>();
             for (int i = 0; i < 30; i++) {
                 int cd = ctx.computeOnClient(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick());
@@ -323,9 +324,9 @@ final class LrTacticalSmoke {
             }
             if (cds.get(cds.size() - 1) != 2)
                 throw new AssertionError("Client cooldown never read 2 after a ready click: " + cds + " (server 3 late "
-                        + lagged + ", 10 late " + early + ")");
+                        + lagged + ", 10 late " + early + "); clicks " + probes);
             before = health(world, target);
-            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            click(ctx, probes);
             observe(ctx, world, target, anchor, 8);
             int buffered = hits(before, health(world, target), perHit);
             GunMod.LOGGER.info("PORT_LR_MELEE_STEP: click 2 ticks early -> {} hit", buffered);
@@ -346,7 +347,7 @@ final class LrTacticalSmoke {
             if (lagged != 1 || early != 0 || buffered != 1 || heldHits < 4 || heldHits > 5 || minGap < 11 || afterRelease != 0)
                 throw new AssertionError("Melee timing: server 3 ticks late " + lagged + " hit (want 1), 10 ticks late " + early
                         + " (want 0), click 2 ticks early " + buffered + " (want 1), held 50 ticks " + heldHits + " at " + held
-                        + " (want 4-5, gap >= 11), after release " + afterRelease + " (want 0)");
+                        + " (want 4-5, gap >= 11), after release " + afterRelease + " (want 0); clicks " + probes);
             GunMod.LOGGER.info("PORT_LR_MELEE: server 3 ticks late 1 hit, 10 ticks late 0, click 2 ticks early 1, held 50 ticks {} hits at ticks {}, after release 0; {} hp per hit",
                     heldHits, held, perHit);
         } finally {
@@ -356,6 +357,25 @@ final class LrTacticalSmoke {
                 if (husk != null) husk.discard();
             });
         }
+    }
+
+    /** One real left click; records whether the client actually started an attack (count/cooldown) and why not. */
+    private static void click(ClientGameTestContext ctx, java.util.List<String> probes) {
+        var input = ctx.getInput();
+        int[] before = ctx.computeOnClient(mc -> new int[]{
+                ModCapabilities.combatProperties(mc.player).getActionCount(me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT),
+                ModCapabilities.combatProperties(mc.player).getCoolDownTick()});
+        input.holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        String after = ctx.computeOnClient(mc -> {
+            var combat = ModCapabilities.combatProperties(mc.player);
+            return "count " + before[0] + "->" + combat.getActionCount(me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT)
+                    + " cd " + before[1] + "->" + combat.getCoolDownTick()
+                    + (com.tacz.guns.util.InputExtraCheck.isInGame() ? "" : " NOT-IN-GAME")
+                    + (mc.player.getMainHandItem().getItem() instanceof IMeleeWeapon ? "" : " held=" + mc.player.getMainHandItem());
+        });
+        input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        ctx.waitTick();
+        probes.add(after);
     }
 
     private static void ready(ClientGameTestContext ctx, TestSingleplayerContext world) {
