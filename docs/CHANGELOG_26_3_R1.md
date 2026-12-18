@@ -1,6 +1,8 @@
 # TaCZ Refabricated · Minecraft 26.3 / Fabric
 
-## 开发中（R1-hotfix2 之后，未发布）
+## 1.2.0 R2（开发中，未发布）
+
+构建元数据：`1.2.0+fabric.26.3.R2`（SemVer 核心仍为 `1.2.0`）。相对 `1.2.0+fabric.26.3.R1-hotfix2`，新增下表各项；依赖版本不变（Fabric API 0.160.7+26.3）。
 
 LRTactical（LesRaisins Tactical Equipements，程序 xjqsh、美术 LeComte）的原作内容和玩法细节。原作美术依据作者的非正式许可附带（仅限本移植、不得售卖），仍为 All Rights Reserved，见 `LICENSES/LRTactical-Assets.NOTICE.md`。
 

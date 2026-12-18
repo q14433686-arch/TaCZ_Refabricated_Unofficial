@@ -48,7 +48,7 @@ body:
     attributes:
       label: 本 mod 版本
       description: 完整版本号，见 mods 文件夹内的文件名。“最新版”不是有效回答。
-      placeholder: "1.2.0+fabric.26.3.R1"
+      placeholder: "1.2.0+fabric.26.3.R2"
     validations:
       required: true
 
