@@ -92,7 +92,7 @@ fi
 if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     # LRTactical verdicts first: later notices are dropped by the per-step cap. Enforced below.
     if grep -Fq 'PORT_LR_' "$run/logs/latest.log"; then
-        printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
+        printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\|MELEE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
         grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     fi
     surface_frames
@@ -195,8 +195,8 @@ printf '::notice::%s\n' "$(grep -F 'PORT_CONFIG:' "$run/logs/latest.log")"
 grep -Fq 'PORT_CORE:' "$run/logs/latest.log"
 printf '::notice::%s\n' "$(grep -F 'PORT_CORE:' "$run/logs/latest.log")"
 
-# LRTactical parity: toggle-use input path, anvil guard, grenade screen shake (each has a negative control).
-for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline'; do
+# LRTactical parity: toggle-use input path, anvil guard, grenade screen shake, melee timing (each has a negative control).
+for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline' 'PORT_LR_MELEE: server 3 ticks late 1 hit'; do
     grep -Fq "$marker" "$run/logs/latest.log"
 done
 grep -Fq 'PORT_MANNEQUIN: /summon minecraft:mannequin rendered' "$run/logs/latest.log"

@@ -3,6 +3,7 @@ package com.tacz.guns.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.GunMod;
 import me.xjqsh.lrtactical.api.item.IConsumable;
+import me.xjqsh.lrtactical.api.item.IMeleeWeapon;
 import me.xjqsh.lrtactical.entity.GrenadeEntity;
 import me.xjqsh.lrtactical.init.ModCapabilities;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
@@ -13,6 +14,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -29,7 +32,9 @@ import java.awt.image.BufferedImage;
  *       (vanilla potion = release still stops use; HUD bar read from the framebuffer);</li>
  *   <li>grenade screen shake end to end: server explosion -> S2C payload -> camera angles
  *       (an explosion outside radius x2 must not move the camera);</li>
- *   <li>the anvil guard (same LR content repairs, different LR content on the shared base item does not).</li>
+ *   <li>the anvil guard (same LR content repairs, different LR content on the shared base item does not);</li>
+ *   <li>melee timing: a server a few ticks behind still lands the hit, one far behind does not, early clicks are kept,
+ *       holding the button repeats at the cooldown rate.</li>
  * </ul>
  */
 final class LrTacticalSmoke {
@@ -46,6 +51,7 @@ final class LrTacticalSmoke {
             toggleUse(ctx, world);
             anvil(world);
             shake(ctx, world);
+            melee(ctx, world);
         } finally {
             input.releaseKey(o -> o.keyUse);
             ctx.runOnClient(mc -> {
@@ -240,6 +246,148 @@ final class LrTacticalSmoke {
                 p.setDeltaMovement(Vec3.ZERO);
             });
         }
+    }
+
+    // ------------------------------------------------------------------ melee timing
+
+    /**
+     * "Swing animation but no damage" (user report): the client starts its cooldown on the click, the server only
+     * when the packet arrives, so whenever the server is a few ticks behind (latency, low TPS, draw-time skew)
+     * a click made the moment the client is ready used to be dropped silently. The integrated server here runs in
+     * step with the client, so the skew is injected by adding ticks to the server-side cooldown.
+     * Dagger attack_left: cooldown 12, delay 0, cone 3.5 blocks / 40 degrees.
+     */
+    private static void melee(ClientGameTestContext ctx, TestSingleplayerContext world) {
+        var server = world.getServer();
+        var input = ctx.getInput();
+        var dagger = CommonAssetsManager.get().getMeleeIndex(Identifier.fromNamespaceAndPath("lrtactical", "dagger")).createItemStack();
+        RackPreviewSmoke.equip(world, dagger);
+        ctx.waitFor(mc -> mc.player.getMainHandItem().getItem() instanceof IMeleeWeapon);
+        Object[] spawned = server.computeOnServer(s -> {
+            var p = world.getConnection().getServerPlayer();
+            var husk = java.util.Objects.requireNonNull(EntityTypes.HUSK.create(p.level(), EntitySpawnReason.COMMAND));
+            husk.setNoAi(true);
+            husk.setNoGravity(true);
+            husk.setSilent(true);
+            husk.setPersistenceRequired();
+            husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            husk.setHealth(1000);
+            Vec3 anchor = p.position().add(0, 0, 2);
+            husk.snapTo(anchor.x, anchor.y, anchor.z, 180, 0);
+            if (!p.level().addFreshEntity(husk)) throw new AssertionError("Could not spawn melee target");
+            return new Object[]{husk.getId(), anchor};
+        });
+        int target = (Integer) spawned[0];
+        Vec3 anchor = (Vec3) spawned[1];
+        try {
+            ctx.waitFor(mc -> mc.level.getEntity(target) != null);
+            input.lookAt(0, 18); // south, at the husk's chest from 2 blocks
+            ready(ctx, world);
+
+            // control: the fixture is hit at all, and how much one hit takes off
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            observe(ctx, world, target, anchor, 4);
+            float perHit = 1000 - health(world, target);
+            if (perHit <= 0) throw new AssertionError("Fixture: a ready dagger click did not damage the husk");
+
+            // 1) server 3 ticks behind: the click at client-ready must still land (was: animation only)
+            skewServer(world, 3);
+            ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0);
+            float before = health(world, target);
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            observe(ctx, world, target, anchor, 10);
+            int lagged = hits(before, health(world, target), perHit);
+
+            // 2) server 10 ticks behind (beyond the 5-tick buffer): still rejected, the server stays authoritative
+            ready(ctx, world);
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            observe(ctx, world, target, anchor, 2);
+            skewServer(world, 10);
+            ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0);
+            before = health(world, target);
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            observe(ctx, world, target, anchor, 12);
+            int early = hits(before, health(world, target), perHit);
+
+            // 3) a click 2 ticks before the client is ready is kept and fires when it is (was: swallowed)
+            ready(ctx, world);
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 2);
+            before = health(world, target);
+            input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            observe(ctx, world, target, anchor, 8);
+            int buffered = hits(before, health(world, target), perHit);
+
+            // 4) holding the button keeps attacking at the cooldown rate (upstream AttackKeys#tick), and stops on release
+            ready(ctx, world);
+            before = health(world, target);
+            input.holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            var held = observe(ctx, world, target, anchor, 50);
+            input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            float atRelease = health(world, target);
+            observe(ctx, world, target, anchor, 20);
+            int heldHits = hits(before, atRelease, perHit);
+            int afterRelease = hits(atRelease, health(world, target), perHit);
+            int minGap = Integer.MAX_VALUE;
+            for (int i = 1; i < held.size(); i++) minGap = Math.min(minGap, held.get(i) - held.get(i - 1));
+
+            if (lagged != 1 || early != 0 || buffered != 1 || heldHits < 4 || heldHits > 5 || minGap < 11 || afterRelease != 0)
+                throw new AssertionError("Melee timing: server 3 ticks late " + lagged + " hit (want 1), 10 ticks late " + early
+                        + " (want 0), click 2 ticks early " + buffered + " (want 1), held 50 ticks " + heldHits + " at " + held
+                        + " (want 4-5, gap >= 11), after release " + afterRelease + " (want 0)");
+            GunMod.LOGGER.info("PORT_LR_MELEE: server 3 ticks late 1 hit, 10 ticks late 0, click 2 ticks early 1, held 50 ticks {} hits at ticks {}, after release 0; {} hp per hit",
+                    heldHits, held, perHit);
+        } finally {
+            input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            server.runOnServer(s -> {
+                var husk = world.getConnection().getServerPlayer().level().getEntity(target);
+                if (husk != null) husk.discard();
+            });
+        }
+    }
+
+    private static void ready(ClientGameTestContext ctx, TestSingleplayerContext world) {
+        ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0
+                && com.tacz.guns.util.InputExtraCheck.isInGame(), 100);
+        world.getServer().waitFor(s -> {
+            var combat = ModCapabilities.combatProperties(world.getConnection().getServerPlayer());
+            return combat.getCoolDownTick() == 0 && !combat.hasPendingAttack();
+        }, 100);
+    }
+
+    private static void skewServer(TestSingleplayerContext world, int ticks) {
+        world.getServer().runOnServer(s -> {
+            var combat = ModCapabilities.combatProperties(world.getConnection().getServerPlayer());
+            combat.setCoolDownTick(combat.getCoolDownTick() + ticks);
+        });
+    }
+
+    /** Waits {@code ticks}, pinning the husk to its anchor each tick (melee push ignores knockback resistance);
+     * returns the tick indices at which it lost health. */
+    private static java.util.List<Integer> observe(ClientGameTestContext ctx, TestSingleplayerContext world, int target, Vec3 anchor, int ticks) {
+        var drops = new java.util.ArrayList<Integer>();
+        float last = health(world, target);
+        for (int i = 0; i < ticks; i++) {
+            ctx.waitTick();
+            float now = world.getServer().computeOnServer(s -> {
+                var husk = (net.minecraft.world.entity.LivingEntity) world.getConnection().getServerPlayer().level().getEntity(target);
+                husk.snapTo(anchor.x, anchor.y, anchor.z, 180, 0);
+                husk.setDeltaMovement(Vec3.ZERO);
+                return husk.getHealth();
+            });
+            if (now < last - .01f) drops.add(i);
+            last = now;
+        }
+        return drops;
+    }
+
+    private static float health(TestSingleplayerContext world, int target) {
+        return world.getServer().computeOnServer(s ->
+                ((net.minecraft.world.entity.LivingEntity) world.getConnection().getServerPlayer().level().getEntity(target)).getHealth());
+    }
+
+    private static int hits(float before, float after, float perHit) {
+        return Math.round((before - after) / perHit);
     }
 
     private static void boom(TestSingleplayerContext world, Vec3 offset) {

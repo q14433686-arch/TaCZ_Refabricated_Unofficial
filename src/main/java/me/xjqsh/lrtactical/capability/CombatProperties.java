@@ -68,6 +68,14 @@ public class CombatProperties {
         return coolDownTick;
     }
 
+    public void setCoolDownTick(int coolDownTick) {
+        this.coolDownTick = coolDownTick;
+    }
+
+    public boolean hasPendingAttack() {
+        return false;
+    }
+
     /** 本次冷却的总时长，用于 HUD 画进度条。 */
     public int getLastMaxTick() {
         return lastMaxTick;
