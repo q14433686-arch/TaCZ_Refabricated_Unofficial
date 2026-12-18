@@ -121,7 +121,7 @@ CI 模板位于 `docs/ci/`（26.2 线三件均已上线，该目录是正式件�
 - **不要跨分支复制文件后不做适配。** 不同版本线的 Java 版本、混淆状态、依赖版本、
   瞄具实现（26.3/26.2 是离屏掩码，26.1.2/1.21.11 是深度孔径）都不同。
   当前平行移植入口：[26.3 → 三条旧线](docs/lineage/26.3-backports/README.md)。
-  Iris 1.12 / Vulkan 修复（R1-hotfix 系列）给 26.2(main)、26.4 与姊妹线的移植单：[R1_HOTFIX_IRIS_VULKAN.md](docs/lineage/26.3-backports/R1_HOTFIX_IRIS_VULKAN.md)；CI 跑真实游戏与截图的做法：[docs/ci/REAL_GAME_TESTING.md](docs/ci/REAL_GAME_TESTING.md)。
+  Iris 1.12 / Vulkan 修复（R1-hotfix 系列）给 26.2(main)、26.4 与姊妹线的移植单：[R1_HOTFIX_IRIS_VULKAN.md](docs/lineage/26.3-backports/R1_HOTFIX_IRIS_VULKAN.md)；CI 跑真实游戏与截图的做法：[docs/ci/REAL_GAME_TESTING.md](docs/ci/REAL_GAME_TESTING.md)。LRTactical 对齐包移到 26.4 / 1.21.11：[LR_TACTICAL.md](docs/lineage/26.3-backports/LR_TACTICAL.md)（要求多种方式实机测试，移植者自行推进到完成）。
 - `docs/README_26_1_2.md` 是 **26.1.2 分支根 README 的替换版**，
   改动 `26.2(main)` 的 README 结构时也要同步它。
   （1.21.11 的对应蓝本在该分支自己的仓内维护，本分支没有副本。）
@@ -155,6 +155,9 @@ Release 正文首行必须是环境行（MC + 加载器 + Java + Fabric API + Fo
   是维护者置顶的本项目入口，措辞已协调好，改动前请谨慎。
 - 许可：代码 GPL-3.0；默认枪包资源 **CC BY-NC-ND 4.0**（ND 意味着**改动后再分发受限**，
   这是 Modrinth 发布的前置障碍）；MAE 为 MIT。
+- LRTactical 美术资源：All Rights Reserved，经作者**非正式**许可附带（不得拿去卖、任一作者可撤回）。
+  只放在 `src/lrtactical_assets/resources/`，只通过 `scripts/port_lrtactical_assets.py` 导入；
+  对外不得写成“已获授权”。见 `LICENSES/LRTactical-Assets.NOTICE.md`。
   详见 [`LICENSES.md`](LICENSES.md) 与
   [`docs/publish/DISCOVERABILITY_CHECKLIST.md`](docs/publish/DISCOVERABILITY_CHECKLIST.md) §4。
 

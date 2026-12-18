@@ -101,10 +101,81 @@ public final class PalRuntimeSmoke {
             await(ctx, local, rifle, false, "first-person hand isolation");
             await(ctx, remote, pistol, true, "remote unaffected by F5");
             GunMod.LOGGER.info("PORT_PAL: offscreen rifle/empty/pistol, two visible re-entries, independent remote/local controllers and F5 hand isolation passed");
+            lrMelee(ctx, remote);
         } finally {
             ctx.runOnClient(mc -> { Frames.watched = Integer.MIN_VALUE; Frames.leftArm = null; remote.discard(); mc.options.setCameraType(camera); });
             ctx.getInput().lookAt(facing[0], facing[1]);
         }
+    }
+
+    private static final Identifier LR_LOWER = Identifier.fromNamespaceAndPath("lrtactical", "melee_lower");
+    private static final Identifier LR_UPPER = Identifier.fromNamespaceAndPath("lrtactical", "melee_upper");
+    private static final Identifier LR_ATTACK = Identifier.fromNamespaceAndPath("lrtactical", "melee_attack");
+
+    /** LRTactical melee on the same remote avatar: idle/attack layers 97-99, the one-shot ending by itself,
+     * and stop -> re-equip (PAL 1.2.x mutes a controller forever after fadeOut; LrPalAnimations must not).
+     * The dagger has no third_person_animation and is the negative control for both layer state and arm pose. */
+    private static void lrMelee(ClientGameTestContext ctx, RemotePlayer remote) {
+        var bat = ctx.computeOnClient(mc -> me.xjqsh.lrtactical.resource.CommonAssetsManager.get()
+                .getMeleeIndex(Identifier.fromNamespaceAndPath("lrtactical", "baseball_bat")).createItemStack());
+        var dagger = ctx.computeOnClient(mc -> me.xjqsh.lrtactical.resource.CommonAssetsManager.get()
+                .getMeleeIndex(Identifier.fromNamespaceAndPath("lrtactical", "dagger")).createItemStack());
+        ctx.getInput().lookAt(0, 0);
+        ctx.runOnClient(mc -> remote.setItemInHand(InteractionHand.MAIN_HAND, dagger));
+        ctx.waitFor(mc -> !layer(remote, PlayerAnimatorCompat.LOOP_UPPER_ANIMATION).isActive());
+        ctx.waitTicks(15);
+        var daggerPose = ctx.computeOnClient(mc -> {
+            if (layer(remote, LR_UPPER).isActive() || layer(remote, LR_LOWER).isActive())
+                throw new AssertionError("Dagger has no third_person_animation but an LR melee layer is playing");
+            return Frames.leftArm;
+        });
+        ctx.takeScreenshot("tacz_pal_remote_melee_dagger");
+
+        ctx.runOnClient(mc -> remote.setItemInHand(InteractionHand.MAIN_HAND, bat));
+        ctx.waitFor(mc -> layer(remote, LR_UPPER).isActive() && layer(remote, LR_LOWER).isActive(), 100);
+        ctx.waitTicks(15); // past the idle fade-in
+        var idlePose = ctx.computeOnClient(mc -> Frames.leftArm);
+        ctx.takeScreenshot("tacz_pal_remote_melee_idle");
+        float idleDelta = rotDelta(daggerPose, idlePose);
+        if (idleDelta < .5f) throw new AssertionError("Bat hold_upper did not move the rendered support arm: " + daggerPose + " / " + idlePose);
+
+        // attack_right = melee_upper3 (1.2 s); its left arm is raised overhead around 0.3-0.85 s
+        ctx.runOnClient(mc -> me.xjqsh.lrtactical.compat.pal.LrPalAnimations.playAttack(remote, me.xjqsh.lrtactical.api.melee.MeleeAction.RIGHT, 0));
+        ctx.waitFor(mc -> layer(remote, LR_ATTACK).isActive(), 20);
+        ctx.waitTicks(10);
+        var swingPose = ctx.computeOnClient(mc -> Frames.leftArm);
+        ctx.takeScreenshot("tacz_pal_remote_melee_attack");
+        float swingDelta = rotDelta(idlePose, swingPose);
+        if (swingDelta < .5f) throw new AssertionError("attack_right did not move the rendered support arm: " + idlePose + " / " + swingPose);
+        ctx.waitFor(mc -> !layer(remote, LR_ATTACK).isActive(), 100);
+        ctx.runOnClient(mc -> {
+            if (!layer(remote, LR_UPPER).isActive()) throw new AssertionError("Idle layer stopped together with the one-shot attack");
+            me.xjqsh.lrtactical.compat.pal.LrPalAnimations.playAttack(remote, me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT, 1);
+        });
+        ctx.waitFor(mc -> layer(remote, LR_ATTACK).isActive(), 20);
+
+        ctx.runOnClient(mc -> remote.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+        ctx.waitFor(mc -> !layer(remote, LR_UPPER).isActive() && !layer(remote, LR_ATTACK).isActive() && !layer(remote, LR_LOWER).isActive(), 100);
+        ctx.runOnClient(mc -> remote.setItemInHand(InteractionHand.MAIN_HAND, bat));
+        ctx.waitFor(mc -> layer(remote, LR_UPPER).isActive(), 100);
+        GunMod.LOGGER.info("PORT_PAL_LR: bat idle arm Δrot={} vs dagger, attack_right Δrot={} vs idle; one-shot ended alone, replay, stop and re-equip passed", idleDelta, swingDelta);
+    }
+
+    /** #145: PAL calls our factories for every Avatar. Mannequins must get no TACZ/LR layer; client players must. */
+    static String mannequinLayers(net.minecraft.world.entity.Avatar mannequin, AbstractClientPlayer player) {
+        var ids = java.util.List.of(PlayerAnimatorCompat.LOWER_ANIMATION, PlayerAnimatorCompat.LOOP_UPPER_ANIMATION,
+                PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, PlayerAnimatorCompat.ROTATION_ANIMATION, LR_LOWER, LR_UPPER, LR_ATTACK,
+                Identifier.fromNamespaceAndPath("lrtactical", "melee_rotation"));
+        for (var id : ids) {
+            if (PlayerAnimationAccess.getPlayerAnimationLayer(mannequin, id) != null)
+                throw new AssertionError("Mannequin received PAL layer " + id);
+            layer(player, id); // throws if the player lost it
+        }
+        return "PAL: mannequin has none of the " + ids.size() + " TACZ/LR layers, local player has all";
+    }
+
+    private static float rotDelta(PartPose a, PartPose b) {
+        return Math.abs(a.xRot() - b.xRot()) + Math.abs(a.yRot() - b.yRot()) + Math.abs(a.zRot() - b.zRot());
     }
 
     private static Animation equip(ClientGameTestContext ctx, AbstractClientPlayer actor, String id) {

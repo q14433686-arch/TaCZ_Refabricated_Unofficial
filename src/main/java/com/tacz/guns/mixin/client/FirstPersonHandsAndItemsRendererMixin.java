@@ -142,7 +142,12 @@ public class FirstPersonHandsAndItemsRendererMixin {
 
         // Match upstream: a TACZ main-hand viewmodel contains both authored arms, so the
         // separate vanilla/modded offhand pass must not draw a duplicate arm or item.
-        if (hand == InteractionHand.OFF_HAND && mainHandOwnedByTacz) {
+        // LRTactical：主手是 LR 物品且 blockOffhandRendering() 为 true 时同样不画副手
+        // （上游 LR ClientEventsHandler#onRenderHand）。有模型的 LR 物品已被上一个条件覆盖，
+        // 这里补的是没有 display 模型、退回原版渲染的那部分。
+        if (hand == InteractionHand.OFF_HAND && (mainHandOwnedByTacz
+                || mainRenderStack.getItem() instanceof me.xjqsh.lrtactical.api.item.ICustomItem lrItem
+                && lrItem.blockOffhandRendering(mainRenderStack))) {
             return;
         }
 

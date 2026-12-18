@@ -95,17 +95,18 @@ MC 百科一般**不为非官方移植单独开新词条**，而是作为原模�
 | 默认内容和改装 | 默认包索引含 70 把枪、25 种弹药、126 个配件条目（含内置件），另有 5 个转接座。包括 QR-24、M1897、M1866、PKM、SVD、MCX Spear LT 和 .300 BLK 等。原厂虚拟件与背包实物分开结算，部分瞄具须先装兼容转接座。创造栏可按内容包、武器类别浏览。 |
 | 合成与查询 | 枪械制造台本身在原版 3×3 工作台合成，取得铁块可解锁配方书条目；枪械、配件、弹药各有专用制作台。JEI 或 REI 可双向查询适配关系。枪包晚到时 REI 保留服务端普通合成；多包同名工作台过滤器合并，只有黑名单不会令客机列表全空，明确禁用的配方仍不显示。持物筛选无结果时可取消筛选。 |
 | 储存与陈列 | 弹药库分铁、金、钻石三档，可按弹种存取，升级时保留库存；持对应枪按持械交互键可取匹配弹药。挂板可染色、接角，展示柜可连片上锁。空槽提供预览，确认后放入一件；可旋转或取下展品。 |
-| 视角与界面 | 持枪从 Esc 菜单进入「TaCZ 持枪与准星」。第一人称位置与腰射准星按本机启动器账号保存；单枪规则覆盖类别规则，类别覆盖账号默认。可调形状／颜色、设动态开合、用 PNG 或分享码。开镜分划、服务器弹道不随之改变。 |
+| 视角与界面 | 持枪从 Esc 菜单进入「TaCZ 持枪与准星」。第一人称位置与腰射准星按本机启动器账号保存；单枪规则覆盖类别规则，类别覆盖账号默认。可调形状／颜色／描边、设动态开合、用 PNG 或分享码；可直接粘贴 CS2、无畏契约的准星代码近似导入，也能反向复制。开镜分划、服务器弹道不随之改变。 |
 | 瞄具与粒子 | UH-1 可显示测距文字，XM157 有镜内标记，XL50 显示未被墙体遮挡的合格热源。经典变焦与实验性画中画为不同路径，后者默认关闭。枪包可控制枪焰大小、烟量、曳光、方块命中特效、动画粒子；焰与烟可分别显示。Reimagined 指定配置下已验证枪焰颜色、手部曝光与 SVD 阴影。 |
 | 可选近场补光 | 客户端渲染页的「枪口近场散射」作用于枪口前方及两侧的墙地，「爆炸近场散射」从实际爆点照亮附近表面。后续 26.3 开发构建也处理附近的盔甲架、装备、普通展品和架体；展示柜内物品仍保持全亮。「估算旧枪包击发曝光」另管适用旧枪的枪与手。三项默认关闭，不改变世界光照或致盲；保留原有镭射光束，不另画命中点。 |
 | 远处掉落物 | 无可用低模且有槽位贴图的枪，默认从 8 格起以图标显示掉落物；`DroppedGunSpriteDistance` 为 `0` 时含近处，为 `-1` 时禁用。没有图标仍画 3D。不改变拾取、手持或陈列。 |
+| LRTactical 战术装备 | M67、RGN、烟雾弹、闪光弹、C4、燃烧瓶，棒球棍、匕首、爪刀，十种消耗品与闪光盾。近战左键轻击、右键重击；持近战武器时与方块交互须按住持械交互键。闪光盾持在主手即挡住正面伤害（含子弹），右键蓄力放出闪光。消耗品点一下右键开始使用，再点一次取消。手雷爆炸使附近玩家画面震动，闪光弹造成致盲与耳鸣。近战第三人称动作需另装 Player Animation Library。投掷物的 `destroy_multiplier`（破坏力倍率）未实现。 |
 | 控制与玩法 | 默认 K 持枪交互；瞄准、改装等动作可重绑键鼠；支持的枪用 Alt + 换弹键或独立按键卸弹。换弹退出瞄准、背包散热、射手位移与枪声反馈依枪包及服务端规则而定。服务端可控制空手趴下、空中散布、队友穿过、实体过滤及可打碎方块。Controllable 手柄与 PAL 第三人称动画属于可选集成。 |
 
 **枪包。** 第三方 ZIP 或文件夹从 `.minecraft/tacz/` 加载，`gunpack.meta.json` 位于包根。`tacz_backup/` 不用于正常加载。26.3 可按游戏版本选覆盖层；旧包可先检查并另行导出，不能转换的项目需另行处理。`dependencies.tacz` 按核心版本比较，精确锁定 `1.1.8` 的包不匹配 `1.2.0`。本移植不提供 TacZ:Arcana 加密资源的读取能力。查看器作弊拿到无模型、名称为 `item.tacz.*` 的物品时，与从创造栏取得的同物品对照：缺少枪包 ID 的物品栈与整个枪包缺材质不是同一问题。
 
-**范围与许可。** 内置 VellEagle 的 TML 高模渲染与 LesRaisins 的部分 LRTactical 框架，不含后者完整美术或 `flash_shield`。本移植代码为 GPL-3.0；默认枪包的模型、贴图、动画与声音为 TACZ Dev Team 的 CC BY-NC-ND 4.0 资源，不因截图或代码分发而改用 GPL。随包 MAE 为 MIT，26.3 开发版移入的 SimpleBedrockModel 粒子／Molang 代码为 LGPL-3.0。移植问题由本仓库受理。
+**范围与许可。** 内置 VellEagle 的 TML 高模渲染与 LesRaisins Studios 的 LRTactical（程序 xjqsh，美术 LeComte）。26.3 开发版起附带 LRTactical 原作的模型、贴图、动画与音效，依据是原作作者的非正式许可（仅限本移植、不得用于售卖，任一作者可撤回）；这些美术资源仍为 All Rights Reserved，不属于 GPL 部分。本移植代码为 GPL-3.0；默认枪包的模型、贴图、动画与声音为 TACZ Dev Team 的 CC BY-NC-ND 4.0 资源，不因截图或代码分发而改用 GPL。随包 MAE 为 MIT，26.3 开发版移入的 SimpleBedrockModel 粒子／Molang 代码为 LGPL-3.0。移植问题由本仓库受理。
 
-**配图索引（供词条编辑选取，勿将整合包或测试版标作已发布文件）：** [改装完成的 QR-24](../../build-reports/visual/44417531060-tacz_default_refit.png)、[弹药库容量与弹种](../../build-reports/visual/44363012970-tacz_ammo_storage_frame.png)、[挂板预览](../../build-reports/visual/44425974348-tacz_rack_ghost.png)、[两种准星规则的实景裁剪](../../build-reports/visual/44482591156-hud-rules.png)、[XL50 的可见热源](../../build-reports/visual/44244608846-tacz_lens_classic_hot.png)、[RPG 爆点补光关](../../build-reports/visual/44626162782-reimagined-act-tacz_surface_rpg_off.png)／[开](../../build-reports/visual/44626162782-reimagined-act-tacz_surface_rpg_on.png)。[更多原图与图题](../SCREENSHOTS_26_3.md) · [玩家操作](../PLAYER_GUIDE_26_3.md) · [上游有资料的枪包主题与 26.3 差异](../wiki/GUNPACK_26_3.md)。这些相对链接供仓库内取材，站内使用原图及相应图注。
+**配图索引（供词条编辑选取，勿将整合包或测试版标作已发布文件）：** [改装完成的 QR-24](../../build-reports/visual/44417531060-tacz_default_refit.png)、[弹药库容量与弹种](../../build-reports/visual/44363012970-tacz_ammo_storage_frame.png)、[挂板预览](../../build-reports/visual/44425974348-tacz_rack_ghost.png)、[两种准星规则的实景裁剪](../../build-reports/visual/44482591156-hud-rules.png)、[XL50 的可见热源](../../build-reports/visual/44244608846-tacz_lens_classic_hot.png)、[RPG 爆点补光关](../../build-reports/visual/44626162782-reimagined-act-tacz_surface_rpg_off.png)／[开](../../build-reports/visual/44626162782-reimagined-act-tacz_surface_rpg_on.png)。LRTactical：[消耗品读条](../../build-reports/visual/50186502418-tacz_lr_toggle_using.png)、[第三人称近战待机](../../build-reports/visual/50186502473-tacz_pal_remote_melee_idle.png)／[重击](../../build-reports/visual/50186502473-tacz_pal_remote_melee_attack.png)。[更多原图与图题](../SCREENSHOTS_26_3.md) · [玩家操作](../PLAYER_GUIDE_26_3.md) · [上游有资料的枪包主题与 26.3 差异](../wiki/GUNPACK_26_3.md)。这些相对链接供仓库内取材，站内使用原图及相应图注。
 
 ---
 

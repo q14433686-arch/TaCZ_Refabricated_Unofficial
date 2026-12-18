@@ -17,6 +17,10 @@ git log --oneline cc990c3..de43f82 -- src/main/java/cn/sh1rocu/tacz/compat/rei
 git show de43f82:docs/investigations/ORDINARY_CRAFTING_26_3.md
 ```
 
+> **LRTactical 对齐包**（原作资源、闪光盾、燃烧瓶、近战第三人称动画、切换式消耗品、铁砧保护、震屏）移到 26.4 与 1.21.11 的执行单：[LR_TACTICAL.md](LR_TACTICAL.md)。
+>
+> **准星 HUD3 与 CS2 / 无畏契约准星码**（#139：描边、四段弧、外线、外部代码导入导出，以及按玩家真实 CS2 截图做的逐像素测试）移到 26.4 与 1.21.11 的执行单：[CROSSHAIR_FOREIGN_CODES.md](CROSSHAIR_FOREIGN_CODES.md)。两条线的准星代码与 26.3 移植前几乎相同，主要是 API 改名。
+>
 > **R1-hotfix 之后的 Iris 1.12 / Vulkan 修复**（崩溃、镜片发黑、热成像深度）单独成册：[R1_HOTFIX_IRIS_VULKAN.md](R1_HOTFIX_IRIS_VULKAN.md)。它还覆盖 `26.4` 与 Renovated（NeoForge）。
 
 ## 分批移植：带走行为和测试，重写平台接口
@@ -30,7 +34,7 @@ git show de43f82:docs/investigations/ORDINARY_CRAFTING_26_3.md
 | 3 · 方块与内容：`AmmoStorageBlockEntity`、`DisplayRackRenderer`、`DEFAULT_PACK_120.tsv` | 三档弹药库、转移事务、连柜锁、染色挂板、掉落/升级、空槽预览需要注册、持久化、菜单、同步和渲染一起接。数据注册就绪后再导入对应默认内容；按目标版生成 recipe、advancement 与 loot。 | 专服存取、事务回滚、拆除只掉一次；保存重开不丢组件。客户端空槽预览不改库存、锁柜不预览。比对**成品**的有效包路径/索引，而不是 `src` 文件数。参照 `AmmoStorageSmoke`、`DisplayRackSmoke`、`RackPreviewSmoke`。 |
 | 4 · 普通合成与查看器：`RecipeViewerReloadBridge`、`REIClientPlugin`、`ReiPackRefresh` | 区分原版 3×3、配方书解锁、枪匠台专用配方。REI 只替换插件拥有的展示；JEI 使用该版自己的生命周期；缺席时不加载实现类。不要把“输出是 TaCZ 物品”当作展示所有权。 | 专服手摆能产出 `tacz:gun_smith_table`；取得铁块后书中可见。JEI/REI **分开装**：先收到服务器普通配方，再同步枪包，确认普通配方仍在、双向查询更新；再载入仅服务器数据包新增的普通配方重测。见[三层验收与用例](../../investigations/ORDINARY_CRAFTING_26_3.md)。 |
 | 5 · 画面：`GunRigBaker`、`ScopeLensFrame`、`WorldEmitterManager`、枪口/曳光、PAL 与 TML | 保留目标版原生的手部、世界、深度、透明排序和光影路径；按该版时序截取姿态/光照，不复制 RenderPearl 或 1.21.1 SBM。 | 同一机位拍经典/PIP、无遮挡/遮挡、第一/第三人称，先无光影再单测 Iris。普通挂枪与单挂配件不是整枪静态 VBO；64 枪夹具只计单板 CPU 提取，不是 FPS。参照[实测与未覆盖项](../../investigations/PORT_GAPS_26_3_VALIDATION.md)。 |
-| 6 · 持枪位置与 HUD：`client/tuning`、`ViewTuningScreen`、`RenderCrosshairEvent` | 先移数值、分享码与档案，再接目标版暂停菜单、HUD 和第一人称变换。客户端按**启动器 UUID**存 `config/tacz/view-profiles/`，无档案才用旧 TOML 作初值；优先级：单枪 → 枪包类别 → 账号默认。 | 两账号 A→B→A 保存/取消互不覆盖；同类别的两把枪分别验证覆盖/继承，开镜、改装、F5 不被腰射 HUD 或 XYZ 干扰。检查旧 HUD1、HUD2、POS1 与错误码不写回。参照 `AccountHudSmoke`、`ViewTuningSmoke`、[实景对照](../../investigations/HUD_RETICLE_26_3.md)。 |
+| 6 · 持枪位置与 HUD：`client/tuning`、`ViewTuningScreen`、`RenderCrosshairEvent` | 先移数值、分享码与档案，再接目标版暂停菜单、HUD 和第一人称变换。客户端按**启动器 UUID**存 `config/tacz/view-profiles/`，无档案才用旧 TOML 作初值；优先级：单枪 → 枪包类别 → 账号默认。准星码现为 `TACZ-HUD3:`（#139：描边宽度/颜色、`QUAD` 四段弧、外线）；HUD1/HUD2 必须继续可读，因为档案 JSON 里存的就是 HUD 码。`client/tuning/foreign/`（CS2/无畏契约编解码）不依赖 Minecraft，可最先原样搬入并跑 `Cs2CodesTest`、`ForeignCodesTest`；`ForeignCrosshairs` 只用到 `TuningValues.Draft` 与窗口高度/GUI 缩放。步骤、API 对照与验收见 [CROSSHAIR_FOREIGN_CODES.md](CROSSHAIR_FOREIGN_CODES.md)。 | 两账号 A→B→A 保存/取消互不覆盖；同类别的两把枪分别验证覆盖/继承，开镜、改装、F5 不被腰射 HUD 或 XYZ 干扰。检查旧 HUD1、HUD2、POS1 与错误码不写回；粘贴 CS2、无畏契约码后预览与 HUD 一致，CS2 导出再粘贴得到同一 HUD3 码（`PORT_HUD3`），并在目标版真实客户端用 1080p 截图对比一次外观。参照 `AccountHudSmoke`、`ViewTuningSmoke`、[实景对照](../../investigations/HUD_RETICLE_26_3.md)。 |
 
 **资源与许可：** [默认包清单](../../../DEFAULT_PACK_120.tsv)是 **26.3** 的 4,176 个有效目的地及来源散列，不是三个目标 JAR 的现成校验和。按目标版覆盖层、codec 和退役路径生成本线清单；保留 TACZ Dev Team 等署名、[资源与粒子代码许可](../../../LICENSES.md)。不要把整个旧游戏 jar、测试夹具或重复 MAE 打进成品。
 

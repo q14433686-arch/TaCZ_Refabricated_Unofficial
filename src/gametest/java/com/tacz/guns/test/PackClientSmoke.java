@@ -49,7 +49,7 @@ public class PackClientSmoke implements FabricClientGameTest {
             context.waitTicks(30);
             saveFrame(context, "tacz_held_default_gun");
             PausedPoseSmoke.run(context);
-            if (Boolean.getBoolean("tacz.test.pal")) { PalRuntimeSmoke.run(context); return; }
+            if (Boolean.getBoolean("tacz.test.pal")) { PalRuntimeSmoke.run(context); MannequinSmoke.run(context, world); return; }
             if (Boolean.getBoolean("tacz.test.controller")) { ControllerSmoke.run(context, world); return; }
             SurfaceLightSmoke.run(context, world, true);
             DroppedGunSmoke.run(context, world);
@@ -82,6 +82,8 @@ public class PackClientSmoke implements FabricClientGameTest {
                 GunMod.LOGGER.info("PORT_IRIS: thermal and new-item regression passed");
                 return;
             }
+            LrTacticalSmoke.run(context, world);
+            MannequinSmoke.run(context, world);
             // Remote clients get the derived capability, never the server's logic file.
             context.waitFor(client -> {
                 var index = CommonNetworkCache.INSTANCE.getGunIndex(Identifier.parse("port_test:scripted"));

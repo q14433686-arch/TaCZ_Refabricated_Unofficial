@@ -371,6 +371,10 @@ tasks.withType(JavaCompile).configureEach {
 //       无编译期依赖，因此【不】排除。
 sourceSets {
     main {
+        // LRTactical art (All Rights Reserved, informal non-commercial permission, revocable per author).
+        // Kept in its own root so it can be taken out in one step: scripts/port_lrtactical_assets.py --remove,
+        // then delete this line. See LICENSES/LRTactical-Assets.NOTICE.md.
+        resources { srcDir 'src/lrtactical_assets/resources' }
         java {
             // AR(Accelerated Rendering)：仅排除硬依赖 argon4w 的 IMPL，保留 ARCompat/BeamRenderContext 门面（改为禁用态）
             exclude 'com/tacz/guns/compat/ar/ARCompatImpl.java'

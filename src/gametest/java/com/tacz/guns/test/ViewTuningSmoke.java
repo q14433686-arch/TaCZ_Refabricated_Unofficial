@@ -272,15 +272,36 @@ final class ViewTuningSmoke {
     private static String profileRoundTrips(ClientGameTestContext ctx, String position) {
         ctx.clickScreenButton(UI + "page.share");
         String hud = copy(ctx);
-        check(hud.startsWith("TACZ-HUD2:DESIGNER,"), "Wrong HUD share: " + hud);
+        check(hud.startsWith("TACZ-HUD3:DESIGNER,"), "Wrong HUD share: " + hud);
         ctx.clickScreenButton(UI + "reset_hud");
         String neutral = copy(ctx);
-        for (String bad : List.of(position, hud.replace("HUD2", "HUD3"), hud + ",1", hud.replace(",3.00,100,", ",3.001,100,"), hud.substring(0, hud.lastIndexOf(',') + 1) + "1501", "x".repeat(257))) {
+        String[] fields = hud.split(",", -1);
+        fields[18] = "00000G"; String badOutline = String.join(",", fields);
+        fields = hud.split(",", -1); fields[4] = "64"; String badFlags = String.join(",", fields);
+        fields = hud.replace("HUD3", "HUD2").split(",", -1); fields[2] = "QUAD"; String quadInHud2 = String.join(",", List.of(fields).subList(0, 17));
+        for (String bad : List.of(position, hud.replace("HUD3", "HUD4"), hud.replace("HUD3", "HUD2"), quadInHud2, badOutline, badFlags, hud + ",1", hud.replace(",3.00,100,", ",3.001,100,"), hud.substring(0, hud.lastIndexOf(',') + 1) + "1501", "x".repeat(257))) {
             paste(ctx, bad);
             check(copy(ctx).equals(neutral), "Invalid code partially applied to HUD: " + bad);
         }
         paste(ctx, "TACZ-HUD1:DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,16,4,2,3,150,5,255,100");
-        check(copy(ctx).equals("TACZ-HUD2:DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,16.00,4.00,2.00,3.00,150,5.00,255,100,6.00,3.00,300"), "HUD1 migration lost values");
+        check(copy(ctx).equals("TACZ-HUD3:DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,16.00,4.00,2.00,3.00,150,5.00,255,100,6.00,3.00,300,1.00,000000,255,35,2.00,10.00,1.00,90"), "HUD1 migration lost values");
+        paste(ctx, "TACZ-HUD2:DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,16.00,4.00,2.00,3.00,150,5.00,128,100,6.00,3.00,300");
+        check(copy(ctx).equals("TACZ-HUD3:DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,16.00,4.00,2.00,3.00,150,5.00,128,100,6.00,3.00,300,1.00,000000,128,35,2.00,10.00,1.00,90"), "HUD2 migration lost the outline opacity");
+        // Other games' codes convert once into a designer style (issue #139); export is approximate.
+        paste(ctx, "0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0");
+        String valorant = copy(ctx);
+        check(valorant.startsWith("TACZ-HUD3:DESIGNER,") && valorant.contains(",00FFFF,"), "Valorant code not imported: " + valorant);
+        paste(ctx, "CSvbPubOq37zTGqtsPTP5QTrp5CB4xFXiKRLfzJsm49ZRe");
+        String cs2 = copy(ctx);
+        check(cs2.startsWith("TACZ-HUD3:DESIGNER,") && cs2.contains(",FF0000,"), "CS2 code not imported: " + cs2);
+        ctx.clickScreenButton(UI + "foreign.copy.cs2");
+        String exported = ctx.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
+        check(exported.matches("CS[A-Za-z0-9]{44}"), "CS2 export: " + exported);
+        paste(ctx, exported);
+        check(copy(ctx).equals(cs2), "CS2 export did not round-trip at this window size: " + copy(ctx) + " vs " + cs2);
+        ctx.clickScreenButton(UI + "foreign.copy.valorant");
+        check(ctx.computeOnClient(mc -> mc.keyboardHandler.getClipboard()).startsWith("0;P;"), "Valorant export failed");
+        GunMod.LOGGER.info("PORT_HUD3: foreign crosshair import/export ok: {} | {}", valorant, cs2);
         paste(ctx, hud);
         check(copy(ctx).equals(hud), "HUD round trip lost values");
         ctx.clickScreenButton(UI + "model");

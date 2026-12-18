@@ -94,7 +94,11 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
 边界必须写清楚：
 
 - `fabric.mod.json` 通过 `provides: ["lrtactical"]` 让内容包依赖检查能识别该附属；
-- 内置的是运行框架和少量测试数据，不包含原作 All Rights Reserved 的美术资源；
+- 内置运行框架和少量测试数据；原作 All Rights Reserved 的美术资源自 2026-12 起经作者非正式许可
+  附带（仅限移植版、不得拿去卖、任一作者可撤回），放在独立资源根 `src/lrtactical_assets/resources/`，
+  由 `scripts/port_lrtactical_assets.py` 从固定上游提交导入并生成 `LRTACTICAL_ASSETS.tsv`。
+  **不要**把这些文件挪进 `src/main/resources`，否则就不能一步移除。依据见
+  `LICENSES/LRTactical-Assets.NOTICE.md`；
 - 近战武器的伤害/攻速来自数据包 `attributes`，并兼容旧写法
   `generic.attack_damage` / `minecraft:generic.movement_speed` → 26.2 的
   `minecraft:attack_damage` / `minecraft:movement_speed`；
@@ -112,6 +116,75 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
   "correct_for_drops": true
 }
 ```
+
+### 2.5.1 与上游 1.21.1（`cd7a39c`）有意不同的地方
+
+对照上游逐项核过之后，下面几处是**故意**和上游不一样的，改之前先读理由：
+
+- **近战命中判定在服务端。** 上游是客户端在前摇结束时索敌，再用 `CMeleeAttackRequest`
+  把目标列表发给服务端；服务端判失败时回 `SResetMeleeSyncMessage`，另有 `preparingAttack` 超时。
+  这里客户端只发一个 `ClientMessagePrepareMeleeAttack`，前摇计时、索敌、结算都在服务端
+  （`CombatProperties.DelayAttack`）。因此上面那两个包和超时**不需要移植**，
+  也少了一个可以被伪造的输入。前冲位移、挥击音效和动画仍由客户端本地播放。
+- **连击序号 `combo`**：`IMeleeWeapon#getAttackCoolDown / getAttackDelay / performAttack` 都带
+  `int combo`（这次攻击之前已经打出的次数，第一击为 0），与上游 `preAttack` 的 `cnt` 一致。
+  内置近战 JSON 是单个对象，内容包把某个动作写成数组时按 `combo % size` 选取（`CombatData#getAttackInfo`）。
+  **曾经的 bug**：这里一度写成「越界返回 null」。`combo` 会一直累加，单段配置从第二击起就越界：
+  冷却和前摇取到 0、`performAttack` 拿到 null 直接返回，于是只播动画、不结算伤害、也没有冷却间隔，
+  切一次武器计数清零后第一击又正常。玩家报的「连续攻击有时只有动画没伤害、间隔不对」就是它。
+- **输入时序**（与上游的手感对齐，修上面的 bug 时一起做）：服务端在冷却剩余 ≤5 tick 时收到的攻击请求会排队、
+  冷却结束时执行（只保留最新一条），网络延迟让服务端冷却比客户端慢几 tick 时不再丢包；客户端在冷却剩余 ≤3 tick
+  时按下的攻击同样排队（必须比服务端的窗口小）。按住左键按冷却节奏连续攻击（上游 `AttackKeys#tick`），
+  只在客户端冷却为 0 时触发。按键状态在 Pre 事件里记录，因为被拦截的 Pre 不会再触发 Post。
+  发攻击包前先 `ensureHasSentCarriedItem`，避免刚切到武器时服务端还拿着上一件物品。
+- **闪光盾挡住所有来自正面的伤害**，与上游一致：子弹按视线方向的点积判断，
+  其他伤害按头部朝向判断，跳过 `bypasses_shield` 和穿透箭。全挡时播放 `SHIELD_BLOCK`，
+  被斧子打中会禁用（`canDisableBlocking`）。26.3 没有 `isDamageSourceBlocked` / `disableShield`，
+  所以走的是 `LivingEntityFlashShieldMixin` → `blockUsingItem`。闪光盾不允许疾跑攻击：
+  冷却期间 `CombatProperties.tick` 会取消疾跑。
+- **左右键屏蔽**（上游 `ClientEventsHandler#onClickInput`）：`ICustomItem#shouldBlockAttack /
+  shouldBlockUse`，近战武器两者都为 true，闪光盾的使用键为 false。实现在
+  `client/input/LrClickBlocker`，按住 TACZ 交互键、或交互键正在代发使用时不屏蔽。
+  上游还有 `shouldBlockPickBlock`，但上游没有任何地方调用它，这里没有移植；鼠标中键沿用 `shouldBlockUse`。
+- **交互键**：手持近战武器时，TACZ 交互键对配置白名单里的方块/实体代发一次使用
+  （`InteractKey#doMeleeInteractLogic`），提示文字同样对近战显示。
+- **第三人称近战动画**改用 TACZ 已接入的 zigythebird PAL（上游的 KosmX PlayerAnimator 没有 26.3 版）。
+  代码在 `compat/pal/LrPalAnimations`，只有装了 PAL 才会加载。
+  - 四层：下半身 97、上半身待机 98、攻击 99、视角修正 100，都排在 TACZ 的 93-96 之上。
+    上游的攻击与待机共用一层，每帧检查攻击动画是否播完；PAL 的一次性动画播完后控制器会自己停下，
+    所以这里把攻击单独放一层叠在待机上，不需要那段检查。
+  - 攻击者本人在按键时本地播放；其他玩家靠 `ServerMessageMeleeAnimation`（服务端发给追踪者，不含本人）。
+  - 移动状态的速度用位置差而不是 `getDeltaMovement()`：远端玩家在客户端上的 deltaMovement 基本不更新。
+  - 停止同样只能「FADE_IN 到 null」，理由见 `PalAnimationManager#stop`。
+  - 消耗品 display 里的 `third_person_animation` 仍然忽略（上游的 `IdleAnimationHandler` 也只读近战）。
+- **低抛提示箭头** `textures/gui/arrow.png` 原图 16×8，按上游参数缩到 8×4、0.7 透明度画出。
+- **切换式消耗品**（`use_mode: toggle`，内置 10 种消耗品都是）：右键一次开始读条，松开也继续，
+  读完生效或再按一次右键取消。上游用 `MinecraftMixin` 拦掉松键时的
+  `releaseUsingItem`。这里的 `MinecraftToggleUseMixin` 做同样的事；再次按下使用键时由
+  `client/input/ConsumableToggleUse` 调用原版 `releaseUsingItem`（走原版 RELEASE_USE_ITEM 包，
+  **没有新增 C2S 包**），并通过 `UsePressGate.consumeCurrentPress` 吞掉这一次按键，
+  免得同一下又开始一次新的使用。打开界面、旁观模式、副手物品都不触发。
+- **铁砧**（上游 `AnvilMenuMixin`）：同类 LR 物品共用一个注册物品（所有近战武器都是 `MeleeItem`，
+  靠 `CUSTOM_DATA` 里的 id 区分），原版铁砧会允许「拿棒球棍修匕首」并合并附魔。`createResult` 开头
+  拦下两个输入都是 LR 物品但 `ICustomItem#isSame` 不同的情况；同款物品修复、单件改名不受影响。
+- **爆炸震屏**：上游的 `SShakeScreenMessage` 对应这里的 `ServerMessageScreenShake`
+  （`lrtactical:s2c_screen_shake`）。`GrenadeEntity` 爆炸时发给爆炸半径 ×2 内的玩家，
+  时长/幅度取内容 JSON 的 `screen_shake_time` / `screen_shake_amplitude`。镜头偏移在
+  `client/camera/ScreenShake`，挂在 `ViewportEvent.CAMERA` 上。上游的震屏倍率配置没有移植，固定为 1.0。
+- **创造栏的枪包筛选、枪械工作台的包信息与链接按钮**（上游 `CreativePackFiltersMixin` /
+  `GunSmithTableScreenMixin`）直接改在 TACZ 自己的 `CreativePackFilters` / `GunSmithTableScreen` 里，
+  不另写 mixin：两边的源码都在本仓库。
+- **第一人称手臂与副手**（上游 `PlayerModelMixin` 与 `ClientEventsHandler` 的副手取消）：
+  手持 LR 物品时重置手臂姿态；`ICustomItem#blockOffhandRendering` 为 true 时不画副手。
+- **闪光与耳鸣**：上游在 `GameRendererMixin` 里直接画全屏白色；这里是 HUD 层的 `BlindnessOverlay`，
+  alpha 至少为 1，因为 26.x 在 alpha=0 时整段跳过。耳鸣的消声在 `SoundInstanceVolumeMixin`
+  （`AbstractSoundInstance#getVolume`）里，系数和豁免表与上游 `SoundHandler` 相同；
+  上游的 `BLACK_FLASH` 配置没有移植，固定为白色。
+- **仍然缺的部分**：
+  - `destroy_multiplier`（爆炸破坏力倍率）会读取，但不生效：26.3 的 `Level#explode` 没有这个参数，
+    要支持就得另写一套爆炸逻辑。
+  - `ConsumableUseEvent` 没有移植：它是 NeoForge 事件总线上的扩展 API，本仓库没有调用方。
+- 上游的 `breakItem`、`ItemAttributesHandler`、`SSplashParticle`、`SightTraceUtil` 已经由原版组件或现有代码覆盖，不需要单独移植。
 
 ---
 

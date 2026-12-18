@@ -78,10 +78,24 @@ fi
 if [[ ${TACZ_SMOKE_PAL:-} == true ]]; then
     grep -F 'PORT_PAL: re-entry support arm' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_PAL: offscreen' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -F 'PORT_PAL_LR:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -Fq 'PORT_PAL_LR: bat idle arm' "$run/logs/latest.log"
+    grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -Fq 'PORT_MANNEQUIN: /summon minecraft:mannequin rendered' "$run/logs/latest.log"
+    grep -Fq 'PAL: mannequin has none of the' "$run/logs/latest.log"
+    for frame in tacz_pal_remote_melee_{dagger,idle,attack} tacz_mannequin_{empty,gun,bat}; do
+        test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
+    done
     exit
 fi
 # Require both material paths, not just a generic "rendered" message. Frame data stays in the job artifact.
 if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
+    # LRTactical verdicts first: later notices are dropped by the per-step cap. Enforced below.
+    if grep -Fq 'PORT_LR_' "$run/logs/latest.log"; then
+        printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\|MELEE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
+        grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+        grep -F 'PORT_LR_MELEE_STEP:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    fi
     surface_frames
     for marker in 'spill=false, 64' 'spill=true, 64' 'third 3 blocks away retains its own'; do grep -Fq "$marker" "$run/logs/latest.log"; done
     # Geometry counts (deferred replay) and live frame samples are different measurements.
@@ -93,6 +107,10 @@ if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     grep -F 'PORT_HUD_PRESETS:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_HUD_PROFILES: AK stand/sneak/zero-cache radii=' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_VIEW_TUNING: live muzzle delta=' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    # Issue #139: CS2/Valorant codes import into HUD3 and export back (no extra notice; GitHub caps them per step).
+    grep -Fq 'PORT_HUD3: foreign crosshair import/export ok' "$run/logs/latest.log"
+    # A player's CS2 settings reproduce their 2560x1440 CS2 screenshot pixel for pixel at GUI scales 2/3/4/6.
+    grep -Fq 'PORT_HUD3_CS2: player CS2 screenshot reproduced' "$run/logs/latest.log"
     for backing in dark light; do
         grep -Fq "PORT_HAND_MATERIALS: $backing six visible" "$run/logs/latest.log"
     done
@@ -181,6 +199,15 @@ printf '::notice::%s\n' "$(grep -F 'PORT_CONFIG:' "$run/logs/latest.log")"
 
 grep -Fq 'PORT_CORE:' "$run/logs/latest.log"
 printf '::notice::%s\n' "$(grep -F 'PORT_CORE:' "$run/logs/latest.log")"
+
+# LRTactical parity: toggle-use input path, anvil guard, grenade screen shake, melee timing (each has a negative control).
+for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline' 'PORT_LR_MELEE: hits 2-3 landed with cooldown, server 3 ticks late 1 hit'; do
+    grep -Fq "$marker" "$run/logs/latest.log"
+done
+grep -Fq 'PORT_MANNEQUIN: /summon minecraft:mannequin rendered' "$run/logs/latest.log"
+for frame in tacz_lr_toggle_using tacz_lr_toggle_cancelled tacz_lr_shake_far tacz_lr_shake_near tacz_mannequin_{empty,gun,bat}; do
+    test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
+done
 
 for marker in PORT_RACK_PREVIEW: PORT_OUTLINE: PORT_MATERIALS: PORT_WORLD_TRACER: PORT_FRAGMENTS: PORT_HOVER: PORT_RACK_LOAD:; do
     grep -F "$marker" "$run/logs/latest.log" | sed 's/^/::notice::/'

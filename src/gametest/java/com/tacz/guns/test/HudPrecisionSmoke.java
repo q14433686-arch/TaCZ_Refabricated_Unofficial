@@ -65,6 +65,8 @@ final class HudPrecisionSmoke {
     }
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext world, KeyMapping key, int scale) {
+        String cs2 = cs2PlayerScreenshot(ctx, key);
+        GunMod.LOGGER.info("PORT_HUD3_CS2: player CS2 screenshot reproduced pixel for pixel at 2560x1440, GUI scale {}", cs2);
         open(ctx, key); ctx.clickScreenButton(UI + "page.share");
         paste(ctx, "TACZ-HUD1:PRESET,DOT_1,CROSS,ORIGINAL,5,FF00FF,16,4,2,1,100,0,255,100");
         saveHud(ctx, Mode.PRESET);
@@ -87,7 +89,7 @@ final class HudPrecisionSmoke {
         frame(ctx, "ring_editor", false);
         ctx.clickScreenButton(UI + "page.share");
         String code = copy(ctx);
-        check(code.equals("TACZ-HUD2:DESIGNER,DOT_1,RING,ORIGINAL,5,FF00FF,16.00,4.00,2.00,1.75,100,2.99,255,0,9.37,7.25,1500"), "Fractional profile: " + code);
+        check(code.equals("TACZ-HUD3:DESIGNER,DOT_1,RING,ORIGINAL,5,FF00FF,16.00,4.00,2.00,1.75,100,2.99,255,0,9.37,7.25,1500,1.00,000000,255,35,2.00,10.00,1.00,90"), "Fractional profile: " + code);
         ctx.clickScreenButton(UI + "reset_hud"); paste(ctx, code); check(code.equals(copy(ctx)), "Ring round trip");
         saveHud(ctx, Mode.DESIGNER);
         ctx.runOnClient(mc -> check(fromDisk().base().get(Dimension.RADIUS.option) == 9.37 && fromDisk().base().get(Dimension.THICKNESS.option) == 1.75
@@ -108,6 +110,52 @@ final class HudPrecisionSmoke {
         ctx.runOnClient(mc -> setBase(Dimension.DOT_SIZE.option, 2.99));
         GunMod.LOGGER.info("PORT_HUD_PRECISION: native axes even/odd + 2560x1417 at 4x {}; circle, open ellipse and dot subpixel boundary {}/{} framebuffer pixels", reported, counts[0], counts[1]);
         realBurst(ctx, world, scale);
+    }
+
+    /**
+     * Issue #139: a player's own CS2 console settings and the 2560x1440 CS2 screenshot they sent. In it the static
+     * cross is 4 px thick, each arm 6 px long and 7 px clear of the centre between pixels 1279|1280 and 719|720:
+     * arms at x 1267-1272 / 1287-1292 (rows 718-721) and y 707-712 / 727-732 (columns 1278-1281), 96 pixels.
+     * The commands leave cl_crosshair_screen_height out, so the sizes are pixels of this window at every GUI scale.
+     */
+    static final String CS2_PLAYER = "cl_crosshairdot 0;cl_crosshairstyle 4;cl_crosshair_drawoutline 0;cl_crosshaircolor_g 255;"
+            + "cl_crosshair_gap 7;cl_crosshair_thickness 4;cl_crosshaircolor_b 0;cl_crosshaircolor_r 0;cl_crosshair_length 6";
+
+    private static String cs2PlayerScreenshot(ClientGameTestContext ctx, KeyMapping key) {
+        int[] original = ctx.computeOnClient(mc -> new int[]{mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.getWindow().getGuiScale()});
+        var want = new java.util.TreeSet<Long>();
+        for (int y = 718; y <= 721; y++) for (int x = 1267; x <= 1292; x++) if (x <= 1272 || x >= 1287) want.add((long) y << 16 | x);
+        for (int x = 1278; x <= 1281; x++) for (int y = 707; y <= 732; y++) if (y <= 712 || y >= 727) want.add((long) y << 16 | x);
+        var scales = new StringBuilder();
+        try {
+            for (int gui : new int[]{2, 3, 4, 6}) {
+                setTarget(ctx, 2560, 1440, gui);
+                open(ctx, key); ctx.clickScreenButton(UI + "page.share");
+                paste(ctx, CS2_PLAYER);
+                saveHud(ctx, Mode.DESIGNER);
+                BufferedImage im = SnowstormMaterialSmoke.read(ctx.takeScreenshot(
+                        TestScreenshotOptions.of("tacz_view_tuning_cs2_player_" + gui + "x").withSize(2560, 1440)));
+                check(im.getWidth() == 2560 && im.getHeight() == 1440, "Unexpected render target");
+                var got = new java.util.TreeSet<Long>();
+                for (int y = 690; y < 750; y++) for (int x = 1250; x < 1310; x++) {
+                    int rgb = im.getRGB(x, y);
+                    if ((rgb >> 16 & 255) < 60 && (rgb >> 8 & 255) > 200 && (rgb & 255) < 60) got.add((long) y << 16 | x);
+                }
+                if (!got.equals(want)) {
+                    var extra = new java.util.TreeSet<>(got); extra.removeAll(want);
+                    var missing = new java.util.TreeSet<>(want); missing.removeAll(got);
+                    throw new AssertionError("CS2 screenshot not reproduced at GUI scale " + gui + ": " + got.size() + " green pixels, extra "
+                            + xy(extra) + ", missing " + xy(missing));
+                }
+                scales.append(scales.isEmpty() ? "" : "/").append(gui);
+            }
+        } finally { setTarget(ctx, original[0], original[1], original[2]); }
+        return scales.toString();
+    }
+    private static String xy(java.util.SortedSet<Long> pixels) {
+        var s = new StringBuilder();
+        for (long p : pixels) { if (s.length() > 160) { s.append("..."); break; } s.append('(').append(p & 0xFFFF).append(',').append(p >> 16).append(')'); }
+        return s.toString();
     }
 
     /** The original report used a 2560 x 1417 framebuffer with 4-pixel-thick one-GUI-unit arms. */

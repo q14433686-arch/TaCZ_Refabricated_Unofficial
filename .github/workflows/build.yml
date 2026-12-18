@@ -85,6 +85,16 @@ jobs:
       - name: Verify pinned 1.2.0 imports and default-pack references
         run: python3 scripts/verify_120_resources.py
 
+      - name: LRTactical art import matches the pinned upstream commit
+        run: |
+          git init -q /tmp/lrtactical-upstream
+          git -C /tmp/lrtactical-upstream fetch -q --no-tags \
+            https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements.git \
+            cd7a39ccd681f15c5953f1b76d108458fc983e7c
+          python3 scripts/port_lrtactical_assets.py --upstream /tmp/lrtactical-upstream
+          python3 scripts/verify_lr_assets.py --strict
+          python3 scripts/verify_lr_lua_context_api.py --strict
+
       - name: Block drop wiring (26.3 loot schema)
         run: python3 scripts/verify_block_drops.py --strict
 

@@ -1,0 +1,7 @@
+{
+  "_comment": "Fallback model used only when no Bedrock display is available (e.g. the bundled LRTactical art was removed, or a third-party pack item lacks a display). The official art lives in src/lrtactical_assets; see NOTICE.",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/iron_ingot"
+  }
+}

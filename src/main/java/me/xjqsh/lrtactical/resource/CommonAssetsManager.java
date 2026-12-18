@@ -23,9 +23,8 @@ import java.util.Collections;
  *       适配器。26.2 类名为 {@link Identifier}，故本类自带一个等价适配器
  *       —— <b>必须有</b>，否则 {@code ThrowableData#cooldownCategory}
  *       这类 Identifier 字段无法从 JSON 字符串反序列化。</li>
- *   <li>上游还注册了 {@code ParticleOptionsDeserializer}。本移植暂不支持
- *       从 JSON 配置尾迹粒子（见 {@code EntityData#tailParticles} 的说明），
- *       故不注册 —— <b>不写一个会静默出错的半成品适配器</b>。</li>
+ *   <li>{@code ParticleOptions} 适配器同上游，用 {@code ParticleOptionsDeserializer}
+ *       （{@code /particle} 命令语法），供 {@code tail_particles} 与效果云 {@code particles} 使用。</li>
  * </ul>
  */
 public final class CommonAssetsManager {
@@ -58,6 +57,9 @@ public final class CommonAssetsManager {
             .registerTypeAdapter(
                     me.xjqsh.lrtactical.item.throwable.area.EffectCloudThrowableData.EffectData.class,
                     new me.xjqsh.lrtactical.item.throwable.area.EffectCloudThrowableData.EffectDataDeserializer())
+            // 粒子字段（tail_particles / cloud.particles），与上游一致按 /particle 语法解析
+            .registerTypeAdapter(net.minecraft.core.particles.ParticleOptions.class,
+                    new me.xjqsh.lrtactical.resource.serializer.ParticleOptionsDeserializer())
             // 消耗品 remove_effects 支持 "@harmful" / "@beneficial" / 单个效果 id
             .registerTypeAdapter(
                     me.xjqsh.lrtactical.item.consumable.ConsumableData.RemoveEffectSelector.class,
