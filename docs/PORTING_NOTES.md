@@ -128,7 +128,15 @@ unzip -l minecraft-merged-*.jar | grep -oE 'data/minecraft/tags/[a-z_]+/' | sort
   也少了一个可以被伪造的输入。前冲位移、挥击音效和动画仍由客户端本地播放。
 - **连击序号 `combo`**：`IMeleeWeapon#getAttackCoolDown / getAttackDelay / performAttack` 都带
   `int combo`（这次攻击之前已经打出的次数，第一击为 0），与上游 `preAttack` 的 `cnt` 一致。
-  内置近战 JSON 是单个对象，所以目前看不出区别；内容包把某个动作写成数组时按 `combo % size` 选取。
+  内置近战 JSON 是单个对象，内容包把某个动作写成数组时按 `combo % size` 选取（`CombatData#getAttackInfo`）。
+  **曾经的 bug**：这里一度写成「越界返回 null」。`combo` 会一直累加，单段配置从第二击起就越界：
+  冷却和前摇取到 0、`performAttack` 拿到 null 直接返回，于是只播动画、不结算伤害、也没有冷却间隔，
+  切一次武器计数清零后第一击又正常。玩家报的「连续攻击有时只有动画没伤害、间隔不对」就是它。
+- **输入时序**（与上游的手感对齐，修上面的 bug 时一起做）：服务端在冷却剩余 ≤5 tick 时收到的攻击请求会排队、
+  冷却结束时执行（只保留最新一条），网络延迟让服务端冷却比客户端慢几 tick 时不再丢包；客户端在冷却剩余 ≤3 tick
+  时按下的攻击同样排队（必须比服务端的窗口小）。按住左键按冷却节奏连续攻击（上游 `AttackKeys#tick`），
+  只在客户端冷却为 0 时触发。按键状态在 Pre 事件里记录，因为被拦截的 Pre 不会再触发 Post。
+  发攻击包前先 `ensureHasSentCarriedItem`，避免刚切到武器时服务端还拿着上一件物品。
 - **闪光盾挡住所有来自正面的伤害**，与上游一致：子弹按视线方向的点积判断，
   其他伤害按头部朝向判断，跳过 `bypasses_shield` 和穿透箭。全挡时播放 `SHIELD_BLOCK`，
   被斧子打中会禁用（`canDisableBlocking`）。26.3 没有 `isDamageSourceBlocked` / `disableShield`，
