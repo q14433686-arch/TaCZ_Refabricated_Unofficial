@@ -92,6 +92,7 @@ network/ServerMessageShieldFeedback             resource/serializer/ParticleOpti
   - 这一版是有意重新设计的：按客户端 tick 衰减，幅度 ×0.04 换算成角度，最大 12°。26.3 是照搬上游、按渲染帧衰减。
   - 保留 1.21.11 的设计，只检查 `GrenadeEntity` 确实会发出这个包。
   - 移植 `LrTacticalSmoke` 的震屏段时，「近处必须偏转 ≥1°」这个阈值要按本线的公式重新计算。1.8 格外的距离系数约为 0.55，峰值约 1.1°，阈值建议 ≥0.3°。远处反例（偏转 0）保持不变。
+  - **测试期间把玩家的 `EXPLOSION_KNOCKBACK_RESISTANCE` 设为 1，结束后还原**（1.21.11 若没有该属性，则在爆炸后把玩家传回原位，再读取镜头角度），并断言玩家位移 < 0.5 格。客户端按玩家**当前**到爆心的距离计算衰减，被炸飞到半径 ×2 以外，震屏就归零了。26.3 的 CI 曾因此抖动失败：同一份代码，一次通过，另一次近处只有 0.25°。
 - **耳鸣消声：** 已有 `mixin/client/SoundEngineMixin`。26.3 对应的是 `SoundInstanceVolumeMixin`。
 - **闪光致盲层：** 已有 `mixin/client/GuiGraphicsMixin`。26.3 对应的是 `GuiGraphicsExtractorMixin`，因为 26.x 把 `GuiGraphics` 改名了。
 
