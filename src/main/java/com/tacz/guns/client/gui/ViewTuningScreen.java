@@ -7,7 +7,9 @@ import com.tacz.guns.client.tuning.TuningValues;
 import com.tacz.guns.client.tuning.TuningProfile;
 import com.tacz.guns.client.tuning.TuningProfiles;
 import com.tacz.guns.client.gui.HudAssignments.Scope;
+import com.tacz.guns.client.tuning.ForeignCrosshairs;
 import com.tacz.guns.client.tuning.TuningShare;
+import com.tacz.guns.client.tuning.foreign.ForeignCodes;
 import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.config.client.ViewTuningConfig;
 import com.tacz.guns.config.client.ViewTuningConfig.Axis;
@@ -34,6 +36,7 @@ import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -46,9 +49,13 @@ public final class ViewTuningScreen extends Screen {
     private static final Pattern INTEGER = Pattern.compile("[+-]?[0-9]+");
     private static final Pattern HUNDREDTHS = Pattern.compile("[+-]?(?:[0-9]+(?:[.,][0-9]{0,2})?|[.,][0-9]{1,2})");
     private static final Pattern THOUSANDTHS = Pattern.compile("[+-]?(?:[0-9]+(?:[.,][0-9]{0,3})?|[.,][0-9]{1,3})");
-    private enum Page { STYLE, GEOMETRY, COLOR, SHARE, RULES }
+    private static final Pattern HEX6 = Pattern.compile("#?[0-9a-fA-F]{6}");
+    private enum Page { STYLE, GEOMETRY, COLOR, MORE, SHARE, RULES }
     private Page page = Page.STYLE;
     private String shareStatus;
+    /** Extra line under the share status: which game a code came from and what an approximate conversion dropped. */
+    @Nullable private Component shareDetail;
+    private boolean outerSection;
     @Nullable private final Screen parent;
     private final java.util.UUID owner = TuningProfiles.account();
     private final TuningProfile working = TuningProfiles.current().copy();
@@ -129,7 +136,7 @@ public final class ViewTuningScreen extends Screen {
         stageHud();
         crosshairTab = crosshair;
         loadTarget();
-        shareStatus = null;
+        shareStatus = null; shareDetail = null;
         rebuildWidgets();
     }
 
@@ -171,7 +178,7 @@ public final class ViewTuningScreen extends Screen {
             int count = Page.values().length;
             Button b = button(X + W * p.ordinal() / count, top + 40, W / count - 1, label("page." + key(p)), () -> {
                 page = p;
-                shareStatus = null;
+                shareStatus = null; shareDetail = null;
                 rebuildWidgets();
             });
             if (p == page) b.active = false; else needsValid.add(b);
@@ -214,14 +221,16 @@ public final class ViewTuningScreen extends Screen {
             }
             case GEOMETRY -> {
                 boolean lines = mode == Mode.DESIGNER;
-                boolean ring = lines && draft.get(ViewTuningConfig.SHAPE) == Shape.RING;
+                Shape shape = draft.get(ViewTuningConfig.SHAPE);
+                boolean quad = lines && shape == Shape.QUAD, ring = lines && shape == Shape.RING || quad;
                 addDimension(ring ? Dimension.RADIUS : lines ? Dimension.LENGTH : Dimension.SIZE, 0, true);
-                addMeasure(Measure.ASPECT, 1, !lines || draft.get(ViewTuningConfig.SHAPE) != Shape.SIDES);
+                addMeasure(Measure.ASPECT, 1, !lines || shape != Shape.SIDES);
                 if (lines) {
-                    if (!ring) addDimension(Dimension.GAP, 2, true);
+                    if (quad) addMeasure(Measure.QUAD_SPAN, 2, true);
+                    else if (!ring) addDimension(Dimension.GAP, 2, true);
                     addDimension(Dimension.THICKNESS, 3, true);
-                    toggle(X, ViewTuningConfig.DOT, "dot");
-                    toggle(X + HALF + 2, ViewTuningConfig.OUTLINE, "outline");
+                    toggle(X, 4, ViewTuningConfig.DOT, "dot");
+                    toggle(X + HALF + 2, 4, ViewTuningConfig.OUTLINE, "outline");
                     addDimension(Dimension.DOT_SIZE, 5, draft.get(ViewTuningConfig.DOT));
                 } else {
                     TextureCenter center = draft.get(ViewTuningConfig.TEXTURE_CENTER);
@@ -236,7 +245,11 @@ public final class ViewTuningScreen extends Screen {
                 new TuningColorPicker(font, X, row(0), W, draft, this::addRenderableWidget, this::validate);
                 addMeasure(Measure.OPACITY, 5, true);
             }
-            case SHARE -> shareButtons(row(0));
+            case MORE -> initMore();
+            case SHARE -> {
+                shareButtons(row(0));
+                foreignButtons(row(1));
+            }
             case RULES -> initRules();
         }
     }
@@ -259,7 +272,7 @@ public final class ViewTuningScreen extends Screen {
         stageHud();
         target.scope = scope;
         if (key != null) target.select(key);
-        loadTarget(); shareStatus = null;
+        loadTarget(); shareStatus = null; shareDetail = null;
         rebuildWidgets();
     }
 
@@ -276,13 +289,13 @@ public final class ViewTuningScreen extends Screen {
         search.setMaxLength(256); search.setHint(label("search_hint"));
         button(X + W - 45, row(3), 45, label("find"), () -> {
             var match = target.find(search.getValue());
-            if (match != null) select(target.scope, match); else shareStatus = "not_found";
+            if (match != null) select(target.scope, match); else { shareStatus = "not_found"; shareDetail = null; }
         });
         boolean override = draft.changed() || working.overrides(target.type(), target.gun());
         button(X, row(4), W, label(override ? "inherit" : "customize"), () -> {
             if (override) working.inherit(target.type(), target.gun());
             else working.setHud(target.type(), target.gun(), draft);
-            loadTarget(); shareStatus = null; rebuildWidgets();
+            loadTarget(); shareStatus = null; shareDetail = null; rebuildWidgets();
         });
     }
 
@@ -311,21 +324,119 @@ public final class ViewTuningScreen extends Screen {
         var group = crosshairTab ? TuningShare.CROSSHAIR : TuningShare.POSITION;
         needsValid.add(button(X, y, HALF, label("copy"), () -> {
             minecraft.keyboardHandler.setClipboard(group.encode(draft));
-            shareStatus = "copied";
+            shareStatus = "copied"; shareDetail = null;
         }));
         needsValid.add(button(X + HALF + 2, y, HALF, label("paste"), () -> {
-            if (group.decode(minecraft.keyboardHandler.getClipboard(), draft)) {
+            String clip = minecraft.keyboardHandler.getClipboard();
+            shareDetail = null;
+            if (group.decode(clip, draft)) {
                 shareStatus = "imported";
                 rebuildWidgets();
-            } else shareStatus = "bad_code";
+                return;
+            }
+            // Codes from other games convert once, for this window, into an ordinary designer style.
+            var foreign = crosshairTab ? ForeignCrosshairs.paste(clip, draft) : null;
+            if (foreign == null) { shareStatus = "bad_code"; return; }
+            previewShots.clear();
+            shareStatus = "imported";
+            shareDetail = foreignDetail("foreign.imported", label("foreign.source." + foreign.source()), foreign.style().lost);
+            rebuildWidgets();
         }));
     }
 
-    private void toggle(int x, BooleanValue option, String key) {
-        needsValid.add(button(x, row(4), HALF, toggleLabel(key, option), () -> {
+    private void foreignButtons(int y) {
+        for (var game : ForeignCodes.Game.values()) {
+            int x = X + game.ordinal() * (HALF + 2);
+            var b = button(x, y, HALF, label("foreign.copy." + key(game)), () -> {
+                var lost = new LinkedHashSet<String>();
+                String code = ForeignCrosshairs.copy(draft, game, lost);
+                if (code == null) {
+                    shareStatus = draft.get(ViewTuningConfig.MODE) == Mode.DESIGNER ? "foreign.no_shape" : "foreign.designer_only";
+                    shareDetail = null;
+                    return;
+                }
+                minecraft.keyboardHandler.setClipboard(code);
+                shareStatus = "foreign.copied";
+                shareDetail = foreignDetail("foreign.exported", label("foreign.game." + key(game)), lost);
+            });
+            b.setTooltip(Tooltip.create(label("foreign.copy_hint")));
+            needsValid.add(b);
+        }
+    }
+
+    /** "From CS2 (approximate). Not converted: split, scope dot." */
+    private static Component foreignDetail(String key, Component game, Set<String> lost) {
+        var line = Component.empty().append(label(key, game));
+        if (!lost.isEmpty()) {
+            var names = Component.empty();
+            boolean first = true;
+            for (String id : lost) {
+                if (!first) names.append(label("foreign.separator"));
+                names.append(label("foreign.lost." + id));
+                first = false;
+            }
+            line.append(" ").append(label("foreign.dropped", names));
+        }
+        return line;
+    }
+
+    private void initMore() {
+        var outline = button(X, row(0), HALF, label("more.outline"), () -> { outerSection = false; rebuildWidgets(); });
+        var outer = button(X + HALF + 2, row(0), HALF, label("more.outer"), () -> { outerSection = true; rebuildWidgets(); });
+        (outerSection ? outer : outline).active = false;
+        needsValid.add(outerSection ? outline : outer);
+        if (!outerSection) {
+            boolean on = draft.get(ViewTuningConfig.OUTLINE);
+            addDimension(Dimension.OUTLINE_WIDTH, 1, on);
+            addMeasure(Measure.OUTLINE_OPACITY, 2, on);
+            var box = new EditBox(font, X + W - 64, row(3), 64, H, label("outline_rgb"));
+            box.setMaxLength(7);
+            box.setValue(String.format(Locale.ROOT, "#%06X", draft.get(ViewTuningConfig.OUTLINE_RGB)));
+            box.setTooltip(Tooltip.create(label("rgb_hint")));
+            box.active = on; box.setEditable(on);
+            box.setResponder(text -> {
+                boolean valid = HEX6.matcher(text).matches();
+                validate(box, valid);
+                if (valid) draft.set(ViewTuningConfig.OUTLINE_RGB, Integer.parseInt(text.startsWith("#") ? text.substring(1) : text, 16));
+            });
+            addRenderableWidget(box);
+            toggle(X, 4, ViewTuningConfig.OUTLINE, "outline");
+        } else {
+            boolean on = draft.get(ViewTuningConfig.OUTER);
+            toggle(X, 1, ViewTuningConfig.OUTER, "outer").setTooltip(Tooltip.create(label("outer_hint")));
+            boolean outerMoves = !draft.get(ViewTuningConfig.OUTER_FIXED), innerFixed = draft.get(ViewTuningConfig.INNER_FIXED);
+            String motion = outerMoves ? innerFixed ? "outer" : "both" : innerFixed ? "none" : "inner";
+            var cycle = button(X + HALF + 2, row(1), HALF, label("outer_motion." + motion), () -> {
+                // both -> outer only -> inner only -> none
+                boolean nextOuter, nextFixed;
+                switch (motion) {
+                    case "both" -> { nextOuter = true; nextFixed = true; }
+                    case "outer" -> { nextOuter = false; nextFixed = false; }
+                    case "inner" -> { nextOuter = false; nextFixed = true; }
+                    default -> { nextOuter = true; nextFixed = false; }
+                }
+                previewShots.clear();
+                draft.set(ViewTuningConfig.OUTER_FIXED, !nextOuter);
+                draft.set(ViewTuningConfig.INNER_FIXED, nextFixed);
+                rebuildWidgets();
+            });
+            cycle.active = on;
+            cycle.setTooltip(Tooltip.create(label("outer_motion_hint")));
+            if (on) needsValid.add(cycle);
+            addDimension(Dimension.OUTER_LENGTH, 2, on);
+            addDimension(Dimension.OUTER_GAP, 3, on);
+            addDimension(Dimension.OUTER_THICKNESS, 4, on);
+            addMeasure(Measure.OUTER_OPACITY, 5, on);
+        }
+    }
+
+    private Button toggle(int x, int index, BooleanValue option, String key) {
+        var b = button(x, row(index), HALF, toggleLabel(key, option), () -> {
             draft.set(option, !draft.get(option));
             rebuildWidgets();
-        }));
+        });
+        needsValid.add(b);
+        return b;
     }
 
     private Component toggleLabel(String key, BooleanValue option) {
@@ -344,7 +455,7 @@ public final class ViewTuningScreen extends Screen {
     }
 
     private void resetPage() {
-        shareStatus = null;
+        shareStatus = null; shareDetail = null;
         if (crosshairTab) {
             draft.reset(ViewTuningConfig.DYNAMIC);
             draft.reset(ViewTuningConfig.SHAPE);
@@ -357,6 +468,10 @@ public final class ViewTuningScreen extends Screen {
             draft.reset(ViewTuningConfig.RGB);
             draft.reset(ViewTuningConfig.DOT);
             draft.reset(ViewTuningConfig.OUTLINE);
+            draft.reset(ViewTuningConfig.OUTLINE_RGB);
+            draft.reset(ViewTuningConfig.OUTER);
+            draft.reset(ViewTuningConfig.OUTER_FIXED);
+            draft.reset(ViewTuningConfig.INNER_FIXED);
         } else {
             for (Axis axis : Axis.values()) draft.reset(axis.option);
         }
@@ -398,9 +513,18 @@ public final class ViewTuningScreen extends Screen {
                         else gui.text(font, font.plainSubstrByWidth(target.key(), W - 4), X + 2, row(5) + 4, 0xFFE0E7E9, false);
                     }
                 }
+                case MORE -> {
+                    if (!outerSection) {
+                        gui.text(font, label("outline_rgb"), X + 2, row(3) + 5, -1, false);
+                        gui.fill(X + W - 80, row(3) + 3, X + W - 68, row(3) + 15, 0xFF000000 | draft.get(ViewTuningConfig.OUTLINE_RGB));
+                        if (mode != Mode.DESIGNER) hint(gui, label("more_hint"), row(5));
+                    }
+                }
                 case SHARE -> {
-                    hint(gui, label("share_hint"), row(2));
-                    status(gui, row(1) + 4);
+                    if (shareStatus != null) {
+                        status(gui, row(2) + 4);
+                        if (shareDetail != null) detail(gui, shareDetail, row(2) + 4 + font.lineHeight);
+                    } else hint(gui, label("share_hint"), row(2) + 4);
                 }
             }
             int r = previewRadius();
@@ -419,9 +543,19 @@ public final class ViewTuningScreen extends Screen {
     }
 
     private void status(GuiGraphicsExtractor gui, int y) {
-        if (shareStatus != null) gui.text(font, label(shareStatus), X + 2, y,
-                shareStatus.equals("bad_code") ? 0xFFFF9999 : 0xFF9EEDB5, false);
+        if (shareStatus != null) gui.text(font, font.plainSubstrByWidth(label(shareStatus).getString(), W - 4), X + 2, y,
+                shareStatus.equals("bad_code") || shareStatus.startsWith("foreign.no") || shareStatus.endsWith("_only") ? 0xFFFF9999 : 0xFF9EEDB5, false);
     }
+
+    /** At most five wrapped lines so long lists never run into the reset button. */
+    private void detail(GuiGraphicsExtractor gui, Component message, int y) {
+        var lines = font.split(message, W - 4);
+        for (int i = 0; i < Math.min(5, lines.size()); i++) {
+            gui.text(font, lines.get(i), X + 2, y, 0xFFFFE08A, false);
+            y += font.lineHeight;
+        }
+    }
+
 
     private void hint(GuiGraphicsExtractor gui, Component message, int y) {
         for (var line : font.split(message, W - 4)) {

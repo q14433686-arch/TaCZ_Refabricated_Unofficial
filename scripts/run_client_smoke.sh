@@ -107,6 +107,8 @@ if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     grep -F 'PORT_HUD_PRESETS:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_HUD_PROFILES: AK stand/sneak/zero-cache radii=' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_VIEW_TUNING: live muzzle delta=' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    # Issue #139: CS2/Valorant codes import into HUD3 and export back (no extra notice; GitHub caps them per step).
+    grep -Fq 'PORT_HUD3: foreign crosshair import/export ok' "$run/logs/latest.log"
     for backing in dark light; do
         grep -Fq "PORT_HAND_MATERIALS: $backing six visible" "$run/logs/latest.log"
     done
