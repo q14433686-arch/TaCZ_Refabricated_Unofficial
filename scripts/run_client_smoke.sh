@@ -80,7 +80,10 @@ if [[ ${TACZ_SMOKE_PAL:-} == true ]]; then
     grep -F 'PORT_PAL: offscreen' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -F 'PORT_PAL_LR:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     grep -Fq 'PORT_PAL_LR: bat idle arm' "$run/logs/latest.log"
-    for frame in tacz_pal_remote_melee_{dagger,idle,attack}; do
+    grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+    grep -Fq 'PORT_MANNEQUIN: /summon minecraft:mannequin rendered' "$run/logs/latest.log"
+    grep -Fq 'PAL: mannequin has none of the' "$run/logs/latest.log"
+    for frame in tacz_pal_remote_melee_{dagger,idle,attack} tacz_mannequin_{empty,gun,bat}; do
         test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
     done
     exit
@@ -90,6 +93,7 @@ if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     # LRTactical verdicts first: later notices are dropped by the per-step cap. Enforced below.
     if grep -Fq 'PORT_LR_' "$run/logs/latest.log"; then
         printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
+        grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     fi
     surface_frames
     for marker in 'spill=false, 64' 'spill=true, 64' 'third 3 blocks away retains its own'; do grep -Fq "$marker" "$run/logs/latest.log"; done
@@ -195,7 +199,8 @@ printf '::notice::%s\n' "$(grep -F 'PORT_CORE:' "$run/logs/latest.log")"
 for marker in 'PORT_LR_TOGGLE: potion control released' 'PORT_LR_ANVIL: bat+bat repaired' 'PORT_LR_SHAKE: baseline'; do
     grep -Fq "$marker" "$run/logs/latest.log"
 done
-for frame in tacz_lr_toggle_using tacz_lr_toggle_cancelled tacz_lr_shake_far tacz_lr_shake_near; do
+grep -Fq 'PORT_MANNEQUIN: /summon minecraft:mannequin rendered' "$run/logs/latest.log"
+for frame in tacz_lr_toggle_using tacz_lr_toggle_cancelled tacz_lr_shake_far tacz_lr_shake_near tacz_mannequin_{empty,gun,bat}; do
     test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
 done
 

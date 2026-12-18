@@ -101,6 +101,9 @@ public final class LrPalAnimations {
 
     private static void registerController(Layer layer) {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(layer.id, layer.priority, avatar -> {
+            // 同 PalAnimationManager：PAL 对所有 Avatar（含假人 Mannequin、单人存档里服务端的玩家）
+            // 都会调用工厂；这里只驱动客户端玩家，其余返回 null（不挂层）。见 issue #145。
+            if (!(avatar instanceof AbstractClientPlayer)) return null;
             PlayerAnimationController controller = new PlayerAnimationController(
                     avatar, (animationController, data, setter) -> PlayState.STOP
             );

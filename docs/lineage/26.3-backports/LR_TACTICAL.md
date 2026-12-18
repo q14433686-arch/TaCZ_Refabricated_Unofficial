@@ -248,6 +248,7 @@ PORT_PAL_LR: bat idle arm Δrot=… vs dagger, attack_right Δrot=… vs idle; o
 - **远端玩家在客户端上的 `getDeltaMovement()` 基本不更新。** 判断移动状态要用位置差。
 - **进度条像素检查要选干净的背景。** 视角朝天时，天空的蓝色大于绿色，绿色进度条才能被准确识别。
 - **gametest 的帧按真实时间渲染，partialTick 是真实值。** 截图会额外渲染一帧，deltaTicks=1。按帧衰减的效果（例如 26.3 的震屏）会被截图推进一帧。
+- **PAL 工作流对每个 `Avatar` 都调用工厂**，包括 Mannequin（1.21.9 起就有）和单人存档里服务端的玩家。`LrPalAnimations` 和 TACZ 的 `PalAnimationManager` 都必须在开头写 `if (!(avatar instanceof AbstractClientPlayer)) return null;`。这两条线目前的 `PalAnimationManager` 还没加这个判断。另外要一并移植 `MannequinSmoke`（真实 `/summon` → 空手/拿枪/拿棒球棍渲染 → PAL 层断言），默认流程和 PAL 流程各跑一次。详见 [#145](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues/145)。
 
 ---
 

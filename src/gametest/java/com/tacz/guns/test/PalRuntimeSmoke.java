@@ -161,6 +161,19 @@ public final class PalRuntimeSmoke {
         GunMod.LOGGER.info("PORT_PAL_LR: bat idle arm Δrot={} vs dagger, attack_right Δrot={} vs idle; one-shot ended alone, replay, stop and re-equip passed", idleDelta, swingDelta);
     }
 
+    /** #145: PAL calls our factories for every Avatar. Mannequins must get no TACZ/LR layer; client players must. */
+    static String mannequinLayers(net.minecraft.world.entity.Avatar mannequin, AbstractClientPlayer player) {
+        var ids = java.util.List.of(PlayerAnimatorCompat.LOWER_ANIMATION, PlayerAnimatorCompat.LOOP_UPPER_ANIMATION,
+                PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, PlayerAnimatorCompat.ROTATION_ANIMATION, LR_LOWER, LR_UPPER, LR_ATTACK,
+                Identifier.fromNamespaceAndPath("lrtactical", "melee_rotation"));
+        for (var id : ids) {
+            if (PlayerAnimationAccess.getPlayerAnimationLayer(mannequin, id) != null)
+                throw new AssertionError("Mannequin received PAL layer " + id);
+            layer(player, id); // throws if the player lost it
+        }
+        return "PAL: mannequin has none of the " + ids.size() + " TACZ/LR layers, local player has all";
+    }
+
     private static float rotDelta(PartPose a, PartPose b) {
         return Math.abs(a.xRot() - b.xRot()) + Math.abs(a.yRot() - b.yRot()) + Math.abs(a.zRot() - b.zRot());
     }
