@@ -94,6 +94,7 @@ if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     if grep -Fq 'PORT_LR_' "$run/logs/latest.log"; then
         printf '::notice::PORT_LR: %s\n' "$(sed -n 's/.*PORT_LR_\(TOGGLE\|ANVIL\|SHAKE\|MELEE\): /\1: /p' "$run/logs/latest.log" | paste -sd ';' -)"
         grep -F 'PORT_MANNEQUIN:' "$run/logs/latest.log" | sed 's/^/::notice::/'
+        grep -F 'PORT_LR_MELEE_STEP:' "$run/logs/latest.log" | sed 's/^/::notice::/'
     fi
     surface_frames
     for marker in 'spill=false, 64' 'spill=true, 64' 'third 3 blocks away retains its own'; do grep -Fq "$marker" "$run/logs/latest.log"; done

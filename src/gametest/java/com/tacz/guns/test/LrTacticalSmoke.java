@@ -297,6 +297,7 @@ final class LrTacticalSmoke {
             input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             observe(ctx, world, target, anchor, 10);
             int lagged = hits(before, health(world, target), perHit);
+            GunMod.LOGGER.info("PORT_LR_MELEE_STEP: {} hp per hit; server 3 ticks late -> {} hit", perHit, lagged);
 
             // 2) server 10 ticks behind (beyond the 5-tick buffer): still rejected, the server stays authoritative
             ready(ctx, world);
@@ -308,15 +309,26 @@ final class LrTacticalSmoke {
             input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             observe(ctx, world, target, anchor, 12);
             int early = hits(before, health(world, target), perHit);
+            GunMod.LOGGER.info("PORT_LR_MELEE_STEP: server 10 ticks late -> {} hit", early);
 
             // 3) a click 2 ticks before the client is ready is kept and fires when it is (was: swallowed)
             ready(ctx, world);
             input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 2);
+            var cds = new java.util.ArrayList<Integer>();
+            for (int i = 0; i < 30; i++) {
+                int cd = ctx.computeOnClient(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick());
+                cds.add(cd);
+                if (cd == 2) break;
+                ctx.waitTick();
+            }
+            if (cds.get(cds.size() - 1) != 2)
+                throw new AssertionError("Client cooldown never read 2 after a ready click: " + cds + " (server 3 late "
+                        + lagged + ", 10 late " + early + ")");
             before = health(world, target);
             input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             observe(ctx, world, target, anchor, 8);
             int buffered = hits(before, health(world, target), perHit);
+            GunMod.LOGGER.info("PORT_LR_MELEE_STEP: click 2 ticks early -> {} hit", buffered);
 
             // 4) holding the button keeps attacking at the cooldown rate (upstream AttackKeys#tick), and stops on release
             ready(ctx, world);
