@@ -250,7 +250,7 @@ PORT_PAL_LR: bat idle arm Δrot=… vs dagger, attack_right Δrot=… vs idle; o
 - **进度条像素检查要选干净的背景。** 视角朝天时，天空的蓝色大于绿色，绿色进度条才能被准确识别。
 - **gametest 的帧按真实时间渲染，partialTick 是真实值。** 截图会额外渲染一帧，deltaTicks=1。按帧衰减的效果（例如 26.3 的震屏）会被截图推进一帧。
 - **PAL 工作流对每个 `Avatar` 都调用工厂**，包括 Mannequin（1.21.9 起就有）和单人存档里服务端的玩家。`LrPalAnimations` 和 TACZ 的 `PalAnimationManager` 都必须在开头写 `if (!(avatar instanceof AbstractClientPlayer)) return null;`。这两条线目前的 `PalAnimationManager` 还没加这个判断。另外要一并移植 `MannequinSmoke`（真实 `/summon` → 空手/拿枪/拿棒球棍渲染 → PAL 层断言），默认流程和 PAL 流程各跑一次。详见 [#145](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues/145)。
-- **连击序号要循环，不能越界返回 null。** `CombatData#getAttackInfo(action, index)` 的 `index` 是该动作累计已执行的次数，必须 `list.get(Math.floorMod(index, size))`（上游 `index % size`）。26.3 曾写成越界返回 null：第二击起只有动画、没有伤害、没有冷却。**26.4、1.21.11、26.2(main)、26.1.2 截至 2026-12-02 都还是旧写法**，见 B6。
+- **连击序号要循环，不能越界返回 null。** `CombatData#getAttackInfo(action, index)` 的 `index` 是该动作累计已执行的次数，必须 `list.get(Math.floorMod(index, size))`（上游 `index % size`）。26.3 曾写成越界返回 null：第二击起只有动画、没有伤害、没有冷却。**26.4（`89d243ea`）、1.21.11（`ec18ca44`）、26.2(main)（`ed0b807a`）、26.1.2（`97dc3e40`）截至 2026-12-02 都还是旧写法**，见 B6。后两条线已封存；若重新开放，`CombatData` 这一行同样适用。
 - **gametest 里测近战一定要断言「第二下」。** 第一下永远正常，只测一下的测试抓不到上面的 bug。`LrTacticalSmoke.melee` 每次点击都记录 `getActionCount` 和客户端冷却的前后值，失败信息里会带上，看一眼就知道点击有没有进到攻击逻辑。
 
 ---
