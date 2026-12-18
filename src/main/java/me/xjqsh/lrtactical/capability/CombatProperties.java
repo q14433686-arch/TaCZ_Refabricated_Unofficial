@@ -59,6 +59,25 @@ public class CombatProperties {
      */
     private final Map<MeleeAction, Integer> actionCounts = new EnumMap<>(MeleeAction.class);
 
+    /**
+     * 服务端输入缓冲：冷却只剩这么多 tick 时到达的请求先排队，冷却一到立即执行，而不是丢弃。
+     *
+     * <h2>为什么需要（「只有动画没有伤害」）</h2>
+     * 客户端冷却一到就播动画、发包；服务端从<b>收到包</b>才开始计冷却，只宽限 1 tick。
+     * 包每晚到 1 tick 以上（联机延迟超过约 50 ms、服务端掉 TPS、切武器时两端拔出计时起点不同），
+     * 服务端就会把这一击当作「冷却中」静默丢掉，而客户端已经播完了动画。
+     * 这完全取决于时机，所以连点时偶发、很难稳定复现。
+     *
+     * <p>排队不会让出手变快：执行时间点仍由服务端冷却决定，每一击之间至少隔一个完整冷却。
+     * 5 tick（250 ms）覆盖常见延迟与抖动；更早到的请求视为真的在冷却里，照旧丢弃。
+     */
+    public static final int SERVER_INPUT_BUFFER_TICKS = 5;
+
+    private record PendingAttack(MeleeAction action, Vec3 origin, Vec3 direction) {
+    }
+
+    private PendingAttack pendingAttack;
+
     public CombatProperties(Player entity) {
         this.entity = entity;
     }
@@ -68,12 +87,9 @@ public class CombatProperties {
         return coolDownTick;
     }
 
+    /** 上游同名方法。测试用它模拟「服务端比客户端晚几 tick」（延迟、掉 TPS）。 */
     public void setCoolDownTick(int coolDownTick) {
         this.coolDownTick = coolDownTick;
-    }
-
-    public boolean hasPendingAttack() {
-        return false;
     }
 
     /** 本次冷却的总时长，用于 HUD 画进度条。 */
@@ -123,6 +139,18 @@ public class CombatProperties {
             }
             delayedActions.removeIf(DelayTask::expired);
         }
+
+        // 放在延时任务之后：新排的 DelayAttack 不能在本 tick 就被倒数一次
+        if (pendingAttack != null && coolDownTick <= 0) {
+            PendingAttack pending = pendingAttack;
+            pendingAttack = null;
+            preAttack(pending.action(), pending.origin(), pending.direction());
+        }
+    }
+
+    /** 服务端是否有一击在缓冲里等冷却（测试与调试用）。 */
+    public boolean hasPendingAttack() {
+        return pendingAttack != null;
     }
 
     /** 切换武器：进入「收起 + 举起」的空窗期。 */
@@ -136,6 +164,7 @@ public class CombatProperties {
         lastMaxTick = newCoolDown;
         drawingTick = newCoolDown;
         delayedActions.clear();
+        pendingAttack = null;
         // 连击计数随「换武器」一起归零：新武器的第一击应当从 melee_1/2 序列的开头重新数起。
         actionCounts.clear();
     }
@@ -165,7 +194,15 @@ public class CombatProperties {
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return false;
         }
-        if (coolDownTick > 0 || !weapon.canAttack(entity, stack, action)) {
+        if (!weapon.canAttack(entity, stack, action)) {
+            return false;
+        }
+        if (coolDownTick > 0) {
+            // 服务端：快到点的请求排队（见 SERVER_INPUT_BUFFER_TICKS）。只留最新的一个，
+            // 连点不会攒出多击。客户端不排队，由 MeleeAttackKeys 自己处理早按。
+            if (entity instanceof ServerPlayer && coolDownTick <= SERVER_INPUT_BUFFER_TICKS) {
+                pendingAttack = new PendingAttack(action, origin, direction);
+            }
             return false;
         }
 

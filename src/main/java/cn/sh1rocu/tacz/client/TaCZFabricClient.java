@@ -89,6 +89,11 @@ public class TaCZFabricClient implements ClientModInitializer {
         // 挥空也会发包 -> 解决「AOE 必须先命中一个」与「右键没反应」。
         InputEvent.MouseButton.Post.EVENT.register(
                 me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMousePress);
+        // 按住左键连击 + 早按缓冲（服务端另有输入缓冲，见 CombatProperties#SERVER_INPUT_BUFFER_TICKS）
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMouseButtonPre);
+        ClientTickEvents.END_CLIENT_TICK.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onClientTick);
         // 切换使用模式的消耗品：使用中再按一次使用键取消（松手不结束由 MinecraftToggleUseMixin 负责）。
         InputEvent.MouseButton.Pre.EVENT.register(
                 me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onMousePress);

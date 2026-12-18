@@ -33,8 +33,8 @@ import java.awt.image.BufferedImage;
  *   <li>grenade screen shake end to end: server explosion -> S2C payload -> camera angles
  *       (an explosion outside radius x2 must not move the camera);</li>
  *   <li>the anvil guard (same LR content repairs, different LR content on the shared base item does not);</li>
- *   <li>melee timing: a server a few ticks behind still lands the hit, one far behind does not, early clicks are kept,
- *       holding the button repeats at the cooldown rate.</li>
+ *   <li>melee: every hit after the first still deals damage and starts a cooldown (combo index wraps); a server a few
+ *       ticks behind still lands the hit, one far behind does not; early clicks are kept; holding repeats at the cooldown rate.</li>
  * </ul>
  */
 final class LrTacticalSmoke {
@@ -291,6 +291,22 @@ final class LrTacticalSmoke {
             float perHit = 1000 - health(world, target);
             if (perHit <= 0) throw new AssertionError("Fixture: a ready dagger click did not damage the husk; clicks " + probes);
 
+            // 0) the second and third hits (combo 1, 2 on a single-entry attack config) land and start a full cooldown.
+            //    Was the user-visible bug: getAttackInfo(action, combo) returned null past the first entry, so every hit
+            //    after the first played the swing with no damage and no cooldown until the weapon was switched.
+            int consecutive = 0;
+            for (int i = 0; i < 2; i++) {
+                ready(ctx, world);
+                float b = health(world, target);
+                click(ctx, probes);
+                observe(ctx, world, target, anchor, 4);
+                consecutive += hits(b, health(world, target), perHit);
+            }
+            int cdAfter = ctx.computeOnClient(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick());
+            GunMod.LOGGER.info("PORT_LR_MELEE_STEP: hits 2-3 at ready -> {} hits, client cooldown afterwards {}", consecutive, cdAfter);
+            if (consecutive != 2 || cdAfter < 5)
+                throw new AssertionError("Consecutive dagger hits: " + consecutive + "/2 landed, client cooldown " + cdAfter + "; clicks " + probes);
+
             // 1) server 3 ticks behind: the click at client-ready must still land (was: animation only)
             skewServer(world, 3);
             ctx.waitFor(mc -> ModCapabilities.combatProperties(mc.player).getCoolDownTick() == 0);
@@ -348,7 +364,7 @@ final class LrTacticalSmoke {
                 throw new AssertionError("Melee timing: server 3 ticks late " + lagged + " hit (want 1), 10 ticks late " + early
                         + " (want 0), click 2 ticks early " + buffered + " (want 1), held 50 ticks " + heldHits + " at " + held
                         + " (want 4-5, gap >= 11), after release " + afterRelease + " (want 0); clicks " + probes);
-            GunMod.LOGGER.info("PORT_LR_MELEE: server 3 ticks late 1 hit, 10 ticks late 0, click 2 ticks early 1, held 50 ticks {} hits at ticks {}, after release 0; {} hp per hit",
+            GunMod.LOGGER.info("PORT_LR_MELEE: hits 2-3 landed with cooldown, server 3 ticks late 1 hit, 10 ticks late 0, click 2 ticks early 1, held 50 ticks {} hits at ticks {}, after release 0; {} hp per hit",
                     heldHits, held, perHit);
         } finally {
             input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);

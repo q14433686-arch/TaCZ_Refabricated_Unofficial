@@ -53,7 +53,57 @@ import static com.tacz.guns.util.InputExtraCheck.isInGame;
  */
 @Environment(EnvType.CLIENT)
 public final class MeleeAttackKeys {
+    /**
+     * 客户端早按缓冲：冷却只剩这么多 tick 时按下的键，等冷却结束立即出手，而不是吞掉。
+     * 连点时节奏因此稳定，不会因为某一下点早了几十毫秒就整拍丢失。必须小于服务端的
+     * {@link me.xjqsh.lrtactical.capability.CombatProperties#SERVER_INPUT_BUFFER_TICKS}，
+     * 留出网络延迟的余量。
+     */
+    public static final int CLIENT_INPUT_BUFFER_TICKS = 3;
+
+    /** 物理左键是否按住（在 Pre 里记录：Post 在 Pre 被取消时不会触发，松开事件可能丢失）。 */
+    private static boolean leftHeld;
+    private static MeleeAction queued;
+
     private MeleeAttackKeys() {
+    }
+
+    /** 记录左键按住状态，供 {@link #onClientTick} 的按住连击使用。 */
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        if (event.getButton() == InputConstants.MOUSE_BUTTON_LEFT) {
+            leftHeld = event.getAction() != InputConstants.RELEASE;
+        }
+    }
+
+    /**
+     * 每个客户端 tick 末尾（玩家 tick 已经把冷却减过）：
+     * <ol>
+     *   <li>执行早按缓冲里的那一击；</li>
+     *   <li>按住左键时，冷却一到就继续轻击（上游 {@code AttackKeys#tick} 用 {@code isDown()} 轮询，同样只对左键）。</li>
+     * </ol>
+     */
+    public static void onClientTick(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player == null || !isInGame() || !(player.getMainHandItem().getItem() instanceof IMeleeWeapon)) {
+            queued = null;
+            if (player == null) leftHeld = false;
+            return;
+        }
+        var combat = ModCapabilities.combatProperties(player);
+        if (queued != null) {
+            int coolDown = combat.getCoolDownTick();
+            if (coolDown <= 0) {
+                MeleeAction action = queued;
+                queued = null;
+                tryAttack(action);
+            } else if (coolDown > CLIENT_INPUT_BUFFER_TICKS) {
+                queued = null; // 期间换了武器（进入拔出时间）之类：作废
+            }
+        }
+        // 只在冷却已到时出手：按住不进早按缓冲，否则松手后缓冲里那一击还会打出去
+        if (leftHeld && queued == null && combat.getCoolDownTick() <= 0) {
+            tryAttack(MeleeAction.LEFT);
+        }
     }
 
     /** 鼠标按下时触发（左键=轻击，右键=重击）。 */
@@ -100,6 +150,9 @@ public final class MeleeAttackKeys {
 
         var combat = ModCapabilities.combatProperties(player);
         if (combat.getCoolDownTick() > 0) {
+            if (combat.getCoolDownTick() <= CLIENT_INPUT_BUFFER_TICKS) {
+                queued = action; // 只留最新一个，连点不会攒出多击
+            }
             return;
         }
 
@@ -120,7 +173,9 @@ public final class MeleeAttackKeys {
         // 第三人称（PAL）攻击动画。preAttack 已经自增过计数，减 1 得到与服务端广播一致的 combo
         me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.onAttack(
                 player, action, combat.getActionCount(action) - 1);
-        // 通知服务端做权威结算
+        // 通知服务端做权威结算。先确保服务端知道当前选中格（上游同）：
+        // 刚切到这把武器的同一 tick 出手时，否则服务端会按旧物品判定并拒绝。
+        mc.gameMode.ensureHasSentCarriedItem();
         ClientPlayNetworking.send(new ClientMessagePrepareMeleeAttack(action, origin, direction));
         // 挥手动画（纯表现）
         // 26.3: swing(hand) 单参重载已删，签名变为 swing(hand, SwingAnimation, boolean)。
