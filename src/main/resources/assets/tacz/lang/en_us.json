@@ -681,5 +681,10 @@
   "gui.tacz.view_tuning.foreign.lost.ladder": "ladder rungs",
   "gui.tacz.view_tuning.foreign.lost.ellipse": "vertical scale",
   "gui.tacz.view_tuning.foreign.lost.empty": "nothing visible",
-  "gui.tacz.view_tuning.foreign.lost.outer_vertical": "outer vertical length"
+  "gui.tacz.view_tuning.foreign.lost.outer_vertical": "outer vertical length",
+  "gui.tacz.view_tuning.foreign.assumed": "Not given, CS2 default used: %s.",
+  "gui.tacz.view_tuning.foreign.assumed.length": "length %s",
+  "gui.tacz.view_tuning.foreign.assumed.gap": "gap %s",
+  "gui.tacz.view_tuning.foreign.assumed.thickness": "thickness %s",
+  "gui.tacz.view_tuning.foreign.assumed.screen_height": "screen height (sizes taken as pixels of this window)"
 }

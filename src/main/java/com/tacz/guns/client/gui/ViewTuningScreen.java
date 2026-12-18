@@ -339,7 +339,7 @@ public final class ViewTuningScreen extends Screen {
             if (foreign == null) { shareStatus = "bad_code"; return; }
             previewShots.clear();
             shareStatus = "imported";
-            shareDetail = foreignDetail("foreign.imported", label("foreign.source." + foreign.source()), foreign.style().lost);
+            shareDetail = foreignDetail("foreign.imported", label("foreign.source." + foreign.source()), foreign.style().lost, foreign.assumed());
             rebuildWidgets();
         }));
     }
@@ -357,7 +357,7 @@ public final class ViewTuningScreen extends Screen {
                 }
                 minecraft.keyboardHandler.setClipboard(code);
                 shareStatus = "foreign.copied";
-                shareDetail = foreignDetail("foreign.exported", label("foreign.game." + key(game)), lost);
+                shareDetail = foreignDetail("foreign.exported", label("foreign.game." + key(game)), lost, Set.of());
             });
             b.setTooltip(Tooltip.create(label("foreign.copy_hint")));
             needsValid.add(b);
@@ -365,8 +365,21 @@ public final class ViewTuningScreen extends Screen {
     }
 
     /** "From CS2 (approximate). Not converted: split, scope dot." */
-    private static Component foreignDetail(String key, Component game, Set<String> lost) {
+    private static Component foreignDetail(String key, Component game, Set<String> lost, Set<String> assumed) {
         var line = Component.empty().append(label(key, game));
+        if (!assumed.isEmpty()) {
+            // Console sizes left out: "Not given, CS2 default used: length 8, screen height (pixels of this window)."
+            var names = Component.empty();
+            boolean first = true;
+            for (String entry : assumed) {
+                if (!first) names.append(label("foreign.separator"));
+                int colon = entry.indexOf(':');
+                names.append(colon < 0 ? label("foreign.assumed." + entry)
+                        : label("foreign.assumed." + entry.substring(0, colon), Component.literal(entry.substring(colon + 1))));
+                first = false;
+            }
+            line.append(" ").append(label("foreign.assumed", names));
+        }
         if (!lost.isEmpty()) {
             var names = Component.empty();
             boolean first = true;

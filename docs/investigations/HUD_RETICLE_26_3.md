@@ -68,8 +68,10 @@ TACZ-HUD2:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,
 |---|---|---|
 | CS2 分享码 `CS` + 44 个字符 | 32 字节，首字节为校验和；分辨率高度为 0 视为无效 | 代码里记录的屏幕高度 |
 | 旧 `CSGO-xxxxx-…`（v1/v3/v4） | 按版本号分别解析 | v1 为 CS:GO 经典单位（屏高 / 480）；v3/v4（2026 年 9 月版 CS2）为代码里的屏幕高度，记录为 0 时按 1080 |
-| CS2 控制台指令 | 含 `cl_crosshair…` 的文本，可多行、可带分号。出现新版像素变量（如 `cl_crosshair_length`、`cl_crosshair_screen_height`）时按新版解析、未写的取新版默认值；否则按旧 CS:GO 变量解析、未写的取 CS:GO 默认值 | 新版：`cl_crosshair_screen_height`，未写按 1080；旧版：屏高 / 480 |
+| CS2 控制台指令 | 含 `cl_crosshair…` 的文本，可多行、可带分号。出现新版像素变量（如 `cl_crosshair_length`、`cl_crosshair_screen_height`）时按新版解析、未写的取新版默认值；否则按旧 CS:GO 变量解析、未写的取 CS:GO 默认值 | 新版：`cl_crosshair_screen_height`；**未写时按当前窗口像素、不缩放**（在 CS2 控制台执行这类指令时，游戏沿用玩家本机已有的 screen_height，设置菜单会把它记成调准星时的分辨率）。旧版：屏高 / 480 |
 | 无畏契约 `0;P;…` | 只读「主准星」段，遇到开镜（`A`）、狙击（`S`）段即停止并标注未转换 | 1080p：1 单位按 1 像素 |
+
+指令没写的线长、间距、粗细（按所选样式实际用到的）和 screen_height 会在状态栏列为「未写，按 CS2 默认：…」，例如「线长 8」。
 
 **换算只做一次**：`物理像素 = round(数值 × 当前窗口高度 / 基准高度)`，再除以界面缩放得到 GUI 像素，按 HUD3 精度保留两位小数。导入后就是普通的自画准星；之后改窗口大小、全屏或界面缩放不会重新换算，需要的话重新粘贴即可。最后整段先经 HUD3 编码再解码校验，任何越界都不会写进草稿（超出范围的值截断到边界，并标注「超出范围的数值」）。
 
@@ -89,7 +91,11 @@ TACZ-HUD2:DESIGNER,DOT_1,LADDER,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,
 
 **导出**（「复制为 CS2」「复制为无畏契约」）只对自画准星可用，同样按当前窗口换算，结果是近似值：CS2 不支持外线、描边只有 1 像素宽；无畏契约没有圆环、方框和四段弧，遇到这些形状提示「没有相近的形状」。阶梯导出为十字，椭圆比例丢失。CS2 导出的总是新的 `CS…` 码，不生成旧 `CSGO-` 码。
 
-**未核实的部分**：无畏契约「1 单位 = 1080p 下 1 像素」来自社区工具，没有官方说明；CS2 的像素长度按 [setposgg/cs2-crosshair](https://github.com/setposgg/cs2-crosshair) 对 2026-09-23 新版渲染的移植推算，均未与真实游戏截图逐像素比对。Valve 于 2026-10-01 改了分享码格式，游戏本身拒绝更早的码；这里仍按旧格式导入它们。目标是「看起来相近」，不是复刻对方游戏的散布与渲染算法。
+**与真实 CS2 截图的逐像素对照**：一位玩家提供了自己的指令 `cl_crosshairdot 0;cl_crosshairstyle 4;cl_crosshair_drawoutline 0;cl_crosshaircolor_g 255;cl_crosshair_gap 7;cl_crosshair_thickness 4;cl_crosshaircolor_b 0;cl_crosshaircolor_r 0` 和一张 2560×1440 的 CS2 截图（上传的 PNG 为 2555×1439，右、下各裁掉了窗口边缘）。截图中静态十字粗 4、臂长 6、内端离中心 7 像素，中心落在像素 1279|1280、719|720 之间：横臂 x 1267–1272 / 1287–1292（行 718–721），竖臂 y 707–712 / 727–732（列 1278–1281），共 96 个纯绿像素，没有描边。这与 [setposgg/cs2-crosshair](https://github.com/setposgg/cs2-crosshair) 的绘制规则按「粗 4、长 6、间距 7、不缩放」逐像素一致。指令里没写线长和 screen_height：线长默认 8、screen_height 默认 1080 都画不出这张图（在 1440 下 1080 基准的任何整数线长都得不到 6 像素），玩家确认实际是线长 6、screen_height 1440。由此定下「指令未写 screen_height 就按当前窗口像素」。
+
+验证：JUnit `playerCrossLandsOnTheScreenshotPixels` 在 GUI 缩放 1–6 下，按设计器的几何（像素中心采样）检查导入结果正好覆盖这 96 个像素；`HudPrecisionSmoke` 在 CI 真实客户端里把渲染目标设为 2560×1440，GUI 缩放 2/3/4/6 各粘贴一次（补上 `cl_crosshair_length 6`）、保存并截取游戏画面，要求中心区域的纯绿像素集合与截图完全相同（日志 `PORT_HUD3_CS2`，`run_client_smoke.sh` 强制检查）。奇数粗细时 CS2 把中线放在中心前一个像素，TaCZ 的设计器以中心对称绘制，可能有半像素差别，尚无截图对照。
+
+**未核实的部分**：无畏契约「1 单位 = 1080p 下 1 像素」来自社区工具，没有官方说明，也没有截图对照；CS2 的圆环、方框、四段弧、描边和动态样式只按上述移植推算，未与真实截图比对。Valve 于 2026-10-01 改了分享码格式，游戏本身拒绝更早的码；这里仍按旧格式导入它们。目标是「看起来相近」，不是复刻对方游戏的散布与渲染算法。
 
 **实现与测试**：编解码都在 `client/tuning/foreign/`，不依赖 Minecraft；`ForeignCrosshairs` 负责与草稿互转。JUnit（`Cs2CodesTest`、`ForeignCodesTest`）用 [csgo-sharecode](https://www.npmjs.com/package/csgo-sharecode) 公开的 v1/v3/v4 样例码和几位职业选手的无畏契约代码做解码与往返测试（独立实现，未复制其代码）。`ViewTuningSmoke` 在真实客户端粘贴一条无畏契约码和一条 CS2 码，检查颜色；把 CS2 导出再粘贴回去，要求 HUD3 码完全一致；无畏契约导出须以 `0;P;` 开头；通过后输出 `PORT_HUD3`，`scripts/run_client_smoke.sh` 强制检查这一行。其他参考：[Kisak-Strike](https://github.com/SwagSoftware/Kisak-Strike) 的 `weapon_csbase.cpp`（CS:GO 绘制与默认值）、[OpenAIM](https://github.com/Banezzz/OpenAIM) 的无畏契约解析规则。
 

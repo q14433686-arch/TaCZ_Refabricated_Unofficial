@@ -601,5 +601,10 @@
   "gui.tacz.view_tuning.foreign.lost.ladder": "梯形刻度",
   "gui.tacz.view_tuning.foreign.lost.ellipse": "豎向縮放",
   "gui.tacz.view_tuning.foreign.lost.empty": "無可見部分",
-  "gui.tacz.view_tuning.foreign.lost.outer_vertical": "外線豎向長度"
+  "gui.tacz.view_tuning.foreign.lost.outer_vertical": "外線豎向長度",
+  "gui.tacz.view_tuning.foreign.assumed": "未寫，按 CS2 預設：%s。",
+  "gui.tacz.view_tuning.foreign.assumed.length": "線長 %s",
+  "gui.tacz.view_tuning.foreign.assumed.gap": "間距 %s",
+  "gui.tacz.view_tuning.foreign.assumed.thickness": "粗細 %s",
+  "gui.tacz.view_tuning.foreign.assumed.screen_height": "螢幕高度（尺寸按目前視窗像素）"
 }

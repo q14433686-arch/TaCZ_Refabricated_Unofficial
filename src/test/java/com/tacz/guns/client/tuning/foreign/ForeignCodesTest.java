@@ -6,6 +6,9 @@ import com.tacz.guns.config.client.ViewTuningConfig.Shape;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -142,5 +145,66 @@ class ForeignCodesTest {
         assertEquals(Shape.BOX, b.shape);
         assertEquals(box.toSpec(1).gap, b.toSpec(1).gap, 1e-9);
         assertEquals(box.toSpec(1).thickness, b.toSpec(1).thickness, 1e-9);
+    }
+
+    /**
+     * Issue #139: a player's CS2 console settings and their 2560x1440 screenshot. CS2 drew a static cross 4 px thick,
+     * arms 6 px long and 7 px clear of the centre (x 1267-1272 / 1287-1292, rows 718-721; y 707-712 / 727-732,
+     * columns 1278-1281). The commands set neither cl_crosshair_length nor cl_crosshair_screen_height.
+     */
+    static final String PLAYER = "cl_crosshairdot 0;cl_crosshairstyle 4;cl_crosshair_drawoutline 0;cl_crosshaircolor_g 255;"
+            + "cl_crosshair_gap 7;cl_crosshair_thickness 4;cl_crosshaircolor_b 0;cl_crosshaircolor_r 0";
+
+    @Test void commandsWithoutScreenHeightArePixelsOfThisWindow() {
+        var given = ForeignCodes.read(PLAYER, 1440, 4);
+        assertEquals("cs2_commands", given.source());
+        assertEquals(List.of("screen_height", "length:8"), List.copyOf(given.assumed()));
+        var full = ForeignCodes.read(PLAYER + ";cl_crosshair_length 6", 1440, 4);
+        assertEquals(List.of("screen_height"), List.copyOf(full.assumed()));
+        var h = full.style();
+        assertEquals(Shape.CROSS, h.shape);
+        assertEquals(0x00FF00, h.rgb);
+        assertEquals(255, h.opacity);
+        assertFalse(h.outline || h.dynamic || h.dot);
+        assertEquals(1, h.thickness, 1e-9);
+        assertEquals(1.5, h.length, 1e-9);
+        assertEquals(1.25, h.gap, 1e-9); // 7 px to the arm, minus half the 4 px line, in GUI px
+        // Not rescaled for another window height: still the same pixels.
+        assertEquals(1.5, ForeignCodes.read(PLAYER + ";cl_crosshair_length 6", 1080, 4).style().length, 1e-9);
+        // An explicit screen height still scales: 1080 -> 1440 makes 6 px arms 8 px.
+        var scaled = ForeignCodes.read(PLAYER + ";cl_crosshair_length 6;cl_crosshair_screen_height 1080", 1440, 4);
+        assertTrue(scaled.assumed().isEmpty());
+        assertEquals(2, scaled.style().length, 1e-9);
+        // Codes never report assumptions; neither do complete classic configs.
+        assertTrue(ForeignCodes.read("cl_crosshairsize 2.5; cl_crosshairgap -1.5; cl_crosshairthickness 0.7", 1080, 2).assumed().isEmpty());
+        assertEquals(List.of("length:8", "thickness:2", "screen_height").stream().sorted().toList(),
+                ForeignCodes.read("cl_crosshairstyle 4; cl_crosshair_gap 3", 1080, 2).assumed().stream().sorted().toList());
+    }
+
+    @Test void playerCrossLandsOnTheScreenshotPixels() {
+        Set<Long> screenshot = new TreeSet<>();
+        for (int y = 718; y <= 721; y++) for (int x = 1267; x <= 1292; x++) if (x <= 1272 || x >= 1287) screenshot.add((long) y << 16 | x);
+        for (int x = 1278; x <= 1281; x++) for (int y = 707; y <= 732; y++) if (y <= 712 || y >= 727) screenshot.add((long) y << 16 | x);
+        for (int gui : new int[]{1, 2, 3, 4, 5, 6}) {
+            var h = ForeignCodes.read(PLAYER + ";cl_crosshair_length 6", 1440, gui).style();
+            assertEquals(screenshot, designerCross(h, 2560, 1440, gui), "GUI scale " + gui);
+        }
+    }
+
+    /**
+     * The pixels whose centres GunCrosshair's designer cross covers: four arms {@code length} long and
+     * {@code thickness} wide whose inner ends are {@code max(t, dot)/2 + gap} from the framebuffer centre.
+     */
+    private static Set<Long> designerCross(HudStyle h, int width, int height, double gui) {
+        double cx = width / 2.0, cy = height / 2.0, t = h.thickness * gui, len = h.length * gui;
+        double inner = Math.max(0, h.thickness / 2 + h.gap) * gui;
+        Set<Long> px = new TreeSet<>();
+        double[][] rects = {
+                {cx - inner - len, cy - t / 2, cx - inner, cy + t / 2}, {cx + inner, cy - t / 2, cx + inner + len, cy + t / 2},
+                {cx - t / 2, cy - inner - len, cx + t / 2, cy - inner}, {cx - t / 2, cy + inner, cx + t / 2, cy + inner + len}};
+        for (double[] r : rects)
+            for (int y = (int) Math.floor(r[1]); y <= r[3]; y++) for (int x = (int) Math.floor(r[0]); x <= r[2]; x++)
+                if (x + .5 > r[0] && x + .5 < r[2] && y + .5 > r[1] && y + .5 < r[3]) px.add((long) y << 16 | x);
+        return px;
     }
 }

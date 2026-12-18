@@ -111,7 +111,11 @@ public final class Cs2Codes {
         c.splitRatio = v.number("cl_crosshair_dynamic_maxdist_splitratio", c.splitRatio, 0, 1);
         if (pixel) {
             c.version = 0;
-            c.screenHeight = v.integer("cl_crosshair_screen_height", c.screenHeight, 240, 65535);
+            // In the console these commands keep the player's own cl_crosshair_screen_height, which the settings
+            // menu records as the resolution they were set at. Without it, the sizes are pixels of this screen.
+            c.screenHeight = values.containsKey("cl_crosshair_screen_height")
+                    ? v.integer("cl_crosshair_screen_height", c.screenHeight, 240, 65535) : 0;
+            if (c.screenHeight == 0) c.assumed.add("screen_height");
             c.alpha = v.integer("cl_crosshaircolor_a", c.alpha, 0, 255);
             c.outlineMode = v.integer("cl_crosshair_drawoutline", c.outlineMode, 0, 2);
             c.outlineRed = v.integer("cl_crosshairoutline_r", c.outlineRed, 0, 255);
@@ -124,6 +128,11 @@ public final class Cs2Codes {
             c.spreadLimit = v.integer("cl_crosshair_dynamic_spread_limit", c.spreadLimit, 0, 255);
             c.scopeDotScale = v.number("cl_ironsight_dot_scale", c.scopeDotScale, .1, 2);
             c.scopeDotUsesColor = v.flag("cl_ironsight_usecrosshaircolor", c.scopeDotUsesColor);
+            boolean bars = c.style == 0 || c.style == 2 || c.style == 4 || c.style == 5 || c.style == 7;
+            boolean gapped = c.style != 0 && c.style != 1 && c.style != 6;
+            assume(c, values, "cl_crosshair_length", bars, "length", c.length);
+            assume(c, values, "cl_crosshair_gap", gapped, "gap", c.gap);
+            assume(c, values, "cl_crosshair_thickness", true, "thickness", c.thickness);
         } else {
             c.colorIndex = v.integer("cl_crosshaircolor", c.colorIndex, 0, 5);
             c.alpha = v.integer("cl_crosshairalpha", c.alpha, 0, 255);
@@ -135,8 +144,18 @@ public final class Cs2Codes {
             c.outlineThickness = v.number("cl_crosshair_outlinethickness", c.outlineThickness, .1, 3);
             c.weaponGap = v.flag("cl_crosshairgap_useweaponvalue", c.weaponGap);
             c.fixedGap = v.number("cl_fixedcrosshairgap", c.fixedGap, -100, 100);
+            assume(c, values, "cl_crosshairsize", true, "length", c.classicLength);
+            assume(c, values, "cl_crosshairgap", true, "gap", c.classicGap);
+            assume(c, values, "cl_crosshairthickness", true, "thickness", c.classicThickness);
         }
         return c;
+    }
+
+    /** Notes a size the commands left at the game's default, when the style draws it. */
+    private static void assume(Cs2Crosshair c, Map<String, Double> values, String name, boolean used, String id, double value) {
+        if (!used || values.containsKey(name)) return;
+        String text = value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
+        c.assumed.add(id + ":" + text);
     }
 
     /** The console commands for a pixel crosshair, one per line, in the order CS2's export uses. */

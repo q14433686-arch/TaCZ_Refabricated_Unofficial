@@ -14,8 +14,13 @@ public final class ForeignCodes {
 
     public enum Game { CS2, VALORANT }
 
-    /** {@code source}: cs2 (CS… code), csgo1/csgo3/csgo4 (CSGO- code versions), cs2_commands, valorant. */
-    public record Imported(Game game, String source, HudStyle style) { }
+    /**
+     * {@code source}: cs2 (CS… code), csgo1/csgo3/csgo4 (CSGO- code versions), cs2_commands, valorant.
+     * {@code assumed}: console sizes that were not given (see {@link Cs2Crosshair#assumed}); empty for codes.
+     */
+    public record Imported(Game game, String source, HudStyle style, Set<String> assumed) {
+        public Imported(Game game, String source, HudStyle style) { this(game, source, style, Set.of()); }
+    }
 
     @Nullable
     public static Imported read(@Nullable String text, int screenHeight, double guiScale) {
@@ -35,7 +40,8 @@ public final class ForeignCodes {
         if (Cs2Codes.looksLikeCommands(code)) {
             Cs2Crosshair c = Cs2Codes.parseCommands(code);
             if (c == null) return null;
-            return new Imported(Game.CS2, "cs2_commands", HudStyle.fromSpec(Cs2Look.toSpec(c, screenHeight), guiScale));
+            return new Imported(Game.CS2, "cs2_commands", HudStyle.fromSpec(Cs2Look.toSpec(c, screenHeight), guiScale),
+                    java.util.Collections.unmodifiableSet(c.assumed));
         }
         return null;
     }

@@ -109,6 +109,8 @@ if [[ -z ${TACZ_SMOKE_VIEWER:-} && ${TACZ_SMOKE_CONTROLLER:-} != true ]]; then
     grep -F 'PORT_VIEW_TUNING: live muzzle delta=' "$run/logs/latest.log" | sed 's/^/::notice::/'
     # Issue #139: CS2/Valorant codes import into HUD3 and export back (no extra notice; GitHub caps them per step).
     grep -Fq 'PORT_HUD3: foreign crosshair import/export ok' "$run/logs/latest.log"
+    # A player's CS2 settings reproduce their 2560x1440 CS2 screenshot pixel for pixel at GUI scales 2/3/4/6.
+    grep -Fq 'PORT_HUD3_CS2: player CS2 screenshot reproduced' "$run/logs/latest.log"
     for backing in dark light; do
         grep -Fq "PORT_HAND_MATERIALS: $backing six visible" "$run/logs/latest.log"
     done

@@ -23,6 +23,7 @@ public final class Cs2Crosshair {
     public double innerSplitAlpha = 1, outerSplitAlpha = 1, splitRatio = 1;
 
     // PIXEL: whole pixels at screenHeight (the gap is signed in the CS… format and 0..255 in CSGO- v3/v4).
+    // 0 = pixels of whatever screen shows it: console commands that never set cl_crosshair_screen_height.
     public int screenHeight = 1080;
     /** 0 none, 1 full, 2 half (top and left sides only). */
     public int outlineMode;
@@ -36,6 +37,12 @@ public final class Cs2Crosshair {
     public boolean outlineEnabled, alphaEnabled = true, weaponGap;
     /** 0..4 preset colours, 5 = red/green/blue. */
     public int colorIndex = 5;
+
+    /**
+     * Console commands only: sizes the player did not list, as {@code id} or {@code id:value} (the default that
+     * was used). The UI translates {@code gui.tacz.view_tuning.foreign.assumed.<id>}.
+     */
+    public final java.util.Set<String> assumed = new java.util.LinkedHashSet<>();
 
     /** CS2's own defaults since the rebuild (Dynamic Quad in green, outlined). */
     public static Cs2Crosshair pixelDefaults() {
