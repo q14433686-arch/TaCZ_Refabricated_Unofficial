@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
@@ -201,8 +202,13 @@ final class LrTacticalSmoke {
         var home = world.getServer().computeOnServer(s -> {
             var p = world.getConnection().getServerPlayer();
             boolean invulnerable = p.getAbilities().invulnerable;
-            p.getAbilities().invulnerable = true; // vanilla explosion damage/knockback is not under test
-            return new Object[]{p.position(), invulnerable};
+            p.getAbilities().invulnerable = true; // vanilla explosion damage is not under test
+            // Nor is knockback: the client scales the shake by the player's *current* distance to the blast,
+            // so being pushed out of radius x2 would silently zero it (seen in CI as near=0.25 deg).
+            var resistance = p.getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+            double oldResistance = resistance.getBaseValue();
+            resistance.setBaseValue(1.0);
+            return new Object[]{p.position(), invulnerable, oldResistance};
         });
         try {
             float baseline = maxDeviation(ctx, 5);
@@ -213,8 +219,10 @@ final class LrTacticalSmoke {
             ctx.waitTicks(2);
             ctx.takeScreenshot("tacz_lr_shake_near");
             float near = maxDeviation(ctx, 15);
-            if (baseline > .05f || far > .05f || near < 1f)
-                throw new AssertionError("Camera deviation: baseline=" + baseline + " far=" + far + " near=" + near + " degrees");
+            double moved = ctx.computeOnClient(mc -> mc.player.position().distanceTo((Vec3) home[0]));
+            if (baseline > .05f || far > .05f || near < 1f || moved > .5)
+                throw new AssertionError("Camera deviation: baseline=" + baseline + " far=" + far + " near=" + near
+                        + " degrees; player moved " + moved + " blocks");
             // The tail decays per rendered frame (≈ hundreds of ticks); later tests need a still camera.
             ctx.runOnClient(mc -> me.xjqsh.lrtactical.client.camera.ScreenShake.stop());
             ctx.waitTicks(2);
@@ -226,6 +234,7 @@ final class LrTacticalSmoke {
             world.getServer().runOnServer(s -> {
                 var p = world.getConnection().getServerPlayer();
                 p.getAbilities().invulnerable = (Boolean) home[1];
+                p.getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE).setBaseValue((Double) home[2]);
                 Vec3 pos = (Vec3) home[0];
                 p.teleportTo(pos.x, pos.y, pos.z);
                 p.setDeltaMovement(Vec3.ZERO);

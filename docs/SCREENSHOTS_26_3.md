@@ -55,4 +55,12 @@
 | 阳光中的枪影 / SVD shadow with Reimagined | [仍在背挂位](../build-reports/visual/44455729177-reimagined-act-tacz_reimagined_stowed.png) · [掉落](../build-reports/visual/44455729177-reimagined-off-tacz_reimagined_drop.png) / [物品移除后](../build-reports/visual/44455729177-reimagined-off-tacz_reimagined_removed.png) | 切空手不等于从快捷栏移除。白色平面是影子的接收面。 |
 | 没有低模的掉落枪 / Distant guns without a pack LOD | [保留 3D（−1）](../build-reports/visual/44627993715-tacz_dropped_guns_off.png) / [用槽位图（8）](../build-reports/visual/44627993715-tacz_dropped_guns_on.png) | 同机位、同一组 16 件真实掉落物；最近约 12 格。青色图标特意用来辨认是否切换，不是默认槽位美术。 |
 
+## LRTactical 战术装备
+
+| 图题 / Gallery title | 游戏截图 | 看什么 |
+|---|---|---|
+| 消耗品：点一下就会继续 / Toggle-use consumable | [松手后仍在使用](../build-reports/visual/50186502418-tacz_lr_toggle_using.png) / [再按一次取消](../build-reports/visual/50186502418-tacz_lr_toggle_cancelled.png) | AI-2 急救包。松开右键后，准星下方仍有绿色进度条和「按右键取消」；再按一次右键后进度条消失，物品没有被消耗。测试分别用鼠标绑定和键盘绑定的使用键各跑了一遍。 |
+| 手雷震屏 / Grenade screen shake | [20 格外爆炸](../build-reports/visual/50186502418-tacz_lr_shake_far.png) / [1.8 格处爆炸](../build-reports/visual/50186502418-tacz_lr_shake_near.png) | 近处那张大部分画面被爆炸粒子挡住。是否震动以测试记录的镜头偏转角为准：远处 0°，近处明显偏转。 |
+| 旁观者看到的近战动作 / Third-person melee (PAL) | [匕首（无第三人称动画）](../build-reports/visual/50186502473-tacz_pal_remote_melee_dagger.png) · [棒球棍待机](../build-reports/visual/50186502473-tacz_pal_remote_melee_idle.png) · [棒球棍重击](../build-reports/visual/50186502473-tacz_pal_remote_melee_attack.png) | 需要可选的 PAL 模组。匕首没有配置第三人称动画，所以是原版姿势；棒球棍待机时扛在肩上，重击时挥出。画的是客户端里的测试角色，不是联网录像。 |
+
 **出处与使用。** 图题可供项目 Gallery 填写；站点上传应使用所链 PNG，注明 *26.3 development*、有无光影，以及是否为测试包或裁剪对照。不把失败帧当成品图、不用平台下载链接作图床。游戏内默认枪包美术署名 **TACZ Dev Team，CC BY-NC-ND 4.0**；截图不改变原作、第三方模组或光影的许可。见[许可](../LICENSES.md)、[原帧与诊断索引](../build-reports/visual/README.md)。

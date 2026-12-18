@@ -1,6 +1,6 @@
 # 游戏截图档案 · 26.3
 
-[先看带图题的玩家图册](../../docs/SCREENSHOTS_26_3.md) · [操作方法](../../docs/PLAYER_GUIDE_26_3.md)。以下是本次整理时保留在本目录的 **237 张 PNG**。每个链接打开一张图；数字链接是采集它的 Actions 运行，不是下载地址。
+[先看带图题的玩家图册](../../docs/SCREENSHOTS_26_3.md) · [操作方法](../../docs/PLAYER_GUIDE_26_3.md)。以下是本次整理时保留在本目录的 **244 张 PNG**。每个链接打开一张图；数字链接是采集它的 Actions 运行，不是下载地址。
 
 档案包含普通游戏画面、测试包夹具、同机位对照、历史失败和少量裁剪图。它们并非都适合当项目宣传图，也不意味着每个运行都通过；具体结论以各组的验证记录为准。
 
@@ -180,5 +180,18 @@ night_body 只照枪手，night_stock 含原包枪焰，strip / reference 是校
 
 
 - [44627993715](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/44627993715)：[3D（−1）](44627993715-tacz_dropped_guns_off.png) · [图标（8）](44627993715-tacz_dropped_guns_on.png)
+
+</details>
+
+## LRTactical 战术装备
+
+切换式消耗品、手雷震屏，以及 PAL 第三人称近战动作。每组都有对照：取消后的画面、半径外的爆炸、没有第三人称动画的匕首。数值判定见 `LrTacticalSmoke` 与 `PalRuntimeSmoke#lrMelee` 的 `PORT_LR_*` / `PORT_PAL_LR` 日志。[专题记录](../../docs/PORTING_NOTES.md#251-与上游-1211cd7a39c有意不同的地方)。
+
+<details>
+<summary>展开本组 7 张图</summary>
+
+
+- [50186502418](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/50186502418)：[消耗品使用中](50186502418-tacz_lr_toggle_using.png) · [取消后](50186502418-tacz_lr_toggle_cancelled.png) · [20 格外爆炸](50186502418-tacz_lr_shake_far.png) · [1.8 格处爆炸](50186502418-tacz_lr_shake_near.png)
+- [50186502473](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/50186502473)：[匕首（对照）](50186502473-tacz_pal_remote_melee_dagger.png) · [棒球棍待机](50186502473-tacz_pal_remote_melee_idle.png) · [棒球棍重击](50186502473-tacz_pal_remote_melee_attack.png)
 
 </details>
