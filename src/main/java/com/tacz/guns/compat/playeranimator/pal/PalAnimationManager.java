@@ -61,6 +61,9 @@ public final class PalAnimationManager {
 
     private static void registerController(Identifier id, int priority) {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(id, priority, avatar -> {
+            // PAL runs every factory for every Avatar: Mannequins (26.x, #145) and, in single player, the
+            // integrated server's own players. Only client players are ever driven here; null = no layer.
+            if (!(avatar instanceof AbstractClientPlayer)) return null;
             PlayerAnimationController controller = new PlayerAnimationController(
                     avatar, (animationController, data, setter) -> PlayState.STOP
             );

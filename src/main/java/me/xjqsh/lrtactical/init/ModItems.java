@@ -36,6 +36,10 @@ public final class ModItems {
     public static final me.xjqsh.lrtactical.item.ConsumableItem CONSUMABLE =
             register("consumable", new me.xjqsh.lrtactical.item.ConsumableItem(itemProps("consumable")));
 
+    /** 上游 0.4.4 的闪光盾；渲染与动画走 {@code display/shield/flash_shield.json}。 */
+    public static final me.xjqsh.lrtactical.item.FlashShieldItem FLASH_SHIELD =
+            register("flash_shield", new me.xjqsh.lrtactical.item.FlashShieldItem(itemProps("flash_shield")));
+
     private ModItems() {
     }
 

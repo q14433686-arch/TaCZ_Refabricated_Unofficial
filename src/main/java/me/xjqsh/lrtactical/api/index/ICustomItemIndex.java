@@ -22,4 +22,12 @@ public interface ICustomItemIndex {
     Item getBaseItem();
 
     String getDescriptionId();
+
+    /**
+     * 创造栏排序键（index JSON 顶层的 {@code "sort"}，上游 0.4.4 新增，夹在 0..65536）。
+     * 排序规则见 {@code ModCreativeTabs#CREATIVE_ITEM_ORDER}。
+     */
+    default int getSort() {
+        return 0;
+    }
 }

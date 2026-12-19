@@ -115,6 +115,15 @@ public class GrenadeEntity extends ThrowableItemEntity {
                     this.getOwner(), this,
                     (float) this.damage, this.radius,
                     this.destroyBlocks, pos);
+            // 屏幕震动：与上游 CustomExplosion#explode 相同，发给爆点 半径×2 范围内的玩家
+            double shakeRadius = this.radius * 2.0;
+            if (shakeRadius > 0 && this.screenShakeTime > 0 && this.screenShakeAmplitude > 0) {
+                var shake = new me.xjqsh.lrtactical.network.ServerMessageScreenShake(
+                        this.screenShakeTime, shakeRadius, this.screenShakeAmplitude, pos);
+                for (var player : net.fabricmc.fabric.api.networking.v1.PlayerLookup.around(serverLevel, pos, shakeRadius)) {
+                    net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, shake);
+                }
+            }
 
             // R12: restore the upstream data-driven visual shake using a small Fabric S2C payload.
             // It is deliberately sent after the authoritative explosion call: a client may shake,

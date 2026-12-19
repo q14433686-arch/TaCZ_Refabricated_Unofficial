@@ -85,11 +85,24 @@ public class TaCZFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(
                 me.xjqsh.lrtactical.client.audio.DeafenState::tick);
         me.xjqsh.lrtactical.network.LrNetworkHandler.registerS2CPackets();
+        // 近战武器的第三人称 PAL 动画（可选依赖）。必须在 ClientSetupEvent.init() 之后：
+        // PlayerAnimatorCompat.isInstalled() 要等它跑过才有值。
+        me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.init();
         // 附属模块 LRTactical 的近战按键监听。
         // 直接复用原版左右键（不新建 KeyMapping，避免与原版冲突），
         // 挥空也会发包 -> 解决「AOE 必须先命中一个」与「右键没反应」。
         InputEvent.MouseButton.Post.EVENT.register(
                 me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMousePress);
+        // 按住左键连击 + 早按缓冲（服务端另有输入缓冲，见 CombatProperties#SERVER_INPUT_BUFFER_TICKS）
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMouseButtonPre);
+        ClientTickEvents.END_CLIENT_TICK.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onClientTick);
+        // 切换使用模式的消耗品：使用中再按一次使用键取消（松手不结束由 MinecraftToggleUseMixin 负责）。
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onMousePress);
+        InputEvent.Key.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onKeyPress);
         ParticleFactories.registerParticles();
         // All three blocks return RenderShape.INVISIBLE, so registration is mandatory:
         // without these renderers, placed tables/targets/statues are functional but invisible.
@@ -129,6 +142,8 @@ public class TaCZFabricClient implements ClientModInitializer {
         RenderTickEvent.EVENT.register(RefitTransform::tickInterpolation);
 
         ViewportEvent.CAMERA.register(CameraSetupEvent::applyLevelCameraAnimation);
+        // LRTactical 手雷爆炸的屏幕震动（ServerMessageScreenShake）
+        ViewportEvent.CAMERA.register(me.xjqsh.lrtactical.client.camera.ScreenShake::onComputeCameraAngles);
         BeforeRenderHandEvent.CALLBACK.register(CameraSetupEvent::applyItemInHandCameraAnimation);
         ViewportEvent.FOV.register(CameraSetupEvent::applyScopeMagnification);
         ViewportEvent.FOV.register(CameraSetupEvent::applyGunModelFovModifying);
@@ -144,6 +159,9 @@ public class TaCZFabricClient implements ClientModInitializer {
         EntityKillByGunEvent.CALLBACK.register(ClientHitMark::onEntityKill);
 
         InputEvent.InteractionKeyMappingTriggered.EVENT.register(ClientPreventGunClick::onClickInput);
+        // LRTactical：持近战武器时屏蔽原版左右键（上游 ClientEventsHandler#onClickInput）
+        InputEvent.InteractionKeyMappingTriggered.EVENT.register(
+                me.xjqsh.lrtactical.client.input.LrClickBlocker::onClickInput);
 
         com.tacz.guns.client.gui.ViewTuningScreen.registerPauseButton();
         DisplayRackHighlight.register();

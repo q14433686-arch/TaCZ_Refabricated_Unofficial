@@ -295,6 +295,11 @@ processResources {
     def retired = retiredPaths.readLines('UTF-8').collect { "assets/tacz/custom/tacz_default_gun/$it".toString() }.toSet()
     from(zipTree(bundledSourcesAndResources)) {
         exclude { e -> !e.directory && (retired.contains(e.path) || new File(sourceRoot, e.path).isFile()) }
+        // LRTactical 资源以 26.3 R2 对齐的源码树为准（含本次回移删除的 test_* 测试索引/配方、
+        // 更新的动画状态机脚本与 smoke_cloud 粒子）。捆绑包是 LR 早期同步的旧快照，
+        // 其 lrtactical 条目（旧 test 物品、旧版 lua 等 109 个文件）一律不再进入成品。
+        exclude "data/lrtactical/**"
+        exclude "assets/lrtactical/**"
         exclude "META-INF/**"
         exclude "**/*.java"
         exclude "fabric.mod.json"
@@ -353,6 +358,10 @@ tasks.named("check") {
 // only obsolete KosmX/OptiFine/KubeJS-Fabric/Accelerated Rendering implementations remain excluded.
 sourceSets {
     main {
+        // LRTactical art (All Rights Reserved, informal non-commercial permission, revocable per author).
+        // Kept in its own root so it can be taken out in one step: scripts/port_lrtactical_assets.py --remove,
+        // then delete this line. See LICENSES/LRTactical-Assets.NOTICE.md.
+        resources { srcDir 'src/lrtactical_assets/resources' }
         java {
             // AR(Accelerated Rendering)：仅排除硬依赖 argon4w 的 IMPL，保留 ARCompat/BeamRenderContext 门面（改为禁用态）
             exclude 'com/tacz/guns/compat/ar/ARCompatImpl.java'

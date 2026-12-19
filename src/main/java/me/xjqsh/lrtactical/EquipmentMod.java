@@ -19,15 +19,15 @@ import org.slf4j.LoggerFactory;
  *       —— 用作「1.20.1 → 1.21.1 有哪些改动」的地图。</li>
  * </ul>
  *
- * <h2>【重要】本移植<b>不包含</b>原作的美术资源</h2>
- * 原作 readme 明确声明 {@code Art Assets: All Rights Reserved}，
- * 因此本移植<b>只移植代码（GPL-3.0 允许）</b>，
- * 不打包、不分发原作的贴图 / 模型 / 音效。
+ * <h2>美术资源</h2>
+ * 原作 readme 声明 {@code Art Assets: All Rights Reserved}。2026-12 起本移植在原作者 xjqsh 的
+ * <b>非正式许可</b>下（LesRaisins-Tactical-Equipements#28：非商用、可随时因任一作者异议而撤回）
+ * 打包了原作的美术与内容，统一放在隔离目录 {@code src/lrtactical_assets/resources}，
+ * 逐文件记录在 {@code LRTACTICAL_ASSETS.tsv}；条件与移除流程见
+ * {@code LICENSES/LRTactical-Assets.NOTICE.md}。这些资源<b>不因随本仓分发而变成 GPL</b>。
  *
- * <p>这在架构上是可行的：LRTactical 的内容<b>完全由数据驱动</b> ——
- * 代码注册 throwable / melee / consumable / detonator 四个基础物品，具体有哪些手雷、
- * 哪把刀，全部来自数据包中的 {@code data/<ns>/index/*}。原作 flash shield 尚未移植。
- * 因此本移植的定位是<b>纯前置框架</b>，由第三方内容包（「刀包」）提供实际内容。
+ * <p>代码层仍保持数据驱动：throwable / melee / consumable / detonator / flash_shield
+ * 五个承载物品，具体内容来自 {@code data/<ns>/index/*}，第三方内容包同样可用。
  *
  * <h2>与本仓库主体（TACZ）的关系</h2>
  * 本包是<b>独立的附属模组代码</b>，与 {@code com.tacz.guns} 并列。
@@ -67,6 +67,7 @@ public final class EquipmentMod {
         me.xjqsh.lrtactical.init.ModParticleTypes.init();
         // 状态效果注册表两端都要有（服务端施加效果、客户端查询效果）
         me.xjqsh.lrtactical.init.ModEffects.init();
+        me.xjqsh.lrtactical.init.ModSounds.init();
         ModCustomTypes.init();
         ModCreativeTabs.init();
 

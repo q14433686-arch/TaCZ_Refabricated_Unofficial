@@ -422,6 +422,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                     id = iAttachment.getAttachmentId(output);
                 } else if (item instanceof IAmmo iAmmo) {
                     id = iAmmo.getAmmoId(output);
+                } else if (item instanceof me.xjqsh.lrtactical.api.item.ICustomItem customItem) {
+                    id = customItem.getId(output);
                 } else {
                     return;
                 }
@@ -667,6 +669,12 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
             id = iAttachment.getAttachmentId(output);
         } else if (item instanceof IAmmo iAmmo) {
             id = iAmmo.getAmmoId(output);
+        } else if (item instanceof me.xjqsh.lrtactical.api.item.ICustomItem customItem) {
+            // 上游 LR GunSmithTableScreenMixin：LR 物品同样显示所属枪包的名称、版本和说明
+            id = customItem.getId(output);
+            if (id == null) {
+                return;
+            }
         } else {
             return;
         }

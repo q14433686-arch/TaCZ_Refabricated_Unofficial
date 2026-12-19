@@ -34,8 +34,11 @@ import net.minecraft.world.effect.MobEffectInstance;
  *       （{@code AbstractSoundInstance} 上为 protected）。</li>
  * </ul>
  *
- * <p>音源：用户提供的 Freesound 公开素材，已转为 OGG Vorbis
- * （MC 不接受 wav/mp3）并做等功率交叉淡化处理成可循环片段。
+ * <h2>音源（2026-12 起）</h2>
+ * 优先用原作的 {@code lrtactical:player.ring}（上游 {@code ModSounds.DEAFENED_RING}，随原作美术一起导入）。
+ * 若该事件不存在（原作资源已按 NOTICE 流程移除，或被资源包删掉），回退到本仓自带的
+ * {@code entity.stun_grenade.ringing}：用户提供的 Freesound 公开素材，已转为 OGG Vorbis
+ * 并做等功率交叉淡化处理成可循环片段。判断在 {@link #create()} 里按当前已加载的音效表做。
  */
 @Environment(EnvType.CLIENT)
 public class StunRingingSound extends AbstractTickableSoundInstance {
@@ -47,8 +50,22 @@ public class StunRingingSound extends AbstractTickableSoundInstance {
     /** 剩余时长超过此值即为满音量，之后线性淡出。 */
     private static final float FADE_START_TICKS = 60f;
 
+    /** 原作的耳鸣音效事件（上游 {@code player_ring}）。 */
+    public static final Identifier ORIGINAL_RING_ID =
+            Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "player.ring");
+
+    /** 按当前音效表选择音源：原作的 {@code player.ring} 优先，缺失时回退到本仓自带的素材。 */
+    public static StunRingingSound create() {
+        boolean original = Minecraft.getInstance().getSoundManager().getSoundEvent(ORIGINAL_RING_ID) != null;
+        return new StunRingingSound(original ? me.xjqsh.lrtactical.init.ModSounds.DEAFENED_RING.value() : RINGING);
+    }
+
     public StunRingingSound() {
-        super(RINGING, SoundSource.PLAYERS, RandomSource.create());
+        this(RINGING);
+    }
+
+    private StunRingingSound(SoundEvent sound) {
+        super(sound, SoundSource.PLAYERS, RandomSource.create());
         this.looping = true;
         this.delay = 0;
         this.volume = 1.0F;

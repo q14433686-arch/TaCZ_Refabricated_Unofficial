@@ -144,6 +144,17 @@ public final class UsePressGate {
         return mc.options != null && mc.options.keyUse.isDown();
     }
 
+    /**
+     * 把当前这次按压标记为「已消耗」：在使用键松开之前，{@link #shouldBlockRestart()} 一直返回 true。
+     *
+     * <p>给切换使用模式的「再按一次取消」用（{@link ConsumableToggleUse}）：
+     * 键盘绑定的使用键无法在原版处理前取消，如果不标记，同一个 tick 里
+     * {@code handleKeybinds} 会看到「键按着、没在使用」，立刻又开始一次读条。</p>
+     */
+    public static void consumeCurrentPress() {
+        consumedThisPress = true;
+    }
+
     private static void reset() {
         wasUsing = false;
         consumedThisPress = false;

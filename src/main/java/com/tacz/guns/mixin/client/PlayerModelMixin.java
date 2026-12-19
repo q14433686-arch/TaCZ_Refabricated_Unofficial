@@ -94,7 +94,9 @@ public class PlayerModelMixin extends HumanoidModel<AvatarRenderState> {
         if (renderState.ageInTicks == 0F) {
             // 第 0 帧（第一人称手部渲染 / GUI 缩略模型）：只清除默认手臂旋转，
             // 不碰任何动画状态。持枪判断沿用上游语义。
-            if (IGun.getIGunOrNull(renderState.getMainHandItemStack()) != null) {
+            // LRTactical 物品同样带自己的手臂（上游 LR PlayerModelMixin），否则原版挥手姿势会漏进视模手臂。
+            if (IGun.getIGunOrNull(renderState.getMainHandItemStack()) != null
+                    || renderState.getMainHandItemStack().getItem() instanceof me.xjqsh.lrtactical.api.item.ICustomItem) {
                 tacz$resetAll(this.rightArm);
                 tacz$resetAll(this.leftArm);
             }

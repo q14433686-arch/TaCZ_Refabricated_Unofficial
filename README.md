@@ -9,11 +9,11 @@
 > 26.1.2 and 1.21.11, with an LRTactical compatibility framework. Not an official TaCZ
 > release; not reviewed or endorsed by the TACZ Dev Team. GPL-3.0.**
 
-> **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。**
+这是一款把 TaCZ 带到新版 Minecraft 的**非官方 Fabric 移植**，基于 [TACZ Dev Team 的原作](https://github.com/MCModderAnchor/TACZ)和 [Sh1roCu 的 Fabric 移植](https://github.com/Sh1roCu/TACZ-Refabricated)。随包提供默认枪包、内置 TML 高模加载和部分 LRTactical 兼容；代码与美术的[许可不同](LICENSES.md)。本项目未获原作者审核或背书，遇到移植问题请到[本仓库反馈](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues)。
 
 本分支把 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)
 的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 1.21.11 Fabric**（经由本仓库的 26.1.2 分支）。
-内容基线为 TaCZ 1.2（与本仓库 26.1.2 / 26.3 分支同线；直接上游 1.21.1 分支当前为 `1.0.1-neo1.2.0-hotfix+mc1.21.1`）；本分支当前源码版本为 **`1.2.0+fabric.1.21.11.R1`**，1.21.11 从这一版重新以 R1 计数。直接上游在 1.2 之后新增的部分功能（Sable/Simulated、EMI、外部枪模型、第三人称枪口粒子等）尚未移入，26.3 同样没有；清单见[剩余计划](docs/lineage/REMAINING_PORT_PLAN_12111.md)。
+内容基线为 TaCZ 1.2（与本仓库 26.1.2 / 26.3 分支同线；直接上游 1.21.1 分支当前为 `1.0.1-neo1.2.0-hotfix+mc1.21.1`）；本分支当前源码版本为 **`1.2.0+fabric.1.21.11.R2`**（1.21.11 曾从 R1 重新计数；R2 加入 26.3 R2 的准星系统与 LRTactical 全量对齐，见变更说明）。直接上游在 1.2 之后新增的部分功能（Sable/Simulated、EMI、外部枪模型、第三人称枪口粒子等）尚未移入，26.3 同样没有；清单见[剩余计划](docs/lineage/REMAINING_PORT_PLAN_12111.md)。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [问题反馈](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues)
@@ -22,7 +22,7 @@
 · [直接上游](https://github.com/Sh1roCu/TACZ-Refabricated/tree/1.21.1)
 · [原始 TaCZ 项目](https://github.com/MCModderAnchor/TACZ)
 
-> 仓库源码已使用 R1 版本号；实际可下载版本及其发布日期以 Releases 页面为准。源码版本不是 Release 公告。
+> 仓库源码已使用 R2 版本号；实际可下载版本及其发布日期以 Releases 页面为准。源码版本不是 Release 公告。
 
 > **1.2 功能回移进行中（2026-11-26，非全量完成/非发布）**：已接入枪包覆盖层、分片同步和转换基础，并整合同基线的 1.21.11 玩法、弹药库/展示、默认资源、查看器与账号 HUD 实现；这些整合已通过本分支编译、全构建及 10 组发行物验收；热像等画面缺口仍为 OPEN，不代表全量等价。
 > 目标是保留 Java 21 / Loom remap，对齐 26.1.2 的功能，而不是把游戏升级到 26.x。
@@ -48,9 +48,9 @@
 | Minecraft | **1.21.11** |
 | 加载器 | **Fabric Loader 0.19.3+** |
 | Java | **21+**（注意：26.x 分支要求 Java 25，本分支是 21） |
-| Fabric API | **0.141.6+**；R1 构建使用 **0.141.6+1.21.11** |
+| Fabric API | **0.141.6+**；R2 构建使用 **0.141.6+1.21.11** |
 | Forge Config API Port | **21.11.1+，硬依赖** |
-| 本 mod | **`1.2.0+fabric.1.21.11.R1`** |
+| 本 mod | **`1.2.0+fabric.1.21.11.R2`** |
 
 > 1.21.11 是**混淆**版本，构建使用 Loom 的 remap 模式（`net.fabricmc.fabric-loom-remap`）
 > 与官方 Mojang 映射；26.x 分支则是非混淆的。这个差异是本分支绝大多数移植工作的来源。
@@ -84,13 +84,38 @@
 melee、consumable、detonator，以及 explode / sticky / smoke / stun / effect-cloud
 五类 throwable 的数据加载和基础运行路径。
 
+**原作内容（经非正式许可随本分支打包）**：经 LRTactical 作者非正式许可
+（[原作 #28](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/issues/28)，仅限移植版、不得拿去卖），
+本分支开始附带原作的模型、贴图、动画、音效和内容数据：
+M67、RGN、烟雾弹、闪光弹、C4、燃烧瓶，三把近战武器，十种消耗品，闪光盾，以及 LR 锻造台的原作外观。
+背刺附魔、易燃效果（火焰伤害 ×2）、投掷物/近战的 display 音效与手雷弹跳声也已接上；
+近战武器的第三人称动画需要另装 [Player Animation Library](https://modrinth.com/mod/player-animation-library)
+（与 TaCZ 枪械第三人称动画用的是同一个可选依赖），没装时退回原版持握姿势。
+
+和原作一致的玩法细节：
+
+- 近战：左键轻击、右键重击，可连击；持近战武器时左右键不会挖方块、放方块或开门，
+  要和方块交互请按住 TaCZ 交互键（默认 K）；
+- 闪光盾：主手持着就会挡住正面伤害（含子弹）并消耗耐久，被斧子打中会暂时失效；
+  左键是推击（不会挖方块），按住右键约半秒放出闪光，致盲前方的生物；
+- 消耗品：右键一次开始使用，松开也会继续，再按一次右键取消；
+- 手雷爆炸时，附近玩家的画面会震动；闪光弹致盲并耳鸣；
+- 铁砧不能把两个不同的 LR 物品合在一起（例如拿棒球棍修匕首）；
+- LR 的创造栏分页也有枪包筛选侧栏；在工作台里选中 LR 物品时，同样显示所属包的信息和链接按钮。
+
+仍未实现：投掷物 JSON 的 `destroy_multiplier`（爆炸破坏力倍率）不生效，原版 `explode` 没有这个参数。
+
 同时必须说明：
 
-- 这是**部分代码与数据驱动框架**，不是原作的完整 Fabric 发行版；
-- `flash_shield` 没有移植；
-- 仓库没有打包原作的完整美术资源集，内容包仍需自带其获准分发的模型、贴图、动画和音效；
+- 这**不是正式授权**。原作美术由多位作者完成，任一作者提出异议，相关文件会在下一个版本移除；
+- 这些美术资源仍是 **All Rights Reserved**，不因放进本模组而变成 GPL，请勿单独提取或转发；
+- 原作资源已全部附带（清单里没有 `defer` 项）；个别玩法细节与原作的差异见 `docs/PORTING_NOTES.md`；
+- 已附带资源的物品是否在游戏内表现正常，以发布说明中的实测结论为准；
 - `provides` 只能满足 Fabric 的依赖 ID 检查，不等于任意 LRTactical 内容包都能直接运行；
 - 本移植产生的问题请反馈到本仓库，不要要求原作者为本端口提供支持。
+
+逐文件来源见 [`LRTACTICAL_ASSETS.tsv`](LRTACTICAL_ASSETS.tsv)，许可依据与移除流程见
+[`LICENSES/LRTactical-Assets.NOTICE.md`](LICENSES/LRTactical-Assets.NOTICE.md)。
 
 ---
 
@@ -233,7 +258,7 @@ gunpack.meta.json
 ### 版本约束
 
 枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.2.0`
-作为 SemVer 核心，`+fabric.1.21.11.R1` 是构建元数据，不参与 Fabric 的版本先后比较。
+作为 SemVer 核心，`+fabric.1.21.11.R2` 是构建元数据，不参与 Fabric 的版本先后比较。
 一个枪包最终是否通过检查，仍取决于它写下的完整谓词，不能笼统理解为“所有旧包都兼容”。
 
 ### 依赖 TacZ:Arcana 的内容
@@ -250,7 +275,7 @@ gunpack.meta.json
 
 ## 6. 当前已知边界
 
-- LRTactical 是部分兼容框架，`flash_shield` 未实现；第三方包兼容性需要逐包验证。
+- LRTactical 原作内容与美术已随本分支打包（许可见 `LICENSES.md` 与 `LICENSES/LRTactical-Assets.NOTICE.md`）；第三方包兼容性需要逐包验证。
 - 1.21.11 的瞄具裁剪是 branch-specific 的深度孔径实现，不应描述成上游 PIP，也不保证每个
   shader pack 都得到完全相同的结果。
 - 明确依赖 Arcana 的内容不受支持；其他枪包也不能仅凭“能被扫描到”就视为完全兼容。
@@ -276,7 +301,7 @@ gunpack.meta.json
 - 移入的 LRTactical 代码部分沿用其 GPL-3.0；
 - 移入的 TacZ Mesh Loader 代码部分沿用其 GPL-3.0（来源 VellEagle/TacZMeshLoader）；
 - 默认枪包的 `gunpack_info.json` 声明其资源为 CC BY-NC-ND 4.0；
-- 随 jar 打包的 Mayday Animation Engine 使用 MIT；
+- 随 26.3 开发版打包的 Mayday Animation Engine 1.1.4 使用 MIT；从 SimpleBedrockModel 移入的粒子／Molang 代码为 [LGPL-3.0](LICENSES/SimpleBedrockModel.NOTICE.md)；
 - 其他第三方库、资源和外部内容包可能有各自许可。
 
 详见该分支的

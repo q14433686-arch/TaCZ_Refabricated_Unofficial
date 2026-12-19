@@ -53,10 +53,18 @@ public final class DeafenState {
     private static boolean playFailureWarned;
 
     /**
-     * 取当前应施加的音量系数。
-     *
-     * @return 1.0 表示不衰减
+     * 上游 {@code SoundHandler} 的豁免表：造成耳鸣的那一声爆炸本身不被压低
+     * （效果与爆炸声几乎同一 tick 到达，不豁免的话闪光弹会变成「无声的闪」）。
      */
+    private static final java.util.Set<net.minecraft.resources.Identifier> EXEMPT = java.util.Set.of(
+            net.minecraft.resources.Identifier.withDefaultNamespace("entity.generic.explode"),
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "entity.grenade.flash.explode"));
+
+    public static boolean isExempt(net.minecraft.resources.Identifier soundId) {
+        return EXEMPT.contains(soundId);
+    }
+
     public static float getVolumeFactor(SoundSource source) {
         // 界面音效（按钮点击等）不该被战场效果影响，否则玩家会以为游戏卡了
         if (source == SoundSource.MASTER || source == SoundSource.MUSIC || source == SoundSource.UI) {

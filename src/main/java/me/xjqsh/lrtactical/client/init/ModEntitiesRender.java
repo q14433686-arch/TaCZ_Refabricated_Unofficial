@@ -115,6 +115,7 @@ public final class ModEntitiesRender {
         register(me.xjqsh.lrtactical.init.ModItems.MELEE);
         register(me.xjqsh.lrtactical.init.ModItems.THROWABLE);
         register(me.xjqsh.lrtactical.init.ModItems.CONSUMABLE);
+        register(me.xjqsh.lrtactical.init.ModItems.FLASH_SHIELD);
     }
 
     private static void register(net.minecraft.world.item.Item item) {

@@ -6,11 +6,19 @@
   "mixinextras": {
     "minVersion": "0.5.0"
   },
-  "_comment": "LRTactical (unofficial 26.1.2 port) mixins. Kept separate from tacz.*.mixins.json because those are bound to the cn.sh1rocu.tacz.mixin package.",
-  "mixins": [],
+  "_comment": "LRTactical mixins for the 1.21.11 line. Kept separate from tacz.*.mixins.json because those are bound to the cn.sh1rocu.tacz.mixin package.",
+  "mixins": [
+    "common.LivingEntityFlashShieldMixin",
+    "common.PlayerAttackBackstabMixin",
+    "common.LivingEntityFlammableMixin",
+    "common.PlayerFlammableMixin",
+    "common.AnvilMenuMixin"
+  ],
   "client": [
     "client.GuiGraphicsMixin",
-    "client.SoundEngineMixin"
+    "client.SoundEngineMixin",
+    "client.AvatarRendererArmPoseMixin",
+    "client.MinecraftToggleUseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

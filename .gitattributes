@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# GameTest fixtures compare exact bytes; keep LF regardless of platform
+src/gametest/resources/export-test/*.txt text eol=lf

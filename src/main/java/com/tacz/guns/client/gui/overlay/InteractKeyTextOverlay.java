@@ -120,7 +120,8 @@ public class InteractKeyTextOverlay {
         if (!InteractKeyConfigRead.canInteractBlock(block)) {
             return;
         }
-        boolean mainHandHoldGun = IGun.mainHandHoldGun(player);
+        boolean mainHandHoldGun = IGun.mainHandHoldGun(player)
+                || me.xjqsh.lrtactical.client.input.LrInteractKey.mainHandHoldsMelee(player);
         boolean hasGunSmithTableFilterItem = hasGunSmithTableFilterItem(block, player);
         boolean willFilterByHand = RenderConfig.AUTO_SELECT_GUN_SMITH_TABLE_FILTER.get() && hasGunSmithTableFilterItem;
         if (mainHandHoldGun) {
@@ -136,7 +137,8 @@ public class InteractKeyTextOverlay {
 
     private static void renderEntityText(GuiGraphics graphics, int width, int height,
                                          EntityHitResult entityHitResult, Minecraft mc) {
-        if (mc.player == null || !IGun.mainHandHoldGun(mc.player)) {
+        if (mc.player == null || !IGun.mainHandHoldGun(mc.player)
+                && !me.xjqsh.lrtactical.client.input.LrInteractKey.mainHandHoldsMelee(mc.player)) {
             return;
         }
         Entity entity = entityHitResult.getEntity();

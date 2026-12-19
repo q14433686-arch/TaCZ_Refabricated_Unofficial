@@ -183,10 +183,9 @@ public abstract class ThrowableItemEntity extends Projectile
                 if (speed > 0.1) {
                     this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
                             event, SoundSource.AMBIENT, 2.0F, 1.0F);
-                    // Audited limitation: upstream plays its ARR grenade-bounce asset here; that
-                    // sound is intentionally not redistributed by this code-only LRTactical port.
-                    //  音效资源属原作 All Rights Reserved 素材，本移植不打包，
-                    //  故只保留方块本身的脚步声。内容包可自行提供弹跳音效。
+                    // 与上游一致：方块脚步声 + 手雷弹跳声叠放。
+                    this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
+                            me.xjqsh.lrtactical.init.ModSounds.GRENADE_BOUNCE, SoundSource.AMBIENT, 2.0F, 1.0F);
                 }
                 state.onProjectileHit(this.level(), state, blockResult, this);
             }
@@ -386,8 +385,23 @@ public abstract class ThrowableItemEntity extends Projectile
      */
     public void onDeath(@Nullable HitResult hitResult) {
         this.discard();
-        // Audited limitation: upstream broadcasts an ARR death-sound asset here. The index network
-        // layer is complete, but this code-only port deliberately neither redistributes nor requests that asset.
+        if (!this.level().isClientSide()) {
+            playThrowableSound("death", 16.0F, 1.0F);
+        }
+    }
+
+    /**
+     * 让附近客户端播放该投掷物 display 里 {@code sounds.<key>} 声明的音效（上游 {@code playThrowableSound}）。
+     * 只能在服务端调用；display 没声明该键时客户端什么都不播。
+     */
+    public void playThrowableSound(String key, float volume, float pitch) {
+        ItemStack stack = this.getItem();
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.api.item.IThrowable throwable) {
+            me.xjqsh.lrtactical.network.ServerMessageCustomSound.sendNearby(this.level(), this.position(),
+                    new me.xjqsh.lrtactical.network.ServerMessageCustomSound(
+                            me.xjqsh.lrtactical.network.ServerMessageCustomSound.Kind.THROWABLE,
+                            throwable.getDisplayId(stack), key, this.position(), volume, pitch), null);
+        }
     }
 
     @Override

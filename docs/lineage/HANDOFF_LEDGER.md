@@ -75,3 +75,4 @@
 ### 2026-11-26 大整合回执补充
 
 `335c89f4` 完整 build 与十组成品矩阵已通过，含 17/17 服务端 GameTest、真实 TCP、附魔实体配件和关服换 JVM 重开。`compile-check` 的 Java 步骤通过但日志回写 exit126，workflow 失败；另行修正，不能掩盖。完整 run/artifact/散列与仍 OPEN 的画面差异见本轮[执行账本](PORT_1_2_TO_1_21_11_20261126.md)和[差异表](PORT_GAP_MATRIX_1211.md)。
+| 19 | 本仓 `docs/lineage/26_3_R2_TO_12111_EQUIVALENT_PORT_20261219.md`（26.3 R2 功能面 → 1.21.11 等价移植：LR 资产全量 + flash_shield + PAL + gametest + HUD3 候选补丁） | 26.3 R2 → refab 1.21.11 | **CLAIMED(本地工作区)** | 432 文件同步补丁的 1.21.11 等价执行；编译/测试验证进行中 |

@@ -4,8 +4,19 @@
   "version": "1.0.0",
   "name": "TaCZ 1.21.11 receiver tests (development only)",
   "entrypoints": {
-    "fabric-gametest": ["com.tacz.guns.test.PackConversionSmoke", "com.tacz.guns.util.ExportUpgradeSmoke"],
-    "fabric-client-gametest": ["com.tacz.guns.test.PackClientSmoke"]
+    "fabric-gametest": [
+      "com.tacz.guns.test.PackConversionSmoke",
+      "com.tacz.guns.util.ExportUpgradeSmoke"
+    ],
+    "fabric-client-gametest": [
+      "com.tacz.guns.test.PackClientSmoke",
+      "com.tacz.guns.test.LrTacticalSmokeTest",
+      "com.tacz.guns.test.MannequinSmokeTest",
+      "com.tacz.guns.test.PalRuntimeSmokeTest",
+      "com.tacz.guns.test.ViewTuningSmokeTest",
+      "com.tacz.guns.test.AccountHudSmokeTest",
+      "com.tacz.guns.test.HudPrecisionSmokeTest"
+    ]
   },
   "depends": {"tacz": "*"}
 }

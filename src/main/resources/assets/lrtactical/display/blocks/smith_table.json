@@ -1,6 +1,8 @@
 {
-  "model": "tacz:block/gun_smith_table",
-  "texture": "tacz:block/uv/gun_smith_table",
+  // 方块的模型，在包目录下的 models 文件夹中寻找，不可为空
+  "model": "lrtactical:block/smith_table_geo",
+  // 默认材质，不可为空
+  "texture": "lrtactical:table/uv/smith_table",
   "transforms": {
     "thirdperson_righthand": {
       "rotation": [

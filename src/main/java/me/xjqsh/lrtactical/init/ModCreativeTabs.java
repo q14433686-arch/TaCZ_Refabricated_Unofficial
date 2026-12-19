@@ -1,112 +1,139 @@
 package me.xjqsh.lrtactical.init;
 
 import me.xjqsh.lrtactical.EquipmentMod;
+import me.xjqsh.lrtactical.api.LrTacticalAPI;
+import me.xjqsh.lrtactical.api.index.ICustomItemIndex;
+import me.xjqsh.lrtactical.resource.CommonAssetsManager;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 /**
- * 创造模式标签页。
+ * 创造模式标签页 —— 与上游 0.4.4 一致的三页：投掷物 / 消耗品 / 近战武器。
  *
  * <h2>为什么需要它</h2>
- * 26.2 的物品<b>不会自动出现在任何标签页里</b>。若不显式加入某个 tab，
- * 玩家在创造栏中<b>根本找不到</b>该物品（只能用 {@code /give} 拿到）。
- * 这正是第 4 步「物品注册了却找不到」的原因之一。
+ * 26.x 的物品<b>不会自动出现在任何标签页里</b>，不显式加入就只能 {@code /give}。
  *
- * <h2>填充策略</h2>
- * 遍历数据包中定义的每一种投掷物（{@code index/throwable/*.json}）并逐一列出。
+ * <h2>填充策略（照上游 {@code ModItems#fillItems}）</h2>
+ * 遍历数据包中的 index（{@code index/<kind>/*.json}），按 {@link #CREATIVE_ITEM_ORDER} 排序：
+ * 先 {@code lrtactical} 命名空间，再按命名空间、{@code sort}、路径。
  *
- * <p>若没有安装任何内容包，索引为空，标签页也就是空的 ——
- * 这是<b>正确行为</b>：本移植不打包原作美术资源，实际内容由第三方内容包提供。
+ * <h2>内置内容的兜底栈</h2>
+ * index 走服务端数据包通道，而创造栏内容可能在索引同步到客户端之前就被构建并缓存
+ * （此前用测试物品时实测过「第一次打开是空页」）。因此对<b>本 jar 自带</b>的 LRTactical 条目
+ * 先按已知 id 直接生成栈；索引到位后该 id 由下方的数据驱动列表接手，不会重复。
  *
- * <p>（第 5 步之前这里曾放一个「裸物品」以便验证注册链路；
- * 资源层接上后已移除 —— 那个物品拿到手也投不出去，留着反而误导。）
+ * <p>兜底只在对应的 index 文件<b>确实打包在 jar 里</b>时生效（{@link #bundled}）：
+ * 美术资源按 {@code LICENSES/LRTactical-Assets.NOTICE.md} 的流程移除后，
+ * 这些 index 也随隔离目录一起消失，标签页里不会留下指向不存在内容的空壳。
  */
 public final class ModCreativeTabs {
-    private static final net.minecraft.resources.Identifier[] BUILTIN_TEST_THROWABLES = new net.minecraft.resources.Identifier[] {
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_grenade"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_sticky_grenade"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_smoke_grenade"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_gas_grenade"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_splash_grenade"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_flashbang"),
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_c4")
-    };
+    /** 上游 {@code ModItems#CREATIVE_ITEM_ORDER} 的原样移植。 */
+    private static final Comparator<ICustomItemIndex> CREATIVE_ITEM_ORDER = Comparator
+            .comparingInt((ICustomItemIndex index) -> EquipmentMod.MOD_ID.equals(index.getId().getNamespace()) ? 0 : 1)
+            .thenComparing(index -> index.getId().getNamespace())
+            .thenComparingInt(ICustomItemIndex::getSort)
+            .thenComparing(index -> index.getId().getPath());
 
-    private static final net.minecraft.resources.Identifier[] BUILTIN_TEST_MELEE = new net.minecraft.resources.Identifier[] {
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_knife")
-    };
-
-    private static final net.minecraft.resources.Identifier[] BUILTIN_TEST_CONSUMABLES = new net.minecraft.resources.Identifier[] {
-            net.minecraft.resources.Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "test_medkit")
-    };
+    /** 按各自 index 的 {@code sort} 排好的内置条目（上游 cd7a39c）。 */
+    private static final List<String> BUILTIN_THROWABLES =
+            List.of("m67", "c4", "flash_grenade", "molotov", "rgn", "smoke_grenade");
+    private static final List<String> BUILTIN_CONSUMABLES =
+            List.of("blood_pack", "ai2", "amoxycillin", "carfak", "cms", "condensed_milk",
+                    "goldenstar", "ibuprofen", "surv12", "vaseline");
+    private static final List<String> BUILTIN_MELEE =
+            List.of("karambit", "baseball_bat", "dagger");
 
     public static final CreativeModeTab THROWABLE_TAB = register("throwable",
             CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                    .title(Component.translatable("itemGroup." + EquipmentMod.MOD_ID + ".throwable"))
-                    .icon(() -> ModItems.THROWABLE.getDefaultInstance())
+                    .title(Component.translatable("item_group.lrtactical.throwable"))
+                    .icon(() -> icon(ModItems.THROWABLE, "m67",
+                            (stack, id) -> ModItems.THROWABLE.setId(stack, id)))
                     .displayItems((parameters, output) -> {
-                        // 先放内置测试物品的兜底栈。
-                        //
-                        // LRTactical 的真实内容来自 data/<ns>/index/**，而这批索引走服务端数据包通道；
-                        // 创造标签页内容却可能在客户端主菜单资源重载阶段就被缓存。这样即使本 jar 内置了
-                        // data/lrtactical/index/** 测试数据，第一次打开创造栏也可能仍是空页。
-                        // 这里直接按已知测试 id 生成可见栈，保证「新增测试物品」始终能被找到；等索引加载/同步后，
-                        // 下方的数据驱动列表会补充第三方内容包条目。
-                        addBuiltinTestStacks(output);
-
-                        me.xjqsh.lrtactical.api.LrTacticalAPI.getThrowableIndexes()
-                                .forEach(index -> output.accept(index.createItemStack()));
-                        // 近战武器与投掷物共用一个标签页 —— 内容包通常两者都有，
-                        // 分成两个页反而要来回切。
-                        me.xjqsh.lrtactical.api.LrTacticalAPI.getMeleeIndexes()
-                                .forEach(index -> output.accept(index.createItemStack()));
-                        me.xjqsh.lrtactical.api.LrTacticalAPI.getConsumableIndexes()
-                                .forEach(index -> output.accept(index.createItemStack()));
+                        addBuiltin(output, "throwable", BUILTIN_THROWABLES, ModItems.THROWABLE,
+                                (stack, id) -> ModItems.THROWABLE.setId(stack, id),
+                                id -> CommonAssetsManager.get().getThrowableIndex(id) != null);
+                        fill(LrTacticalAPI.getThrowableIndexes(), output);
                         output.accept(ModItems.DETONATOR);
                     })
                     .build());
 
-    private static void addBuiltinTestStacks(CreativeModeTab.Output output) {
-        for (net.minecraft.resources.Identifier id : BUILTIN_TEST_THROWABLES) {
-            if (me.xjqsh.lrtactical.resource.CommonAssetsManager.get().getThrowableIndex(id) != null) {
-                continue;
-            }
-            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(ModItems.THROWABLE);
-            ((me.xjqsh.lrtactical.api.item.IThrowable) ModItems.THROWABLE).setId(stack, id);
-            stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
-                    Component.translatable("item." + id.getNamespace() + "." + id.getPath()));
-            output.accept(stack);
-        }
-        for (net.minecraft.resources.Identifier id : BUILTIN_TEST_MELEE) {
-            if (me.xjqsh.lrtactical.resource.CommonAssetsManager.get().getMeleeIndex(id) != null) {
-                continue;
-            }
-            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(ModItems.MELEE);
-            ((me.xjqsh.lrtactical.api.item.IMeleeWeapon) ModItems.MELEE).setId(stack, id);
-            stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
-                    Component.translatable("item." + id.getNamespace() + "." + id.getPath()));
-            output.accept(stack);
-        }
-        for (net.minecraft.resources.Identifier id : BUILTIN_TEST_CONSUMABLES) {
-            if (me.xjqsh.lrtactical.resource.CommonAssetsManager.get().getConsumableIndex(id) != null) {
-                continue;
-            }
-            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(ModItems.CONSUMABLE);
-            ((me.xjqsh.lrtactical.api.item.IConsumable) ModItems.CONSUMABLE).setId(stack, id);
-            stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
-                    Component.translatable("item." + id.getNamespace() + "." + id.getPath()));
-            output.accept(stack);
-        }
-    }
+    public static final CreativeModeTab CONSUMABLE_TAB = register("consumable",
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                    .title(Component.translatable("item_group.lrtactical.consumable"))
+                    .icon(() -> icon(ModItems.CONSUMABLE, "blood_pack",
+                            (stack, id) -> ModItems.CONSUMABLE.setId(stack, id)))
+                    .displayItems((parameters, output) -> {
+                        addBuiltin(output, "consumable", BUILTIN_CONSUMABLES, ModItems.CONSUMABLE,
+                                (stack, id) -> ModItems.CONSUMABLE.setId(stack, id),
+                                id -> CommonAssetsManager.get().getConsumableIndex(id) != null);
+                        fill(LrTacticalAPI.getConsumableIndexes(), output);
+                    })
+                    .build());
+
+    public static final CreativeModeTab MELEE_TAB = register("melee",
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                    .title(Component.translatable("item_group.lrtactical.melee"))
+                    .icon(() -> icon(ModItems.MELEE, "karambit",
+                            (stack, id) -> ModItems.MELEE.setId(stack, id)))
+                    .displayItems((parameters, output) -> {
+                        addBuiltin(output, "melee", BUILTIN_MELEE, ModItems.MELEE,
+                                (stack, id) -> ModItems.MELEE.setId(stack, id),
+                                id -> CommonAssetsManager.get().getMeleeIndex(id) != null);
+                        fill(LrTacticalAPI.getMeleeIndexes(), output);
+                        output.accept(ModItems.FLASH_SHIELD);
+                    })
+                    .build());
 
     private ModCreativeTabs() {
     }
 
     public static void init() {
         // 触发静态初始化，完成注册
+    }
+
+    private static void fill(Collection<? extends ICustomItemIndex> indexes, CreativeModeTab.Output output) {
+        indexes.stream().sorted(CREATIVE_ITEM_ORDER).map(ICustomItemIndex::createItemStack).forEach(output::accept);
+    }
+
+    private static ItemStack icon(Item item, String path, BiConsumer<ItemStack, Identifier> setId) {
+        ItemStack stack = new ItemStack(item);
+        setId.accept(stack, id(path));
+        return stack;
+    }
+
+    private static void addBuiltin(CreativeModeTab.Output output, String kind, List<String> paths, Item item,
+                                   BiConsumer<ItemStack, Identifier> setId, Predicate<Identifier> loaded) {
+        for (String path : paths) {
+            Identifier id = id(path);
+            if (loaded.test(id) || !bundled(kind, path)) {
+                continue;
+            }
+            ItemStack stack = new ItemStack(item);
+            setId.accept(stack, id);
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item." + id.getNamespace() + "." + id.getPath()));
+            output.accept(stack);
+        }
+    }
+
+    /** 该条目的 index 是否随本 jar 打包（见类注释「内置内容的兜底栈」）。 */
+    private static boolean bundled(String kind, String path) {
+        return ModCreativeTabs.class.getResource("/data/" + EquipmentMod.MOD_ID + "/index/" + kind + "/" + path + ".json") != null;
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, path);
     }
 
     private static CreativeModeTab register(String name, CreativeModeTab tab) {

@@ -1,5 +1,10 @@
 package com.tacz.guns.test;
 
+import com.tacz.guns.client.tuning.ForeignCrosshairs;
+import com.tacz.guns.client.tuning.TuningShare;
+import com.tacz.guns.client.tuning.TuningValues;
+import com.tacz.guns.client.tuning.foreign.ForeignCodes.Game;
+import java.util.HashSet;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import com.tacz.guns.api.TimelessAPI;
@@ -9,7 +14,41 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.resources.Identifier;
 
 public final class PackClientSmoke implements FabricClientGameTest {
+    // Exercise real config defaults and the active window, without saving to the user's profile.
+    private static void verifyHud3() {
+        var hud = TuningShare.CROSSHAIR;
+        var draft = new TuningValues.Draft();
+        String base = "DESIGNER,DOT_1,BOX,ORIGINAL,5,FF00FF,";
+        String sizes = "16.00,4.00,2.00,3.00,150,5.00,";
+        String extras = ",100,6.00,3.00,300";
+        for (int version : new int[]{1, 2}) {
+            String opacity = version == 1 ? "255" : "128";
+            String old = version == 1 ? "TACZ-HUD1:" + base + "16,4,2,3,150,5,255,100"
+                    : "TACZ-HUD2:" + base + sizes + opacity + extras;
+            String expected = "TACZ-HUD3:" + base + sizes + opacity + extras + ",1.00,000000,"
+                    + opacity + ",35,2.00,10.00,1.00,90";
+            if (!hud.decode(old, draft) || !expected.equals(hud.encode(draft)))
+                throw new AssertionError("HUD migration failed: " + old);
+            if (hud.decode(expected + ",1", draft) || !expected.equals(hud.encode(draft)))
+                throw new AssertionError("Invalid HUD3 mutated preview");
+        }
+        if (ForeignCrosshairs.paste("0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0", draft) == null
+                || !hud.encode(draft).contains(",00FFFF,")
+                || !ForeignCrosshairs.copy(draft, Game.VALORANT, new HashSet<>()).startsWith("0;P;"))
+            throw new AssertionError("Valorant import/export failed");
+        if (ForeignCrosshairs.paste("CSvbPubOq37zTGqtsPTP5QTrp5CB4xFXiKRLfzJsm49ZRe", draft) == null)
+            throw new AssertionError("CS2 import failed");
+        String first = hud.encode(draft);
+        String code = ForeignCrosshairs.copy(draft, Game.CS2, new HashSet<>());
+        var fresh = new TuningValues.Draft();
+        if (!first.contains(",FF0000,") || !code.matches("CS[A-Za-z0-9]{44}")
+                || ForeignCrosshairs.paste(code, fresh) == null || !first.equals(hud.encode(fresh)))
+            throw new AssertionError("CS2 HUD3 round trip failed");
+        System.out.println("PORT_HUD3: migration and foreign code round trips passed");
+    }
+
     @Override public void runTest(ClientGameTestContext context) {
+        context.runOnClient(mc -> verifyHud3());
         var id = Identifier.parse("tacz:ak47");
         var loading = new java.util.concurrent.atomic.AtomicBoolean(true);
         long[] start = {System.nanoTime()};

@@ -37,6 +37,12 @@ public final class LrNetworkHandler {
         PayloadTypeRegistry.playS2C().register(
                 ServerMessageCustomCooldown.TYPE, ServerMessageCustomCooldown.CODEC);
         PayloadTypeRegistry.playS2C().register(
+                ServerMessageCustomSound.TYPE, ServerMessageCustomSound.CODEC);
+        PayloadTypeRegistry.playS2C().register(
+                ServerMessageShieldFeedback.TYPE, ServerMessageShieldFeedback.CODEC);
+        PayloadTypeRegistry.playS2C().register(
+                ServerMessageMeleeAnimation.TYPE, ServerMessageMeleeAnimation.CODEC);
+        PayloadTypeRegistry.playS2C().register(
                 ServerMessageScreenShake.TYPE, ServerMessageScreenShake.CODEC);
         // C2S：近战攻击请求。serverboundPlay 同样两端都要注册
         // （客户端编码、服务端解码），只在一端注册会报 Unknown payload id。
@@ -56,6 +62,12 @@ public final class LrNetworkHandler {
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageSyncLrPack.TYPE,
                 (msg, ctx) -> msg.handle(ctx.player(), ctx.responseSender()));
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageCustomCooldown.TYPE,
+                (msg, ctx) -> msg.handle(ctx.player(), ctx.responseSender()));
+        ClientPlayNetworking.registerGlobalReceiver(ServerMessageCustomSound.TYPE,
+                (msg, ctx) -> msg.handle(ctx.player(), ctx.responseSender()));
+        ClientPlayNetworking.registerGlobalReceiver(ServerMessageShieldFeedback.TYPE,
+                (msg, ctx) -> msg.handle(ctx.player(), ctx.responseSender()));
+        ClientPlayNetworking.registerGlobalReceiver(ServerMessageMeleeAnimation.TYPE,
                 (msg, ctx) -> msg.handle(ctx.player(), ctx.responseSender()));
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageScreenShake.TYPE,
                 (msg, ctx) -> ctx.client().execute(() ->
