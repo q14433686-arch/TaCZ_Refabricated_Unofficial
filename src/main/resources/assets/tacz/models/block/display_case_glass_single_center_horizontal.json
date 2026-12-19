@@ -1,7 +1,10 @@
 {
   "parent": "block/block",
   "textures": {
-    "1": "tacz:block/display_case_all",
+    "1": {
+      "force_translucent": true,
+      "sprite": "tacz:block/display_case_all"
+    },
     "particle": "minecraft:block/iron_block"
   },
   "elements": [

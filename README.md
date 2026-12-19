@@ -32,7 +32,7 @@
 
 **下载要分清：**下表是已发布文件。复现本页的工作台、掉落枪和实体补光，请用 [PR #124 的 `a28882da` 测试 ZIP](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/44640438182/artifacts/14587040861)，解压取 JAR；也可[从对应源码构建](#9-从源码构建)。`a14e06e3` 只有墙地补光，没有盔甲架和展品这一层。测试产物有保留期限，版本字符串相同不代表内容相同。
 
-本分支当前源码版本为 **`1.2.0+fabric.26.3.R2`**（尚未发布）。26.3 从 1.2.0 起重新以 R1 计数，R1-hotfix 修复开启改进透明度（OIT）时开枪崩溃，R1-hotfix2 修复 Iris 1.12.x（含 Vulkan 后端）下的一组崩溃、镜片发暗与热成像染色问题。R2 加入 LRTactical 原作内容对齐、近战连击修复、假人（Mannequin）兼容修复，以及准星编辑器的 CS2 / 无畏契约准星码导入导出，见[变更清单](docs/CHANGELOG_26_3_R1.md)。以 `0.7.0-forge1.1.8-hotfix` 为基线，已移入上游 **1.2.0-hotfix 的部分能力**，不声明完整 1.2.0 枪包兼容，也不需要安装 1.21.1 的 SimpleBedrockModel。[26.3 移植现状与剩余差异](docs/investigations/PORT_STATUS_26_3_R1.md) · [早期玩家验收台账](docs/investigations/FABRIC_120_PLAYER_CHECKLIST.md) · [移植账本](docs/investigations/FABRIC_120_PORT_26_3.md) · [三条旧线的平行移植指南](docs/lineage/26.3-backports/README.md)。
+本分支当前源码版本为 **`1.2.0+fabric.26.3.R2-hotfix`**（尚未发布）。26.3 从 1.2.0 起重新以 R1 计数，R1-hotfix 修复开启改进透明度（OIT）时开枪崩溃，R1-hotfix2 修复 Iris 1.12.x（含 Vulkan 后端）下的一组崩溃、镜片发暗与热成像染色问题。R2 加入 LRTactical 原作内容对齐、近战连击修复、假人（Mannequin）兼容修复，以及准星编辑器的 CS2 / 无畏契约准星码导入导出，见[变更清单](docs/CHANGELOG_26_3_R1.md)。以 `0.7.0-forge1.1.8-hotfix` 为基线，已移入上游 **1.2.0-hotfix 的部分能力**，不声明完整 1.2.0 枪包兼容，也不需要安装 1.21.1 的 SimpleBedrockModel。[26.3 移植现状与剩余差异](docs/investigations/PORT_STATUS_26_3_R1.md) · [早期玩家验收台账](docs/investigations/FABRIC_120_PLAYER_CHECKLIST.md) · [移植账本](docs/investigations/FABRIC_120_PORT_26_3.md) · [三条旧线的平行移植指南](docs/lineage/26.3-backports/README.md)。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated)
@@ -64,7 +64,7 @@
 | Java | **25+** |
 | Fabric API | 需要安装；R2 构建使用 **0.160.7+26.3** |
 | Forge Config API Port | **26.3.0+，硬依赖** |
-| 本 mod | **`1.2.0+fabric.26.3.R2`** |
+| 本 mod | **`1.2.0+fabric.26.3.R2-hotfix`** |
 
 这里只提供 Fabric 构建，不能与 Forge / NeoForge 版 TaCZ 或 LRTactical 混装。
 
@@ -398,7 +398,7 @@ gunpack.meta.json
 
 ### 版本约束
 
-枪包的 `gunpack.meta.json` 通过 `dependencies.tacz` 检查模组版本。本线按 `1.2.0` 比较，`+fabric.26.3.R2` 是构建元数据，不参与排序。要求 `>=1.2.0` 或 `>=1.1.8` 的包可以通过这项检查；锁定 `=1.1.8` 或要求 `<1.2.0` 的包则不会通过。通过版本检查不等于枪包的所有功能都已兼容。
+枪包的 `gunpack.meta.json` 通过 `dependencies.tacz` 检查模组版本。本线按 `1.2.0` 比较，`+fabric.26.3.R2-hotfix` 是构建元数据，不参与排序。要求 `>=1.2.0` 或 `>=1.1.8` 的包可以通过这项检查；锁定 `=1.1.8` 或要求 `<1.2.0` 的包则不会通过。通过版本检查不等于枪包的所有功能都已兼容。
 
 ### 枪包 lang 文件写错时的表现（26.3）
 

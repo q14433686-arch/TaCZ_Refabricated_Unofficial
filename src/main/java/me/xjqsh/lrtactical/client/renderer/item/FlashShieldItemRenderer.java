@@ -45,6 +45,22 @@ import static net.minecraft.world.item.ItemDisplayContext.GUI;
  */
 public class FlashShieldItemRenderer
         extends AnimateGeoItemRenderer<CustomBedrockModel, FlashShieldAnimationStateContext> {
+
+    /**
+     * 26.3/26.4 平台差异（两段式）：
+     * 1) renderpearl 管线的 entity/item cutout 只做 discard 不做 alpha 混合，闪光盾的
+     *    玻璃部件（半透明贴图）会整体不透明 —— 必须用 translucent 提交（1.21.11 的旧
+     *    管线 cutout 自带混合，不受影响，无需覆写）；
+     * 2) translucent 通道里必须选 {@code itemTranslucent} 而不是 {@code entityTranslucent}：
+     *    后者是<b>世界实体</b>半透明通道，在 Iris 光影下手持物品经该通道提交会先于
+     *    光影包的实体半透明排序写入深度，透过盾玻璃的世界半透明几何（史莱姆外膜等）
+     *    被深度裁剪；{@code itemTranslucent} 是原版手持半透明物品（染色玻璃板等）的
+     *    标准通道，光影下的合成顺序与原版一致。
+     */
+    @Override
+    public RenderType getRenderType(ItemStack stack) {
+        return RenderTypes.itemTranslucent(getTextureLocation(stack));
+    }
     private static final SlotModel SLOT_MODEL = new SlotModel();
 
     /** 全局单例，由 {@code FlashShieldItem#getCustomRenderer} 取出。 */
