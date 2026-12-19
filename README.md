@@ -15,7 +15,7 @@
 `0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.1.R1`**（R1 = 26.4 R2 内容 + MC 26.4.1 / Fabric API 0.170.0+26.4.1 版本升级）。
 
 > **目标为 Minecraft 26.4.1 正式版，模组当前为 1.2.0 R1。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
-> 2026-12-19 起本分支由 26.4 升级至 **26.4.1**（MC 与 Fabric API 版本变更，代码内容与 26.4 R2 相同）；下文验证记录对应 26.4，26.4.1 的构建与实机复测以本分支 CI 与后续发布说明为准。
+> 2026-12-19 起本分支由 26.4 升级至 **26.4.1**（MC 与 Fabric API 版本变更，代码内容与 26.4 R2 相同）。[26.4.1 构建与服务端 / Vulkan / OpenGL 三组 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/50452970237) 已在 CI 通过（`832fd18`）；显卡实机、光影与多人矩阵未随本次升级重跑，下文对应 26.4 的实测记录仅作参照。
 > [26.4 正式版 Java 25 构建及 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49060760882) 已通过（`6ec46ef`）。服务端验证默认包 229 个索引、202 个配方及工作台合成。客户端分别在 Mesa Vulkan 和 OpenGL 下进入单人世界，验证数据同步、模型和动画状态机、改装界面开关、背包同键及鼠标改绑。
 > 渲染回归覆盖 8 种普通材质和 4 种最终叠加材质的深度状态、镜片遮挡、三视图切换、粒子裁剪、经典与画中画缩放、动态实体及墙体遮挡；资源重载和重进同一存档后复查遮罩。像素检查针对默认包的特定场景，不代表全部模型、第三方包、独立服多人联机、Iris 光影或实体显卡均已验证。
 > 复测：`./gradlew runGameTest`；客户端 `./gradlew -PtaczClientSmoke runClientGameTest`。Ubuntu CI 在 Xvfb 下分别执行 `bash scripts/run_client_smoke.sh Vulkan` 和 `bash scripts/run_client_smoke.sh OpenGL`，后者模拟 Vulkan 驱动不可用。每次核对实际后端，日志和截图分存于 `build/smoke/`。
