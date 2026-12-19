@@ -1,20 +1,21 @@
-# [UNOFFICIAL] TaCZ Refabricated — Minecraft 26.4 / Fabric
+# [UNOFFICIAL] TaCZ Refabricated — Minecraft 26.4.1 / Fabric
 
 [![CurseForge Downloads](https://cf.way2muchnoise.eu/full_1627909_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated)
 [![CurseForge Versions](https://cf.way2muchnoise.eu/versions/1627909.svg)](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-refabricated/files)
 [![GitHub Downloads](https://img.shields.io/github/downloads/q14433686-arch/TaCZ_Refabricated_Unofficial/total?logo=github&label=GitHub%20Downloads)](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 
-> **Unofficial Fabric port of TaCZ (Timeless & Classics Guns: Zero) for Minecraft 26.4, 26.3,
+> **Unofficial Fabric port of TaCZ (Timeless & Classics Guns: Zero) for Minecraft 26.4.1, 26.4, 26.3,
 > 26.2, 26.1.2 and 1.21.11, with an LRTactical compatibility framework. Not an official
 > TaCZ release; not reviewed or endorsed by the TACZ Dev Team. GPL-3.0.**
 
 > **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。**
 
 本分支把 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)
-的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4 Fabric**。直接上游的版本号为
-`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R2`**（R2 = 26.3 R2 同步：HUD3 准星系统、LRTactical 全量对齐含 flash_shield 与原作资产包、PAL 人偶区分、冒烟套件扩充）。
+的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4.1 Fabric**。直接上游的版本号为
+`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.1.R1`**（R1 = 26.4 R2 内容 + MC 26.4.1 / Fabric API 0.170.0+26.4.1 版本升级）。
 
-> **目标为 Minecraft 26.4 正式版，模组当前为 1.2.0 R2。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
+> **目标为 Minecraft 26.4.1 正式版，模组当前为 1.2.0 R1。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
+> 2026-12-19 起本分支由 26.4 升级至 **26.4.1**（MC 与 Fabric API 版本变更，代码内容与 26.4 R2 相同）；下文验证记录对应 26.4，26.4.1 的构建与实机复测以本分支 CI 与后续发布说明为准。
 > [26.4 正式版 Java 25 构建及 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49060760882) 已通过（`6ec46ef`）。服务端验证默认包 229 个索引、202 个配方及工作台合成。客户端分别在 Mesa Vulkan 和 OpenGL 下进入单人世界，验证数据同步、模型和动画状态机、改装界面开关、背包同键及鼠标改绑。
 > 渲染回归覆盖 8 种普通材质和 4 种最终叠加材质的深度状态、镜片遮挡、三视图切换、粒子裁剪、经典与画中画缩放、动态实体及墙体遮挡；资源重载和重进同一存档后复查遮罩。像素检查针对默认包的特定场景，不代表全部模型、第三方包、独立服多人联机、Iris 光影或实体显卡均已验证。
 > 复测：`./gradlew runGameTest`；客户端 `./gradlew -PtaczClientSmoke runClientGameTest`。Ubuntu CI 在 Xvfb 下分别执行 `bash scripts/run_client_smoke.sh Vulkan` 和 `bash scripts/run_client_smoke.sh OpenGL`，后者模拟 Vulkan 驱动不可用。每次核对实际后端，日志和截图分存于 `build/smoke/`。
@@ -31,36 +32,37 @@
 
 | Minecraft | 源码分支 |
 |---|---|
+| **26.4.1** | 本页面源码（1.2.0 R1，升级自 `26.4`，暂无独立 Release） |
 | **26.4**（[1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2)） | [`26.4`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4) · 1.2.0 R2 |
 | **26.3**（[1.2.0 R1-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX-2)） | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) |
 | **26.2** | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) |
 | **26.1.2** | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) |
 | **1.21.11** | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) |
 
-本页面对应 **26.4** 移植分支。所有版本都需要 Fabric API 与 Forge Config API Port，
+本页面对应 **26.4.1** 移植线（升级自 `26.4` 分支）。所有版本都需要 Fabric API 与 Forge Config API Port，
 具体版本见下方表格与对应 Release 说明。
 
-> 仓库源码已使用 R2 版本号；实际可下载版本及其发布日期以
+> 仓库源码已使用 R1 版本号；实际可下载版本及其发布日期以
 > Releases 页面为准。
 
 ---
 
 ## 1. 支持环境
 
-| 项目 | 26.4 分支要求 |
+| 项目 | 26.4.1 分支要求 |
 |---|---|
-| Minecraft | **26.4** |
+| Minecraft | **26.4.1** |
 | 加载器 | **Fabric Loader 0.20.1+** |
 | Java | **25+** |
-| Fabric API | 需要安装；R2 构建使用 **0.169.3+26.4** |
-| Forge Config API Port | **26.4.2（Fabric）** |
-| 本 mod | **`1.2.0+fabric.26.4.R2`** |
+| Fabric API | 需要安装；R1 构建使用 **0.170.0+26.4.1** |
+| Forge Config API Port | **26.4.2（Fabric，mc26.4.x 谓词覆盖 26.4.1）** |
+| 本 mod | **`1.2.0+fabric.26.4.1.R1`** |
 
 这里只提供 Fabric 构建，不能与 Forge / NeoForge 版 TaCZ 或 LRTactical 混装。
 
-R2 继承以下 26.3 可选集成编译依赖（并非硬依赖）；尚未验证它们在 26.4 的运行兼容性：
+R1 继承以下 26.3 可选集成编译依赖（并非硬依赖）；尚未验证它们在 26.4.1 的运行兼容性：
 
-| 可选 mod | R2 编译 pin / 建议版本 | 用途 |
+| 可选 mod | R1 编译 pin / 建议版本 | 用途 |
 |---|---|---|
 | JEI | 编译 pin **31.8.0.48**（beta） | 内置 Ammo Query 与工作台类别 |
 | REI | 编译 pin **26.3.823**（+ Architectury **22.0.3**） | 内置 Ammo Query 与工作台类别 |
@@ -295,9 +297,9 @@ ScopePipAllowShaderPacks = true   # 默认 false 是保守默认，不是已知�
 
 > **请勿混用 Snapshot 4 的 JAR 或依赖覆盖。** 如果以前使用过快照版，在 `config/fabric_loader_dependencies.json` 中仅移除当时为 `forgeconfigapiport` 添加的覆盖，保留其他模组的配置。
 
-1. 安装 Minecraft 26.4 正式版、Fabric Loader 0.20.1+ 与 Java 25+；
-2. 安装 Fabric API **0.169.3+26.4** 与 Forge Config API Port **26.4.2（Fabric）**；
-3. 从源码构建或下载明确标注为 **26.4 / Fabric** 的测试构建；
+1. 安装 Minecraft 26.4.1 正式版、Fabric Loader 0.20.1+ 与 Java 25+；
+2. 安装 Fabric API **0.170.0+26.4.1** 与 Forge Config API Port **26.4.2（Fabric）**；
+3. 从源码构建或下载明确标注为 **26.4.1 / Fabric** 的测试构建；
 4. 把三个 mod 的 `.jar` 放入 `.minecraft/mods/`；
 5. 启动游戏。第三方枪包按下一节安装。
 
@@ -356,7 +358,7 @@ gunpack.meta.json
 ### 版本约束
 
 枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.2.0`
-作为 SemVer 核心，`+fabric.26.4.R2` 是构建元数据，不参与 Fabric 的版本先后比较。
+作为 SemVer 核心，`+fabric.26.4.1.R1` 是构建元数据，不参与 Fabric 的版本先后比较。
 一个枪包最终是否通过检查，仍取决于它写下的完整谓词，不能笼统理解为“所有旧包都兼容”。
 
 ### 枪包 lang 文件写错时的表现（26.3）
