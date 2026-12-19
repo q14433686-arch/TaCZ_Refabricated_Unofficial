@@ -14,6 +14,14 @@
 的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4 Fabric**。直接上游的版本号为
 `0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R2`**（R2 = 26.3 R2 同步：HUD3 准星系统、LRTactical 全量对齐含 flash_shield 与原作资产包、PAL 人偶区分、冒烟套件扩充）。
 
+> **维护状态公告 / Maintenance status（2026-12-19 更新）**：本项目为**不定时更新**（updates are irregular）。
+>
+> - 作者**仅持续更新最新与最旧的 Minecraft 版本线**（当前为 **`26.4.1`** 与 **`1.21.11`**），**以及作者认为有必要维护的版本**；其余版本不承诺后续更新；
+> - **每个版本是否仍有更新，请以 [Releases 页面](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases) 为准核对**：已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复；
+> - 有意接手维护的开发者**可随意 fork**：代码为 GPL-3.0；默认枪包资源为 CC BY-NC-ND 4.0，fork 后再分发仍受其约束（见 [`LICENSES.md`](LICENSES.md)）。
+>
+> 本分支（26.4）不在持续更新的两条版本线之列；是否继续维护由作者视需要决定（不定时）。
+
 > **目标为 Minecraft 26.4 正式版，模组当前为 1.2.0 R2。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
 > [26.4 正式版 Java 25 构建及 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49060760882) 已通过（`6ec46ef`）。服务端验证默认包 229 个索引、202 个配方及工作台合成。客户端分别在 Mesa Vulkan 和 OpenGL 下进入单人世界，验证数据同步、模型和动画状态机、改装界面开关、背包同键及鼠标改绑。
 > 渲染回归覆盖 8 种普通材质和 4 种最终叠加材质的深度状态、镜片遮挡、三视图切换、粒子裁剪、经典与画中画缩放、动态实体及墙体遮挡；资源重载和重进同一存档后复查遮罩。像素检查针对默认包的特定场景，不代表全部模型、第三方包、独立服多人联机、Iris 光影或实体显卡均已验证。
@@ -29,13 +37,14 @@
 
 ### 选择你的 Minecraft 版本 / Pick your Minecraft version
 
-| Minecraft | 源码分支 |
-|---|---|
-| **26.4**（[1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2)） | [`26.4`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4) · 1.2.0 R2 |
-| **26.3**（[1.2.0 R1-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX-2)） | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) |
-| **26.2** | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) |
-| **26.1.2** | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) |
-| **1.21.11** | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) |
+| Minecraft | 状态 | Java | 源码分支 | 已发布的文件 |
+|---|---|---|---|---|
+| **26.4.1** | 持续更新 · 最新版本线 | 25 | [`26.4.1`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4.1) | [1.2.0 R1](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1) |
+| **26.4** | 视作者需要维护（不定时） | 25 | [`26.4`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
+| **26.3** | 视作者需要维护（不定时） | 25 | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) | [1.2.0 R2-hotfix](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2_HOTFIX) |
+| **26.2** | **封存** | 25 | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
+| **26.1.2** | **封存** | 25 | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.1.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
+| **1.21.11** | 持续更新 · 最旧版本线 | 21 | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/1.21.11%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
 
 本页面对应 **26.4** 移植分支。所有版本都需要 Fabric API 与 Forge Config API Port，
 具体版本见下方表格与对应 Release 说明。

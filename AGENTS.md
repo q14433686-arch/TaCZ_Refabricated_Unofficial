@@ -13,6 +13,11 @@ TaCZ（Timeless & Classics Guns: Zero）的**非官方** Fabric 移植，GPL-3.0
 上游是 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)（1.21.1 Fabric），
 原始项目是 [MCModderAnchor/TACZ](https://github.com/MCModderAnchor/TACZ)。
 
+**维护政策（2026-12-19 更新）**：项目为**不定时更新**。作者**仅持续更新最新与最旧的 Minecraft 版本线**
+（当前为 `26.4.1` 与 `1.21.11`），**以及作者认为有必要维护的版本**；其余版本不承诺后续更新。
+每个版本是否仍有更新，以 [Releases 页面](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases) 为准核对；
+已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复。对外文案与 Issue 模板须保持此口径。
+
 **本仓库有三条并行分支，这是所有规则的根源：**
 
 | 分支 | Minecraft | Java | 混淆 |
