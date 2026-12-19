@@ -4,13 +4,16 @@ Build a gunsmithing table in survival, find the right parts for a gun and bring 
 
 ## Maintenance status
 
-**This project is no longer actively maintained; updates are irregular.** Only the
-`1.21.11` and `26.3` branches still receive updates. The `26.1.2` and `26.2`
-branches are **archived** — existing files keep working and the issue tracker
-stays open, but no further updates are planned for them. If you want to take the
-port over, forking is explicitly welcome: the code is GPL-3.0, and the bundled
-default gun pack's assets are CC BY-NC-ND 4.0 (see `LICENSES.md` in the repository
-for what that means for redistribution).
+**Updates are irregular.** The author only continuously updates the newest and
+oldest Minecraft version lines (currently `26.4.1` and `1.21.11`) and any other
+versions the author deems necessary to maintain; no further updates are promised
+for the rest. Always check the Releases page to verify the current update status
+of each version. The `26.1.2` and `26.2` branches are **archived** — existing
+files keep working and the issue tracker stays open, but no further updates are
+planned for them. If you want to take the port over, forking is explicitly
+welcome: the code is GPL-3.0, and the bundled default gun pack's assets are
+CC BY-NC-ND 4.0 (see `LICENSES.md` in the repository for what that means for
+redistribution).
 
 ### Pick the file for your game
 
@@ -55,7 +58,7 @@ Earlier menu and pegboard frames show the build label and key binding of the cap
 
 ### 中文说明
 
-**维护状态公告（2026-11-27）**：本项目整体从「积极维护」转为**不定时更新**。仍接收更新的只有 **1.21.11**（旧 MC 版长期线）与 **26.3**（当前最新适配线）；**26.1.2 与 26.2 已封存**，不再计划后续更新。已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复。有意接手维护的开发者**可随意 fork**：代码为 GPL-3.0；默认枪包资源为 CC BY-NC-ND 4.0，fork 后再分发仍受其约束。
+**维护状态公告（2026-12-19 更新）**：本项目为**不定时更新**。作者**仅持续更新最新与最旧的 Minecraft 版本线**（当前为 **26.4.1** 与 **1.21.11**），**以及作者认为有必要维护的版本**；其余版本不承诺后续更新。**每个版本是否仍有更新，请以 Releases 页面为准核对**。26.1.2 与 26.2 已封存，已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复。有意接手维护的开发者可随意 fork（代码 GPL-3.0；默认枪包资源 CC BY-NC-ND 4.0，再分发仍受约束）。
 
 本项目是 TaCZ 的**非官方 Fabric 移植**。请在「Files」按 MC 版本选文件：26.3、26.2、26.1.2 用 Java 25，1.21.11 用 Java 21；都需要对应版本的 Fabric API 与 Forge Config API Port。上图是 **26.3 的 `1.2.0+fabric.26.3.R1` 开发／试玩构建**，不是已发布的 1.1.8 R1-hotfix3，也不是另外三条线的功能承诺。
 
