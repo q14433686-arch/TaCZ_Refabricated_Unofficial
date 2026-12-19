@@ -109,13 +109,16 @@ third-party pack and mod combinations can still expose compatibility issues.**
 
 ## Maintenance status
 
-**This project is no longer actively maintained; updates are irregular.** Only the
-`1.21.11` and `26.3` branches still receive updates. The `26.1.2` and `26.2`
-branches are **archived** — existing files keep working and the issue tracker
-stays open, but no further updates are planned for them. If you want to take the
-port over, forking is explicitly welcome: the code is GPL-3.0, and the bundled
-default gun pack's assets are CC BY-NC-ND 4.0 (see `LICENSES.md` in the repository
-for what that means for redistribution).
+**Updates are irregular.** The author only continuously updates the newest and
+oldest Minecraft version lines (currently `26.4.1` and `1.21.11`) and any other
+versions the author deems necessary to maintain; no further updates are promised
+for the rest. Always check the Releases page to verify the current update status
+of each version. The `26.1.2` and `26.2` branches are **archived** — existing
+files keep working and the issue tracker stays open, but no further updates are
+planned for them. If you want to take the port over, forking is explicitly
+welcome: the code is GPL-3.0, and the bundled default gun pack's assets are
+CC BY-NC-ND 4.0 (see `LICENSES.md` in the repository for what that means for
+redistribution).
 
 ## Requirements
 
