@@ -42,7 +42,7 @@ class GunPackOverlayTest {
         var required = pack.getDependencies().get("minecraft");
         assertTrue(GunPackVersions.matches(required, version));
         assertFalse(GunPackVersions.matches(required, Version.parse("26.3")));
-        assertEquals("26.4", UniversalPackConverter.TARGET);
+        assertEquals("26.4.1", UniversalPackConverter.TARGET);
         assertFalse(GunPackVersions.matches(required, Version.parse("26.4-alpha.4")));
         assertNotNull(PackConversionRules.defaults());
     }

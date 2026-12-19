@@ -236,7 +236,7 @@ final class ScopeLensSmoke {
         // put the cow on BOTH lists to prove that the veto wins (not cached entity classification).
         try {
             var pack = Files.createTempDirectory(FabricLoader.getInstance().getGameDir().resolve("tacz"), "lens-smoke-");
-            Files.writeString(pack.resolve("gunpack.meta.json"), "{\"namespace\":\"lens_smoke\",\"dependencies\":{\"minecraft\":\"[26.4]\"}}");
+            Files.writeString(pack.resolve("gunpack.meta.json"), "{\"namespace\":\"lens_smoke\",\"dependencies\":{\"minecraft\":\"[26.4.1]\"}}");
             var tags = Files.createDirectories(pack.resolve("data/tacz/tags/entity_type/thermal_imaging"));
             for (String list : new String[]{"whitelist", "blacklist"}) Files.writeString(tags.resolve(list+".json"), "{\"values\":[\"minecraft:cow\"]}");
         } catch (IOException e) { throw new UncheckedIOException(e); }
