@@ -13,14 +13,20 @@ body:
         也可能是目录层级、资源路径、版本谓词或包本身不完整造成的。
         明确依赖 Arcana 的内容不受支持（Arcana 官方仅提供 1.20.1 Forge 文件）。
 
+        **维护状态公告（2026-12-19 更新）**：本项目为**不定时更新**。作者仅持续更新最新与最旧的 Minecraft 版本线（当前为 26.4.1 与 1.21.11），以及作者认为有必要维护的版本；其余版本不承诺后续更新。每个版本是否仍有更新，请以 Releases 页面为准核对；已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复。26.1.2 与 26.2 已封存。有意接手维护的开发者可随意 fork（代码 GPL-3.0；默认枪包资源 CC BY-NC-ND 4.0，再分发仍受约束）。
+        **Maintenance:** Updates are irregular. The author only continuously updates the newest and oldest Minecraft version lines (currently 26.4.1 and 1.21.11) and any other versions deemed necessary to maintain; no further updates are promised for the rest. Always check the Releases page for each version's update status. 26.1.2 and 26.2 are archived. Existing releases remain available and issues stay open, but fixes are not promised. Forks are welcome under the existing code and asset licenses.
+
   - type: dropdown
     id: mc_version
     attributes:
       label: Minecraft 版本
       options:
+        - "26.4.1"
+        - "26.4"
+        - "26.3"
+        - "1.21.11"
         - "26.2"
         - "26.1.2"
-        - "1.21.11"
     validations:
       required: true
 
