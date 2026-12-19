@@ -42,15 +42,23 @@ public class CombatData {
     }
 
     /**
-     * 取某个动作的第 {@code index} 段连招。
+     * 取某个动作的第 {@code index} 击（{@code index} = 该动作此前已执行的次数，会一直累加）。
      *
-     * @return 越界或未配置时返回 {@code null}（调用方据此判定「该动作不可用」）
+     * <p>按段数循环：第 n 击取 {@code list[n % size]}，与上游 {@code cd7a39c} 相同。单段配置（三把原作武器
+     * 全是）因此每一击都取同一段。
+     *
+     * <p><b>曾经的 bug（「只有动画没有伤害」）</b>：这里一度写成「越界返回 null」。计数从第二击起就是 1，
+     * 单段配置越界 -> 冷却与前摇取到 0、{@code performAttack} 拿到 null 直接返回 —— 两端都照常播动画、
+     * 服务端不结算任何伤害，且没有冷却间隔；切一次武器计数清零，第一击又正常，所以很难看出规律。
+     * 由 {@code LrTacticalSmoke.melee} 在真实客户端覆盖。
+     *
+     * @return 该动作未配置时返回 {@code null}（调用方据此判定「该动作不可用」）
      */
     @Nullable
     public MeleeAttackInfo getAttackInfo(MeleeAction action, int index) {
         List<MeleeAttackInfo> list = attackInfo.get(action);
-        if (list != null && index >= 0 && index < list.size()) {
-            return list.get(index);
+        if (list != null && !list.isEmpty()) {
+            return list.get(Math.floorMod(index, list.size()));
         }
         return null;
     }

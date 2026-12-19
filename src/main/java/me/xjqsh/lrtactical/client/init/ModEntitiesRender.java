@@ -118,6 +118,7 @@ public final class ModEntitiesRender {
         register(me.xjqsh.lrtactical.init.ModItems.THROWABLE);
         // 官方 0.4.3：消耗品也有自己的 Bedrock/Lua 渲染通道
         register(me.xjqsh.lrtactical.init.ModItems.CONSUMABLE);
+        register(me.xjqsh.lrtactical.init.ModItems.FLASH_SHIELD);
     }
 
     private static void register(net.minecraft.world.item.Item item) {

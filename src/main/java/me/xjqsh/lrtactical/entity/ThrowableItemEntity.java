@@ -184,9 +184,9 @@ public abstract class ThrowableItemEntity extends Projectile
                 if (speed > 0.1 && event != null) {
                     this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
                             event, SoundSource.AMBIENT, 2.0F, 1.0F);
-                    // 有意差异（非代码待办）：上游还会播放 GRENADE_BOUNCE；该音效
-                    // 属原作 All Rights Reserved 素材，本移植不能打包，故以被撞方块
-                    // 的脚步声提供反馈。内容包若提供自有音效，可另行扩展。
+                    // 与上游一致：方块脚步声 + 手雷弹跳声叠放。
+                    this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
+                            me.xjqsh.lrtactical.init.ModSounds.GRENADE_BOUNCE, SoundSource.AMBIENT, 2.0F, 1.0F);
                 }
                 state.onProjectileHit(this.level(), state, blockResult, this);
             }
@@ -383,9 +383,23 @@ public abstract class ThrowableItemEntity extends Projectile
      */
     public void onDeath(@Nullable HitResult hitResult) {
         this.discard();
-        // 有意差异（非代码待办）：上游经 SCustomSound 播放 display 中声明的
-        // death 音效。本移植未移植通用自定义音效包，且不分发原作 ARR 音源，
-        // 因此生命周期结束时只销毁实体。
+        if (!this.level().isClientSide()) {
+            playThrowableSound("death", 16.0F, 1.0F);
+        }
+    }
+
+    /**
+     * 让附近客户端播放该投掷物 display 里 {@code sounds.<key>} 声明的音效（上游 {@code playThrowableSound}）。
+     * 只能在服务端调用；display 没声明该键时客户端什么都不播。
+     */
+    public void playThrowableSound(String key, float volume, float pitch) {
+        ItemStack stack = this.getItem();
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.api.item.IThrowable throwable) {
+            me.xjqsh.lrtactical.network.ServerMessageCustomSound.sendNearby(this.level(), this.position(),
+                    new me.xjqsh.lrtactical.network.ServerMessageCustomSound(
+                            me.xjqsh.lrtactical.network.ServerMessageCustomSound.Kind.THROWABLE,
+                            throwable.getDisplayId(stack), key, this.position(), volume, pitch), null);
+        }
     }
 
     @Override

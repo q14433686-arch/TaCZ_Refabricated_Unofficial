@@ -69,6 +69,18 @@ public class ThrowableIndex<T extends ThrowableData, E extends ThrowableItemEnti
         return type;
     }
 
+    /** 上游 0.4.4 的 {@code "sort"}；解析后由 index manager 写入（网络同步走同一个 parse，客户端也有）。 */
+    private int sort = 0;
+
+    @Override
+    public int getSort() {
+        return sort;
+    }
+
+    public void setSort(int sort) {
+        this.sort = Math.clamp(sort, 0, 65536);
+    }
+
     @Override
     public String getDescriptionId() {
         return name;

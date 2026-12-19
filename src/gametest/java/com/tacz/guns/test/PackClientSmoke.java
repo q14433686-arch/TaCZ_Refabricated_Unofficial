@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import com.tacz.guns.client.input.GunInputHandler;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 
@@ -28,6 +29,7 @@ public class PackClientSmoke implements FabricClientGameTest {
         GunMod.LOGGER.info("PORT_SMOKE_CLIENT: creating world");
         var world = context.worldBuilder().create();
         var save = world.getWorldSave();
+        // 26.3 R2 同步的新增冒烟套件由 runTest 末尾统一调度（见 suitesAtEnd()）。
         try (world) {
             context.waitFor(client -> CommonNetworkCache.INSTANCE.getGunIndex(id) != null
                     && TimelessAPI.getClientGunIndex(id).isPresent());

@@ -12,7 +12,7 @@
 
 本分支把 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)
 的 Minecraft 1.21.1 Fabric 分支移植到 **Minecraft 26.4 Fabric**。直接上游的版本号为
-`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R1`**。
+`0.7.0-forge1.1.8-hotfix`；本分支当前源码版本为 **`1.2.0+fabric.26.4.R2`**（R2 = 26.3 R2 同步：HUD3 准星系统、LRTactical 全量对齐含 flash_shield 与原作资产包、PAL 人偶区分、冒烟套件扩充）。
 
 > **目标为 Minecraft 26.4 正式版，模组 R1 尚未发布。** 移入 `26.3` 分支 `1.2.0 R1-hotfix2` 的代码和默认包，包含上游 1.2.0-hotfix 的部分功能，不保证兼容所有 1.2.0 枪包。
 > [26.4 正式版 Java 25 构建及 GameTest](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/actions/runs/49060760882) 已通过（`6ec46ef`）。服务端验证默认包 229 个索引、202 个配方及工作台合成。客户端分别在 Mesa Vulkan 和 OpenGL 下进入单人世界，验证数据同步、模型和动画状态机、改装界面开关、背包同键及鼠标改绑。
@@ -54,7 +54,7 @@
 | Java | **25+** |
 | Fabric API | 需要安装；R1 构建使用 **0.169.3+26.4** |
 | Forge Config API Port | **26.4.2（Fabric）** |
-| 本 mod | **`1.2.0+fabric.26.4.R1`** |
+| 本 mod | **`1.2.0+fabric.26.4.R2`** |
 
 这里只提供 Fabric 构建，不能与 Forge / NeoForge 版 TaCZ 或 LRTactical 混装。
 
@@ -147,13 +147,38 @@ authored 对齐（实机验证待补）；其余内容不变。
 melee、consumable、detonator，以及 explode / sticky / smoke / stun / effect-cloud
 五类 throwable 的数据加载和基础运行路径。
 
+**原作内容（开发中，26.3 线）**：经 LRTactical 作者非正式许可
+（[原作 #28](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/issues/28)，仅限移植版、不得拿去卖），
+本分支开始附带原作的模型、贴图、动画、音效和内容数据：
+M67、RGN、烟雾弹、闪光弹、C4、燃烧瓶，三把近战武器，十种消耗品，闪光盾，以及 LR 锻造台的原作外观。
+背刺附魔、易燃效果（火焰伤害 ×2）、投掷物/近战的 display 音效与手雷弹跳声也已接上；
+近战武器的第三人称动画需要另装 [Player Animation Library](https://modrinth.com/mod/player-animation-library)
+（与 TaCZ 枪械第三人称动画用的是同一个可选依赖），没装时退回原版持握姿势。
+
+和原作一致的玩法细节：
+
+- 近战：左键轻击、右键重击，可连击；持近战武器时左右键不会挖方块、放方块或开门，
+  要和方块交互请按住 TaCZ 交互键（默认 K）；
+- 闪光盾：主手持着就会挡住正面伤害（含子弹）并消耗耐久，被斧子打中会暂时失效；
+  左键是推击（不会挖方块），按住右键约半秒放出闪光，致盲前方的生物；
+- 消耗品：右键一次开始使用，松开也会继续，再按一次右键取消；
+- 手雷爆炸时，附近玩家的画面会震动；闪光弹致盲并耳鸣；
+- 铁砧不能把两个不同的 LR 物品合在一起（例如拿棒球棍修匕首）；
+- LR 的创造栏分页也有枪包筛选侧栏；在工作台里选中 LR 物品时，同样显示所属包的信息和链接按钮。
+
+仍未实现：投掷物 JSON 的 `destroy_multiplier`（爆炸破坏力倍率）不生效，原版 `explode` 没有这个参数。
+
 同时必须说明：
 
-- 这是**部分代码与数据驱动框架**，不是原作的完整 Fabric 发行版；
-- `flash_shield` 没有移植；
-- 仓库没有打包原作的完整美术资源集，内容包仍需自带其获准分发的模型、贴图、动画和音效；
+- 这**不是正式授权**。原作美术由多位作者完成，任一作者提出异议，相关文件会在下一个版本移除；
+- 这些美术资源仍是 **All Rights Reserved**，不因放进本模组而变成 GPL，请勿单独提取或转发；
+- 原作资源已全部附带（清单里没有 `defer` 项）；个别玩法细节与原作的差异见 `docs/PORTING_NOTES.md`；
+- 已附带资源的物品是否在游戏内表现正常，以发布说明中的实测结论为准；
 - `provides` 只能满足 Fabric 的依赖 ID 检查，不等于任意 LRTactical 内容包都能直接运行；
 - 本移植产生的问题请反馈到本仓库，不要要求原作者为本端口提供支持。
+
+逐文件来源见 [`LRTACTICAL_ASSETS.tsv`](LRTACTICAL_ASSETS.tsv)，许可依据与移除流程见
+[`LICENSES/LRTactical-Assets.NOTICE.md`](LICENSES/LRTactical-Assets.NOTICE.md)。
 
 ---
 
@@ -331,7 +356,7 @@ gunpack.meta.json
 ### 版本约束
 
 枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.2.0`
-作为 SemVer 核心，`+fabric.26.4.R1` 是构建元数据，不参与 Fabric 的版本先后比较。
+作为 SemVer 核心，`+fabric.26.4.R2` 是构建元数据，不参与 Fabric 的版本先后比较。
 一个枪包最终是否通过检查，仍取决于它写下的完整谓词，不能笼统理解为“所有旧包都兼容”。
 
 ### 枪包 lang 文件写错时的表现（26.3）

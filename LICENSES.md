@@ -53,6 +53,23 @@ column identifies inherited 26.3 adaptations and the 26.4 metadata changes. Run
 [`scripts/verify_120_resources.py`](scripts/verify_120_resources.py) to verify the shipped files.
 These resources are not relicensed as GPL; this port is not a new distribution permission.
 
+### LRTactical art assets
+
+LesRaisins Tactical Equipements declares **Art Assets: All Rights Reserved**. This port bundles
+its models, textures, animations, sounds and content data under an **informal, non-commercial
+permission** from the LRTactical programmer (xjqsh) in
+[LesRaisins-Tactical-Equipements#28](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/issues/28).
+It is explicitly *not* a formal license, and any of the several LRTactical artists may object, in
+which case the affected files are removed in the next release. The assets stay All Rights Reserved
+by their authors (LesRaisins Studio); they are **not** relicensed as GPL by being in this jar, and
+must not be extracted or redistributed separately from this port.
+
+They live in their own resource root `src/lrtactical_assets/resources/`, pinned to upstream
+[`cd7a39c`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/tree/cd7a39ccd681f15c5953f1b76d108458fc983e7c)
+and tracked file by file in [`LRTACTICAL_ASSETS.tsv`](LRTACTICAL_ASSETS.tsv). The quoted permission,
+conditions and removal procedure are in
+[`LICENSES/LRTactical-Assets.NOTICE.md`](LICENSES/LRTactical-Assets.NOTICE.md).
+
 ## Third-party Content Packs
 
 Gun packs, resource packs, data packs, and addon content may have their own licenses.

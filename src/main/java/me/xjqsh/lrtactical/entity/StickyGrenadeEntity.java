@@ -217,10 +217,9 @@ public class StickyGrenadeEntity extends GrenadeEntity {
         SoundEvent event = state.getSounds(this.level()).stepSound()
                         .map(net.minecraft.core.Holder::value).orElse(null);
         Vec3 loc = blockResult.getLocation();
-        if (event != null) {
-            this.level().playSound(null, loc.x, loc.y, loc.z, event, SoundSource.AMBIENT, 2.0F, 1.0F);
-        }
-        // 上游此处还会播 ModSounds.GRENADE_BOUNCE（原作受限音效），本移植不打包。
+        this.level().playSound(null, loc.x, loc.y, loc.z, event, SoundSource.AMBIENT, 2.0F, 1.0F);
+        this.level().playSound(null, loc.x, loc.y, loc.z,
+                me.xjqsh.lrtactical.init.ModSounds.GRENADE_BOUNCE, SoundSource.AMBIENT, 2.0F, 1.0F);
 
         this.entityData.set(STICKED, true);
         this.setNoGravity(true);

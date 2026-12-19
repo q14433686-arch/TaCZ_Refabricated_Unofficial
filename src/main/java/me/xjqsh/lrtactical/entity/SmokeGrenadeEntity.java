@@ -26,8 +26,8 @@ import net.minecraft.world.level.Level;
  *       {@code (options, overrideLimiter, alwaysShow, x,y,z, xd,yd,zd)}（字节码确认）。
  *       上游只有一个 boolean，直接照抄会编译失败 ——
  *       基类 {@code ThrowableItemEntity#renderTailParticle} 已踩过同一处。</li>
- *   <li>上游在 {@code tickCount == 40} 时播 {@code ModSounds} 的释放音效，
- *       属原作受限素材，本移植不打包，已略去。</li>
+ *   <li>与上游一致：服务端在 {@code tickCount == 40} 时广播 display 的 {@code release} 音效，
+ *       寿命结束时由基类广播 {@code death}（烟雾弹的 display 把它配成 smoke.end）。</li>
  * </ul>
  */
 public class SmokeGrenadeEntity extends ThrowableItemEntity {
@@ -62,8 +62,14 @@ public class SmokeGrenadeEntity extends ThrowableItemEntity {
     @Override
     public void tick() {
         super.tick();
-        // 粒子是纯客户端表现，服务端不需要做任何事
-        if (!this.level().isClientSide() || this.tickCount < RELEASE_DELAY) {
+        if (!this.level().isClientSide()) {
+            if (this.tickCount == RELEASE_DELAY) {
+                playThrowableSound("release", 16.0F, 1.0F);
+            }
+            return;
+        }
+        // 粒子是纯客户端表现
+        if (this.tickCount < RELEASE_DELAY) {
             return;
         }
         double x = this.getX();

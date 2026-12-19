@@ -17,6 +17,9 @@ import net.minecraft.world.item.ItemStack;
 /** 26.2 extracted-HUD port of LRTactical's use/cook/melee progress feedback. */
 @Environment(EnvType.CLIENT)
 public final class UsingProgressOverlay {
+    public static final net.minecraft.resources.Identifier ARROW_TEXTURE =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "textures/gui/arrow.png");
+
     private UsingProgressOverlay() {
     }
 
@@ -61,12 +64,12 @@ public final class UsingProgressOverlay {
                         }
                     });
                     if (player.isCrouching()) {
-                        // The upstream arrow texture is ARR and is not distributed. Draw the same
-                        // four-pixel cue geometrically through the 26.2 GUI pipeline.
-                        graphics.fill(x + 12, y + 6, x + 20, y + 7, 0xB3FFFFFF);
-                        graphics.fill(x + 13, y + 7, x + 19, y + 8, 0xB3FFFFFF);
-                        graphics.fill(x + 14, y + 8, x + 18, y + 9, 0xB3FFFFFF);
-                        graphics.fill(x + 15, y + 9, x + 17, y + 10, 0xB3FFFFFF);
+                        // 下蹲 = 低抛提示（随 LR 美术一同导入，见 LRTACTICAL_ASSETS.tsv）。
+                        // 原图是 16x8；参数与上游 blit(tex, x, y, 0, 0, 8, 4, 8, 4) 相同：
+                        // UV 按声明的贴图尺寸 8x4 归一化，因此是把整张图缩到 8x4 画出。
+                        // 上游以 0.7 透明度绘制 -> 颜色 0xB3FFFFFF。
+                        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, ARROW_TEXTURE,
+                                x + 12, y + 6, 0, 0, 8, 4, 8, 4, 0xB3FFFFFF);
                     }
                 }
 

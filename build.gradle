@@ -232,7 +232,10 @@ dependencies {
     // implementation(include("maven.modrinth:modernkeybinding:1.20.X-1.2.0"))
 
     // Native Fabric build; no Loader dependency override needed.
-    implementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.fcap_version}"
+    // maven.tterrag.com 在部分网络下 TLS 握手失败；改用本地 jar
+    // （Modrinth 26.4.2 fabric + 其 jar-in-jar 的 nightconfig core/toml 3.9.0，内容等同 maven 坐标）
+    implementation files("libs/forgeconfigapiport-fabric-26.4.2.jar",
+            "libs/core-3.9.0.jar", "libs/toml-3.9.0.jar")
 
     // ModMenu — 26.3 (via Modrinth maven, 21.0.0 release)
     compileOnly "maven.modrinth:modmenu:${modmenu_version}"
@@ -318,6 +321,10 @@ tasks.withType(JavaCompile).configureEach {
 //       无编译期依赖，因此【不】排除。
 sourceSets {
     main {
+        // LRTactical art (All Rights Reserved, informal non-commercial permission, revocable per author).
+        // Kept in its own root so it can be taken out in one step: scripts/port_lrtactical_assets.py --remove,
+        // then delete this line. See LICENSES/LRTactical-Assets.NOTICE.md.
+        resources { srcDir 'src/lrtactical_assets/resources' }
         java {
             // AR(Accelerated Rendering)：仅排除硬依赖 argon4w 的 IMPL，保留 ARCompat/BeamRenderContext 门面（改为禁用态）
             exclude 'com/tacz/guns/compat/ar/ARCompatImpl.java'
