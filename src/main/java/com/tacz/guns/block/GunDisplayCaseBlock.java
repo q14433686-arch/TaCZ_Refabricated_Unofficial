@@ -165,7 +165,8 @@ public class GunDisplayCaseBlock extends BaseEntityBlock {
         boolean holdingGun = held.getItem() instanceof IGun;
         if (held.is(asItem())) return InteractionResult.PASS; // extend the wall instead of rotating its contents
         if (player.isShiftKeyDown()) {
-            if (player.getMainHandItem().getItem() instanceof IGun) {
+            // Lock only with an empty main hand; off-hand and item use keep vanilla behavior.
+            if (hand != InteractionHand.MAIN_HAND || !held.isEmpty()) {
                 return InteractionResult.PASS;
             }
             toggleLockFromInteraction(level, pos, state, player);

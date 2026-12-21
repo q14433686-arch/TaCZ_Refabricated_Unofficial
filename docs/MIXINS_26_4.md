@@ -141,7 +141,7 @@
 
 | 侧 | 注入类（源码） | 目标类 | 方法 / 访问器 |
 |---|---|---|---|
-| mixins | [common.LivingEntityFlashShieldMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java) | `net.minecraft.world.entity.LivingEntity` | [`applyItemBlocking → HEAD`](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java#L29) · Inject |
+| mixins | [common.LivingEntityFlashShieldMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java) | `net.minecraft.world.entity.LivingEntity` | [`applyItemBlocking → HEAD`](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java#L34) · Inject |
 | mixins | [common.PlayerAttackBackstabMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java) | `net.minecraft.world.entity.player.Player` | [`attack → INVOKE canCriticalAttack`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java#L31) · WrapOperation<br>[`attack → CONSTANT`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java#L41) · ModifyExpressionValue |
 | mixins | [common.LivingEntityFlammableMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlammableMixin.java) | `net.minecraft.world.entity.LivingEntity` | [`actuallyHurt → INVOKE recordDamage`](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlammableMixin.java#L20) · ModifyVariable |
 | mixins | [common.PlayerFlammableMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerFlammableMixin.java) | `net.minecraft.world.entity.player.Player` | [`actuallyHurt → INVOKE recordDamage`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerFlammableMixin.java#L17) · ModifyVariable |
