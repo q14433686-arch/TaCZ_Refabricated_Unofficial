@@ -7,7 +7,7 @@
 ## 0. 版本号（最容易错，先做）
 
 - [ ] `gradle.properties` 的 `mod_version` 已是目标版本
-      （形如 `1.2.0+fabric.26.4.R1`；规矩见该文件注释块——SemVer 核心
+      （形如 `1.2.0+fabric.26.4.R2-hotfix`；规矩见该文件注释块——SemVer 核心
       `1.2.0` 对应本线枪包基线，发布身份只放 build metadata，hotfix 序号不加分隔符）。
 - [ ] `fabric.mod.json` 的 `name` 括号里与 `description` 末尾的版本表述一致。
 - [ ] README 五处一致：顶部版本句 /「已使用 R? 版本号」提示行 / 支持环境表两行 /
@@ -38,7 +38,7 @@
 
 ## 3. GitHub Release
 
-- [ ] tag 与文件名含完整版本（`TACZ-Refabricated-26.4-1.2.0+fabric.26.4.R1.jar`）。
+- [ ] tag 与文件名含完整版本（`TACZ-Refabricated-26.4-1.2.0+fabric.26.4.R2-hotfix.jar`）。
 - [ ] **Release 正文首行必须是环境行**（MC + 加载器 + Java + Fabric API +
       Forge Config API Port 的版本要求）——`AGENTS.md` §4 的硬规定。
 - [ ] 正文的修复/特性声明全部有实测或 commit 依据，无「顺嘴写上」的项。
