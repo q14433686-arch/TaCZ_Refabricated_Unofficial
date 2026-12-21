@@ -2,7 +2,7 @@
 
 [维护大纲](CALLS_26_4.md) · [反编译与字节码核查](DEBUG_26_4.md)
 
-按 [fabric.mod.json](../src/main/resources/fabric.mod.json) 声明顺序：7 份配置、87 条类注册。
+按 [fabric.mod.json](../src/main/resources/fabric.mod.json) 声明顺序：7 份配置、94 条类注册。
 `mixins` 为公共侧。右栏链接直达注解行，箭头后为 `@At` 与简写目标。只提取字面量；重载描述符、`require`、`ordinal` 和插件条件请看源码。注册不代表运行时命中。
 资源目录中未列入上述清单的配置：`tacz.compat.acceleratedrendering.mixins.json`。
 
@@ -141,5 +141,12 @@
 
 | 侧 | 注入类（源码） | 目标类 | 方法 / 访问器 |
 |---|---|---|---|
+| mixins | [common.LivingEntityFlashShieldMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java) | `net.minecraft.world.entity.LivingEntity` | [`applyItemBlocking → HEAD`](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java#L34) · Inject |
+| mixins | [common.PlayerAttackBackstabMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java) | `net.minecraft.world.entity.player.Player` | [`attack → INVOKE canCriticalAttack`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java#L31) · WrapOperation<br>[`attack → CONSTANT`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerAttackBackstabMixin.java#L41) · ModifyExpressionValue |
+| mixins | [common.LivingEntityFlammableMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlammableMixin.java) | `net.minecraft.world.entity.LivingEntity` | [`actuallyHurt → INVOKE recordDamage`](../src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlammableMixin.java#L20) · ModifyVariable |
+| mixins | [common.PlayerFlammableMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerFlammableMixin.java) | `net.minecraft.world.entity.player.Player` | [`actuallyHurt → INVOKE recordDamage`](../src/main/java/me/xjqsh/lrtactical/mixin/common/PlayerFlammableMixin.java#L17) · ModifyVariable |
+| mixins | [common.AnvilMenuMixin](../src/main/java/me/xjqsh/lrtactical/mixin/common/AnvilMenuMixin.java) | `net.minecraft.world.inventory.AnvilMenu` | [`createResult → HEAD`](../src/main/java/me/xjqsh/lrtactical/mixin/common/AnvilMenuMixin.java#L45) · Inject |
 | client | [client.GuiGraphicsExtractorMixin](../src/main/java/me/xjqsh/lrtactical/mixin/client/GuiGraphicsExtractorMixin.java) | `net.minecraft.client.gui.GuiGraphicsExtractor` | [`itemCooldown → TAIL`](../src/main/java/me/xjqsh/lrtactical/mixin/client/GuiGraphicsExtractorMixin.java#L18) · Inject |
 | client | [client.SoundInstanceVolumeMixin](../src/main/java/me/xjqsh/lrtactical/mixin/client/SoundInstanceVolumeMixin.java) | `net.minecraft.client.resources.sounds.AbstractSoundInstance` | [`getVolume → RETURN`](../src/main/java/me/xjqsh/lrtactical/mixin/client/SoundInstanceVolumeMixin.java#L67) · ModifyReturnValue |
+| client | [client.AvatarRendererArmPoseMixin](../src/main/java/me/xjqsh/lrtactical/mixin/client/AvatarRendererArmPoseMixin.java) | `net.minecraft.client.renderer.entity.player.AvatarRenderer` | [`getArmPose → HEAD`](../src/main/java/me/xjqsh/lrtactical/mixin/client/AvatarRendererArmPoseMixin.java#L23) · Inject |
+| client | [client.MinecraftToggleUseMixin](../src/main/java/me/xjqsh/lrtactical/mixin/client/MinecraftToggleUseMixin.java) | `net.minecraft.client.Minecraft` | [`handleKeybinds → INVOKE releaseUsingItem`](../src/main/java/me/xjqsh/lrtactical/mixin/client/MinecraftToggleUseMixin.java#L20) · WrapWithCondition |

@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Optional;
+
 /**
  * 闪光盾的被动格挡。
  *
@@ -26,9 +28,12 @@ public abstract class LivingEntityFlashShieldMixin {
     protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source,
                                            float damage, boolean fullyBlocked);
 
+    // 26.4 将 applyItemBlocking 的返回类型从 float 改为 Optional<Float>。
+    // Mixin 泛型会擦除，仅把 CallbackInfoReturnable 写成 Float 会通过编译，
+    // 但取消注入时仍会把 Float 返回给目标方法，导致运行时 ClassCastException。
     @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
     private void lrtactical$flashShieldBlock(ServerLevel level, DamageSource source, float damage,
-                                             CallbackInfoReturnable<Float> cir) {
+                                             CallbackInfoReturnable<Optional<Float>> cir) {
         Float blocked = FlashShieldItem.tryBlock((LivingEntity) (Object) this, source, damage);
         if (blocked != null) {
             // 与原版 applyItemBlocking 末尾相同：近战格挡后交给 blockUsingItem（未完全挡下时弹开持盾者）。
@@ -38,7 +43,8 @@ public abstract class LivingEntityFlashShieldMixin {
                     && source.getDirectEntity() instanceof LivingEntity attacker) {
                 this.blockUsingItem(level, attacker, source, damage, blocked >= damage);
             }
-            cir.setReturnValue(blocked);
+            // Optional presence 表示这次由闪光盾格挡，值是实际挡下的伤害。
+            cir.setReturnValue(Optional.of(blocked));
         }
     }
 }
