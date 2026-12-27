@@ -52,7 +52,7 @@ def graph_and_provenance(bundle, overrides, rows):
         if actual != expected:
             raise ValueError('Unreviewed resource graph change: ' + '\n'.join(sorted(actual ^ expected)[:15]))
         counts = Counter(p.parent.name for p in (pack/'data/tacz/index').rglob('*.json'))
-        if counts != {'guns': 70, 'ammo': 25, 'attachments': 126, 'slot_adapters': 5, 'blocks': 3}:
+        if counts != {'guns': 70, 'ammo': 25, 'attachments': 128, 'slot_adapters': 6, 'blocks': 3}:
             raise ValueError(f'Wrong index counts: {counts}')
         for item in (pack/'data/tacz/advancement').glob('*.json'):
             parent = read(item).get('parent')

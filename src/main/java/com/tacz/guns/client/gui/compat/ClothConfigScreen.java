@@ -38,7 +38,8 @@ public class ClothConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        this.renderBackground(gui, pMouseX, pMouseY, pPartialTick);
+        // Vanilla Screen#render draws the (blurred) background once per frame; do not call
+        // renderBackground manually before super.render ("Can only blur once per frame").
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;
