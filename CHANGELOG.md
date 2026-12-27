@@ -6,7 +6,7 @@
 
 ### 本次更新
 
-- 修复 `me.xjqsh.lrtactical.api.item.IMeleeWeapon` 缺少五参 `performAttack(ServerPlayer, ItemStack, MeleeAction, Vec3, Vec3)` 兼容重载的问题，恢复与 TaCZTweaks 2.14.2 近战兼容 Mixin 的启动兼容性。
+- 修复与 TaCZTweaks 2.14.2 的启动兼容性：`IMeleeWeapon` 恢复上游唯一的五参 `performAttack(ServerPlayer, ItemStack, MeleeAction, Vec3, Vec3)` 签名，连招六参逻辑改为内部 `performAttackWithCombo(...)` 并通过线程上下文传入 combo，避免 TaCZTweaks 的 `@Inject(method = "performAttack")` 同时匹配到六参重载而触发 Mixin 描述符错误。
 
 - 对齐 Neo 1.2.0 R1-hotfix 修复：
   - Lua 脚本沙箱安全加固：禁止脚本通过 `require` 等入口任意加载 Java 类，屏蔽 `load` / `loadfile` / `dofile` / `package`，单个脚本异常不再拖垮整体加载；补充 `ScriptManagerTest` 并更新 `ClientActionTasksTest`。
