@@ -26,7 +26,7 @@ run=build/run/clientGameTest
 log=$run/logs/latest.log
 grep -F 'Using graphics backend' "$log" | sed 's/^/::notice::/'
 grep -F "Using graphics backend $backend" "$log"
-grep -F 'PORT_CATALOG: client loaded 229 indexes' "$log"
+grep -F 'PORT_CATALOG: client loaded 232 indexes' "$log"
 grep -F 'PORT_SMOKE_CLIENT: refit input contexts passed' "$log"
 grep -F 'PORT_SMOKE_CLIENT: world closed and reopened with fresh mask' "$log" | sed 's/^/::notice::/'
 test -s "$run/screenshots/0000_tacz_held_default_gun.png"

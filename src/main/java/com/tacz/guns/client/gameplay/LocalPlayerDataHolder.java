@@ -74,6 +74,12 @@ public class LocalPlayerDataHolder {
     final ClientActionTasks shots = new ClientActionTasks();
     final ClientActionTasks draws = new ClientActionTasks();
     public boolean hasPendingShoot() { return shots.pending(); }
+    public void pollPendingShot() {
+        // 点射后续几发的动画仍由定时器触发。
+        if (!isShootRecorded) {
+            shots.pollSingleShot();
+        }
+    }
     public void cancelPendingActions() {
         hudShotEnvelope.clear();
         cachedAmmoGun = null;
