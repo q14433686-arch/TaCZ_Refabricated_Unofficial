@@ -59,7 +59,7 @@
   "accessWidener": "tacz.accesswidener",
   "depends": {
     "fabricloader": ">=0.19.5",
-    "fabric-api": "*",
+    "fabric-api": ">=0.160.7",
     "minecraft": "26.3",
     "java": ">=25",
     "forgeconfigapiport": ">=26.3.0"
