@@ -115,15 +115,7 @@ public class ThrowableEntityRenderer
         poseStack.pushPose();
 
         if (state.entityTransform != null) {
-            // 官方 0.4.3：飞行朝向之后套 display 的 entity_transform（默认 Z90 + 偏移）。
-            //
-            // 【如实标注】这一支与姊妹仓 TaCZ_Renovated 26.2 的 0.4.3 跟进逐字一致，
-            // 包括两处不对称：偏航用 Axis.YP（占位姿态那支是 YN），且不预先抬 0.15
-            // （抬起量交给 entity_transform 的 translation）。原因是内容包路径下
-            // 模型经 ThrowableItemRendererWrapper 做了 Z180 翻转，基岩模型的朝向与
-            // 原版图标相反。姊妹仓的提交信息把整批 0.4.3 改动标为「未实机验证」，
-            // 本仓同样没有实机条件，故原样同步而不擅自改符号 —— 若日后实机发现
-            // 飞行朝向反了，改的应当是这里的 YP/YN，两仓要一起改。
+            // 官方 0.4.3：飞行朝向之后套 display 的 entity_transform（默认 Z90 + 偏移）
             poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot));
             poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot));
             state.entityTransform.apply(poseStack);

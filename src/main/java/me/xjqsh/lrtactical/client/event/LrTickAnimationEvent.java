@@ -77,10 +77,16 @@ public final class LrTickAnimationEvent {
         }
         ItemStack mainHandItem = player.getMainHandItem();
         var renderer = BuiltinItemRendererRegistry.INSTANCE.get(mainHandItem.getItem());
-        if (!(renderer instanceof MeleeItemRenderer geoRenderer)) {
+        // 近战与闪光盾的脚本都有移动轨道（idle/walk/run），需要外部广播移动输入；
+        // 投掷物/消耗品不要（理由见上方方法注释）。
+        com.tacz.guns.api.client.animation.statemachine.LuaAnimationStateMachine<?> stateMachine;
+        if (renderer instanceof MeleeItemRenderer geoRenderer) {
+            stateMachine = geoRenderer.getStateMachine(mainHandItem);
+        } else if (renderer instanceof me.xjqsh.lrtactical.client.renderer.item.FlashShieldItemRenderer shieldRenderer) {
+            stateMachine = shieldRenderer.getStateMachine(mainHandItem);
+        } else {
             return;
         }
-        var stateMachine = geoRenderer.getStateMachine(mainHandItem);
         if (stateMachine == null) {
             // 没装内容包 → 没有 display → 没有状态机。属正常情况，不是错误。
             return;
@@ -146,6 +152,7 @@ public final class LrTickAnimationEvent {
         var renderer = BuiltinItemRendererRegistry.INSTANCE.get(stack.getItem());
         return renderer instanceof MeleeItemRenderer
                 || renderer instanceof ThrowableItemRendererWrapper
-                || renderer instanceof ConsumableItemRenderer;
+                || renderer instanceof ConsumableItemRenderer
+                || renderer instanceof me.xjqsh.lrtactical.client.renderer.item.FlashShieldItemRenderer;
     }
 }

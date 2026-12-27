@@ -219,7 +219,7 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
         //
         // 官方 0.4.3：夹到 0 就是「立刻炸」，不是「永不炸」。
         // 实体侧的超时判定是 life >= 0 && tickCount >= life（见 ThrowableItemEntity#tick），
-        // 只有 life_time = -1 的遥控物（本仓 data/lrtactical/index/throwable/test_c4.json）
+        // 只有 life_time = -1 的遥控物（内置的 index/throwable/c4.json）
         // 才会跳过超时引爆。两处必须一起改：只改本行会让满预燃的手雷落地后永不自爆。
         if (index.getData().isCookable()) {
             int cooked = ticksUsingItem - index.getData().getPrepareTime();
@@ -253,6 +253,7 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             if (stack.isEmpty()) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, detonator);
             } else if (!player.getInventory().add(detonator)) {
+                // 26.2: 保留旧的两参 drop(ItemStack, boolean)；26.3 才改成必填 Prediction。
                 player.drop(detonator, false);
             }
         }

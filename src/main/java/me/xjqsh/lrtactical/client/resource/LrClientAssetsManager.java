@@ -122,6 +122,8 @@ public enum LrClientAssetsManager {
     private MeleeDisplayManager meleeDisplay;
     @Nullable
     private ConsumableDisplayManager consumableDisplay;
+    @Nullable
+    private me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager shieldDisplay;
 
     /**
      * 建立并注册两个 display listener。
@@ -140,10 +142,12 @@ public enum LrClientAssetsManager {
             throwableDisplay = new ThrowableDisplayManager(GSON);
             meleeDisplay = new MeleeDisplayManager(GSON);
             consumableDisplay = new ConsumableDisplayManager(GSON);
+            shieldDisplay = new me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager(GSON);
         }
         register.accept(throwableDisplay);
         register.accept(meleeDisplay);
         register.accept(consumableDisplay);
+        register.accept(shieldDisplay);
     }
 
     @Nullable
@@ -168,6 +172,12 @@ public enum LrClientAssetsManager {
             return exact;
         }
         return findUniqueMeleeDisplayByPath(id);
+    }
+
+    /** 盾牌 display（{@code display/shield}）。只做精确匹配：上游只认 {@code lrtactical:flash_shield}。 */
+    @Nullable
+    public me.xjqsh.lrtactical.client.resource.display.ShieldDisplayInstance getShieldDisplay(Identifier id) {
+        return shieldDisplay == null ? null : shieldDisplay.getData(id);
     }
 
     @Nullable

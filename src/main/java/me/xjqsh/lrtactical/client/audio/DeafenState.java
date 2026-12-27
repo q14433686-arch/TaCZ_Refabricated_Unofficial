@@ -23,6 +23,19 @@ public final class DeafenState {
     /** 只在第一次播放失败时告警，之后闭嘴（否则会每个 tick 刷一行）。 */
     private static boolean playFailureWarned;
 
+    /**
+     * 上游 {@code SoundHandler} 的豁免表：造成耳鸣的那一声爆炸本身不被压低
+     * （效果与爆炸声几乎同一 tick 到达，不豁免的话闪光弹会变成「无声的闪」）。
+     */
+    private static final java.util.Set<net.minecraft.resources.Identifier> EXEMPT = java.util.Set.of(
+            net.minecraft.resources.Identifier.withDefaultNamespace("entity.generic.explode"),
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "entity.grenade.flash.explode"));
+
+    public static boolean isExempt(net.minecraft.resources.Identifier soundId) {
+        return EXEMPT.contains(soundId);
+    }
+
     public static float getVolumeFactor(SoundSource source) {
         if (source == SoundSource.MASTER || source == SoundSource.MUSIC || source == SoundSource.UI) {
             return 1.0f;
@@ -47,7 +60,7 @@ public final class DeafenState {
             return;
         }
         if (ringing == null || !mc.getSoundManager().isActive(ringing)) {
-            ringing = new StunRingingSound();
+            ringing = StunRingingSound.create();
             // 26.2 的 SoundManager#play 有返回值，而它的失败路径里有几条【几乎不留痕】的
             // 分支：音量算出 0 时只在 DEBUG 级别打一行；找不到音效定义时那条 WARN 带 Marker，
             // 某些日志配置下也看不到。耳鸣声听不见时默认日志里可能什么都没有 ——
@@ -64,7 +77,7 @@ public final class DeafenState {
                                 + "Map<String,SoundEventRegistration> 整体反序列化，"
                                 + "一个坏键会让整个文件作废）；② sounds/stun_ringing.ogg 是否存在；"
                                 + "③ '{}' 音量滑条是否为 0。可跑 scripts/verify_lr_assets.py 自查。",
-                        result, StunRingingSound.RINGING_ID,
+                        result, ringing.getIdentifier(),
                         net.minecraft.sounds.SoundSource.PLAYERS.getName());
             }
         }

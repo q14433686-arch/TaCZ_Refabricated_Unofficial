@@ -70,6 +70,14 @@ public class SecondOrderDynamics {
         return sample;
     }
 
+    /** Resets integrator state and published sample to the given value without spawning new workers. */
+    public void reset(float value) {
+        float initial = Float.isFinite(value) ? value : 0f;
+        py = px = initial;
+        pyd = 0f;
+        target = sample = initial;
+    }
+
     public void stop() {
         this.stop = true;
     }

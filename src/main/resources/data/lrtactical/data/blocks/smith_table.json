@@ -1,13 +1,16 @@
 {
+  "_comment": "Upstream 0.4.4 layout (icons via data components, misc tab for the flash shield). The filter stays lrtactical:default instead of upstream tacz:default: that filter lives in the removable default gun pack, and a missing filter makes the whole table index fail to load.",
   "filter": "lrtactical:default",
   "tabs": [
     {
       "id": "lrtactical:melee",
       "name": "lrtactical.type.melee.name",
       "icon": {
-        "item": "lrtactical:melee",
-        "nbt": {
-          "MeleeWeaponId": "lrtactical:test_knife"
+        "id": "lrtactical:melee",
+        "components": {
+          "minecraft:custom_data": {
+            "MeleeWeaponId": "lrtactical:karambit"
+          }
         }
       }
     },
@@ -15,9 +18,11 @@
       "id": "lrtactical:throwable",
       "name": "lrtactical.type.throwable.name",
       "icon": {
-        "item": "lrtactical:throwable",
-        "nbt": {
-          "ThrowableId": "lrtactical:test_flashbang"
+        "id": "lrtactical:throwable",
+        "components": {
+          "minecraft:custom_data": {
+            "ThrowableId": "lrtactical:flash_grenade"
+          }
         }
       }
     },
@@ -25,10 +30,19 @@
       "id": "lrtactical:consumable",
       "name": "lrtactical.type.consumable.name",
       "icon": {
-        "item": "lrtactical:consumable",
-        "nbt": {
-          "ConsumableId": "lrtactical:test_medkit"
+        "id": "lrtactical:consumable",
+        "components": {
+          "minecraft:custom_data": {
+            "ConsumableId": "lrtactical:blood_pack"
+          }
         }
+      }
+    },
+    {
+      "id": "lrtactical:misc",
+      "name": "lrtactical.type.misc.name",
+      "icon": {
+        "id": "lrtactical:flash_shield"
       }
     }
   ]

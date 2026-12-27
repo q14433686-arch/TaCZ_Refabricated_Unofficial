@@ -40,12 +40,7 @@ import java.util.List;
  *   <li>{@code ResourceLocation} → {@link Identifier}；</li>
  *   <li><b>{@code Registry#getHolder(Identifier)} 已改名为 {@code get(Identifier)}</b>，
  *       返回 {@code Optional<Holder.Reference<T>>}（字节码确认）。</li>
- *   <li>{@code particles} 字段<b>不参与 JSON 反序列化</b> —— 与基类
- *       {@code EntityData#tailParticles} 的处理一致：Gson 没有
- *       {@code ParticleOptions} 的适配器，写在 JSON 里会解析失败；
- *       上游同样没有注册该适配器，实际行为就是「永远取默认值」。
- *       此处保持一致，标为 {@code transient} 让这个事实<b>在代码里显式可见</b>，
- *       而不是留一个看起来能配、实则静默失效的字段。</li>
+ *   <li>{@code particles} 由 {@code ParticleOptionsDeserializer} 解析（上游同样注册了该适配器）。</li>
  * </ul>
  */
 public class EffectCloudThrowableData extends ThrowableData {
@@ -99,8 +94,8 @@ public class EffectCloudThrowableData extends ThrowableData {
         /**
          * 云的粒子外观。
          *
-         * <p>见类注释：{@code transient} 是<b>有意为之</b> —— 无 Gson 适配器，
-         * 配了也不会生效，故不让它出现在可配置字段里。
+         * <p>由 {@code ParticleOptionsDeserializer} 按 {@code /particle} 语法解析（如燃烧瓶的
+         * {@code "minecraft:flame"}）；未配置时用下面的默认值。
          *
          * <p><b>26.2 变更</b>：{@code ParticleTypes.EFFECT} 在 26.2 的类型是
          * {@code ParticleType<SpellParticleOption>}（字节码确认），
@@ -109,7 +104,8 @@ public class EffectCloudThrowableData extends ThrowableData {
          * 必须用 {@code SpellParticleOption.create(type, color, alpha)} 构造实例。
          * 取白色不透明，与原版药水云的默认观感一致。
          */
-        private final transient ParticleOptions particles =
+        @SerializedName("particles")
+        private ParticleOptions particles =
                 SpellParticleOption.create(ParticleTypes.EFFECT, 0xFFFFFF, 1.0F);
 
         @SerializedName("ignite")
@@ -145,6 +141,7 @@ public class EffectCloudThrowableData extends ThrowableData {
             return duration;
         }
 
+        @org.jetbrains.annotations.Nullable
         public ParticleOptions getParticles() {
             return particles;
         }

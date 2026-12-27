@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * <h2>为什么它不会误伤正常的预燃</h2>
  * <ul>
  *   <li>只处理 {@code cookable=true} 的投掷物。默认数据里只有
- *       {@code test_grenade}(prepare 4 / life 60) 与 {@code test_flashbang}(4/40) 属于此类；
+ *       {@code m67}(prepare 16 / life 75) 属于此类（cookable 默认 false）；
  *       <b>非预燃</b>投掷物可以合法地一直按着不松（等着投），一律不碰。</li>
  *   <li>{@code life_time <= 0}（如遥控 C4 的 -1）直接跳过 —— 那种配置下
  *       「prepare + life」没有意义。</li>

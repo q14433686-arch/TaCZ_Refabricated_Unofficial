@@ -66,7 +66,8 @@ public class SoundInstanceVolumeMixin {
      */
     @ModifyReturnValue(method = "getVolume()F", at = @At("RETURN"))
     private float lrtactical$applyDeafen(float original) {
-        if ((Object) this instanceof StunRingingSound) {
+        if ((Object) this instanceof StunRingingSound
+                || DeafenState.isExempt(((SoundInstance) (Object) this).getIdentifier())) {
             return original;
         }
         return original * DeafenState.getVolumeFactor(((SoundInstance) (Object) this).getSource());

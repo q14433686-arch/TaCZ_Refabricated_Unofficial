@@ -1,5 +1,6 @@
 package me.xjqsh.lrtactical.init;
 
+import me.xjqsh.lrtactical.effect.BurnedEffect;
 import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.effect.HarmfulEffect;
 import net.minecraft.core.Holder;
@@ -9,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 
 /**
- * 状态效果注册 —— 闪光弹的致盲与耳鸣。
+ * 状态效果注册 —— 闪光弹的致盲与耳鸣、燃烧瓶的易燃。
  *
  * <h2>与 NeoForge 版的差异</h2>
  * 上游用 {@code DeferredRegister} + {@code DeferredHolder}；
@@ -30,6 +31,9 @@ public final class ModEffects {
 
     /** 耳鸣/失聪：压低所有音效音量。实际表现见 {@code DeafenSoundHandler}。 */
     public static final Holder<MobEffect> DEAFENED = register("deafened", new HarmfulEffect(0xFFFFFF));
+
+    /** 易燃：续火并放大火焰伤害。见 {@link BurnedEffect}。 */
+    public static final Holder<MobEffect> FLAMMABLE = register("flammable", new BurnedEffect(0xaa4727));
 
     private ModEffects() {
     }

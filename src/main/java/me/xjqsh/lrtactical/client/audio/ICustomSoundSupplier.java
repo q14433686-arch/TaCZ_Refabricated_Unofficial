@@ -15,6 +15,12 @@ import java.util.Map;
  * <p>26.2 变更：{@code ResourceLocation} → {@link Identifier}，其余不变。
  */
 public interface ICustomSoundSupplier {
+    /**
+     * 上游 0.4.4：只发给攻击者本人的「命中反馈」音效键 = 普通键 + 本后缀；
+     * 内容包没单独配置反馈音时回退到普通键（见 {@link #getSound}）。
+     */
+    String FEEDBACK_SUFFIX = "_feedback";
+
     Map<String, Identifier> getSounds();
 
     /**
@@ -22,6 +28,10 @@ public interface ICustomSoundSupplier {
      */
     @Nullable
     default Identifier getSound(String key) {
-        return getSounds().get(key);
+        Identifier sound = getSounds().get(key);
+        if (sound == null && key.endsWith(FEEDBACK_SUFFIX)) {
+            sound = getSounds().get(key.substring(0, key.length() - FEEDBACK_SUFFIX.length()));
+        }
+        return sound;
     }
 }

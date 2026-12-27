@@ -29,16 +29,17 @@ import javax.annotation.Nullable;
  * </pre>
  *
  * <h2>为什么需要它（这是本次移植的核心设计取舍）</h2>
- * 本移植<b>刻意不打包任何美术资源</b>（上游为 {@code Art Assets: All Rights Reserved}），
- * 所以必须同时满足两种互斥的场景：
+ * 本移植现已随附上游 LRTactical 的官方美术（经作者非正式许可，见 {@code NOTICE}），
+ * 但这些资源与 Java 代码分开存放、可被单独移除；第三方内容包也可能只覆盖部分物品。
+ * 因此仍须同时满足两种场景：
  * <ul>
- *   <li><b>没装内容包</b>（绝大多数用户的默认状态）：应当沿用现在的原版物品模型，
- *       与移植当前的行为完全一致，<b>不能有任何退化</b>；</li>
- *   <li><b>装了内容包</b>：内容包自带的 geo/animation 要真正生效。</li>
+ *   <li><b>没有对应 display</b>（美术被移除，或某个内容包物品没带 display）：沿用原版占位模型，
+ *       <b>不能</b>出现隐形或紫黑块；</li>
+ *   <li><b>有 display</b>：geo/animation 要真正生效。</li>
  * </ul>
  *
  * <p>若不做这个分流，而是像 TACZ 那样把物品 JSON 直接写死成动态模型类型，
- * 那么没装内容包时 {@code getModel()} 返回 {@code null}，
+ * 那么缺 display 时 {@code getModel()} 返回 {@code null}，
  * 渲染器要么什么都不画（物品<b>隐形</b>）、要么画 missing texture（<b>紫黑块</b>）——
  * 两者都是明显的功能退化。TACZ 自己不存在这个问题，是因为它<b>内置了默认枪包</b>。
  *
@@ -78,7 +79,10 @@ public record HasCustomDisplayProperty() implements ConditionalItemModelProperty
         // 消耗品这一路是官方 0.4.3 补的（见 ConsumableDisplayInstance 类注释）。
         return LrTacticalAPI.getMeleeDisplay(stack).isPresent()
                 || LrTacticalAPI.getThrowableDisplay(stack).isPresent()
-                || LrTacticalAPI.getConsumableDisplay(stack).isPresent();
+                || LrTacticalAPI.getConsumableDisplay(stack).isPresent()
+                || (stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem
+                    && me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.INSTANCE
+                        .getShieldDisplay(me.xjqsh.lrtactical.item.FlashShieldItem.ID) != null);
     }
 
     @Override

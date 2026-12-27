@@ -1,0 +1,41 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "c:leathers"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "item": "minecraft:paper"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:string"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:feather"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "group": "lrtactical:consumable",
+    "item": {
+      "id": "lrtactical:consumable",
+      "components": {
+        "minecraft:custom_data": {
+          "ConsumableId": "lrtactical:cms"
+        }
+      }
+    }
+  }
+}

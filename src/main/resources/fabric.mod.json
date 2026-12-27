@@ -6,7 +6,7 @@
     "taczmeshloader"
   ],
   "version": "${version}",
-  "name": "[UNOFFICIAL] TaCZ Refabricated (26.2 R1)",
+  "name": "[UNOFFICIAL] TaCZ Refabricated (26.2 R2)",
   "description": "Unofficial Fabric port of Timeless & Classics Guns: Zero for Minecraft ${minecraft_version}. Includes the TaCZ 1.2.0 feature and default-pack backport, with 26.2-specific gun-pack conversion, optics and thermal rendering. Compatibility with third-party packs depends on their data, scripts and version constraints. Not affiliated with or endorsed by the TACZ Dev Team. Build: ${version}.",
   "authors": [
     "Sh1roCu"

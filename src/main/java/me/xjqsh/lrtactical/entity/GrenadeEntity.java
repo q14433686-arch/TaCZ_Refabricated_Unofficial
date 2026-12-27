@@ -39,9 +39,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p><b>由此丢失的能力</b>（如实记录，不假装等价）：
  * 上游的 {@code screenShakeTime} / {@code screenShakeAmplitude}（爆炸屏幕震动）
- * 依赖尚未移植的专用包 {@code SShakeScreenMessage}（索引/C2S 通用网络层已经存在），
- * 故这两个字段<b>保留但暂不生效</b>；{@code destroyMultiplier}（破坏力倍率）
- * 同理，原版 {@code explode} 不支持该参数。
+ * 由 {@code ServerMessageScreenShake}（对应上游 {@code SShakeScreenMessage}）在 {@link #onDeath} 里发出，
+ * 已经生效；{@code destroyMultiplier}（破坏力倍率）仍然丢失 —— 原版 {@code explode} 不支持该参数。
  *
  * <b>2. {@code Entity#hurt} 在 26.2 返回 {@code void}，无法照上游那样覆写</b><br>
  * 字节码：{@code hurt(DamageSource,float)V}，而上游覆写的是返回 {@code boolean} 的版本。
@@ -112,6 +111,15 @@ public class GrenadeEntity extends ThrowableItemEntity {
                     this.getOwner(), this,
                     (float) this.damage, this.radius,
                     this.destroyBlocks, pos);
+            // 屏幕震动：与上游 CustomExplosion#explode 相同，发给爆点 半径×2 范围内的玩家
+            double shakeRadius = this.radius * 2.0;
+            if (shakeRadius > 0 && this.screenShakeTime > 0 && this.screenShakeAmplitude > 0) {
+                var shake = new me.xjqsh.lrtactical.network.ServerMessageScreenShake(
+                        this.screenShakeTime, shakeRadius, this.screenShakeAmplitude, pos);
+                for (var player : net.fabricmc.fabric.api.networking.v1.PlayerLookup.around(serverLevel, pos, shakeRadius)) {
+                    net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, shake);
+                }
+            }
 
             // 26.2: ParticleTypes.FLASH 不再是 SimpleParticleType，而是
             // ParticleType<ColorParticleOption>（字节码泛型签名确认），
