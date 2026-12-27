@@ -167,7 +167,7 @@ for frame in tacz_{rack,case,corner,vanilla_quad,mesh}_{empty,ghost,placed} tacz
         tacz_lens_pip_1x tacz_lens_{classic,pip}_{bare,optical,hot,wall,restored,tagged}; do
     test -s "$(find "$run/screenshots" -name "*${frame}.png" -print -quit)"
 done
-grep -Fq 'PORT_CATALOG: client loaded 229 indexes' "$run/logs/latest.log"
+grep -Fq 'PORT_CATALOG: client loaded 232 indexes' "$run/logs/latest.log"
 grep -Fq 'PORT_ACTION: tracking client observed settled fire/reload once' "$run/logs/latest.log"
 grep -Fq 'PORT_CREATIVE: open search refreshed' "$run/logs/latest.log"
 # These assertions concern timing and persisted/network state; a rendered frame cannot prove them.

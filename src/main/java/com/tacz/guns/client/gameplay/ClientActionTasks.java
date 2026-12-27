@@ -28,6 +28,14 @@ final class ClientActionTasks {
     }
 
     boolean pending() { return !active.isEmpty(); }
+
+    void pollSingleShot() {
+        // Leave overlapping bursts to their own timers.
+        if (active.size() != 1) return;
+        var task = active.iterator().next();
+        task.client.execute(task::runStep);
+    }
+
     void cancelAll() { List.copyOf(active).forEach(Task::cancel); }
 
     private final class Task {
@@ -35,21 +43,34 @@ final class ClientActionTasks {
         final BooleanSupplier step;
         final AtomicBoolean queued = new AtomicBoolean();
         ScheduledFuture<?> future;
+        boolean running;
 
         Task(Executor client, BooleanSupplier step) { this.client = client; this.step = step; }
         void wake() {
             if (!queued.compareAndSet(false, true)) return;
             client.execute(() -> {
                 try {
-                    if (active.contains(this) && !step.getAsBoolean()) cancel();
-                } catch (RuntimeException | Error failure) {
-                    cancel();
-                    throw failure;
+                    runStep();
                 } finally {
                     queued.set(false);
                 }
             });
         }
+
+        void runStep() {
+            // A fire event listener may process queued tasks before the shot finishes.
+            if (running || !active.contains(this)) return;
+            running = true;
+            try {
+                if (!step.getAsBoolean()) cancel();
+            } catch (RuntimeException | Error failure) {
+                cancel();
+                throw failure;
+            } finally {
+                running = false;
+            }
+        }
+
         void cancel() { active.remove(this); future.cancel(false); }
     }
 }

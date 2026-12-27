@@ -30,9 +30,9 @@ final class DefaultCatalogSmoke {
     static void server(MinecraftServer server) {
         catalog(TimelessAPI.getAllCommonGunIndex(), 70, "gun");
         catalog(TimelessAPI.getAllCommonAmmoIndex(), 25, "ammo");
-        catalog(TimelessAPI.getAllCommonAttachmentIndex(), 126, "attachment");
+        catalog(TimelessAPI.getAllCommonAttachmentIndex(), 128, "attachment");
         catalog(TimelessAPI.getAllCommonBlockIndex(), 3, "block");
-        catalog(TimelessAPI.getAllCommonSlotAdapterIndex(), 5, "adapter");
+        catalog(TimelessAPI.getAllCommonSlotAdapterIndex(), 6, "adapter");
         for (var e : TimelessAPI.getAllCommonGunIndex()) {
             var index = e.getValue();
             if (e.getKey().getNamespace().equals("tacz") && index.getGunData().getScript() != null && index.getScript() == null)
@@ -60,7 +60,7 @@ final class DefaultCatalogSmoke {
                 throw new AssertionError("Invalid ingredients or output for " + id + ": " + product);
             recipes++;
         }
-        if (recipes != 202) throw new AssertionError("Expected 202 default table recipes, got " + recipes);
-        GunMod.LOGGER.info("PORT_CATALOG: server loaded 229 indexes, 202 typed recipes, logic scripts and 23 pack advancements plus 20 crafting unlocks");
+        if (recipes != 203) throw new AssertionError("Expected 203 default table recipes, got " + recipes);
+        GunMod.LOGGER.info("PORT_CATALOG: server loaded 232 indexes, 203 typed recipes, logic scripts and 23 pack advancements plus 20 crafting unlocks");
     }
 }

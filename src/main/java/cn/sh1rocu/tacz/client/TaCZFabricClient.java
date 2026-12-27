@@ -10,6 +10,7 @@ import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunFirePostEvent;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.client.animation.screen.RefitTransform;
 import com.tacz.guns.client.compat.RecipeViewerReloadBridge;
 import com.tacz.guns.client.event.*;
@@ -34,6 +35,7 @@ import com.tacz.guns.init.CommonRegistry;
 import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.network.NetworkHandler;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -130,6 +132,15 @@ public class TaCZFabricClient implements ClientModInitializer {
     private void subscribeEvents() {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> CommonRegistry.onLoadComplete());
 
+        RenderTickEvent.EVENT.register(event -> {
+            // 定时器可能在本帧处理完主线程任务后才触发；RenderTickEvent 每帧发 START/END 两次，只在 START 推进一次。
+            if (event.phase == RenderTickEvent.Phase.START) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null && mc.gameMode != null) {
+                    IClientPlayerGunOperator.fromLocalPlayer(mc.player).getDataHolder().pollPendingShot();
+                }
+            }
+        });
         RenderTickEvent.EVENT.register(RefitTransform::tickInterpolation);
 
         ViewportEvent.CAMERA.register(CameraSetupEvent::applyLevelCameraAnimation);
