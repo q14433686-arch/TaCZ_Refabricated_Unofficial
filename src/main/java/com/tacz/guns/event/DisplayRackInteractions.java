@@ -21,10 +21,11 @@ import net.minecraft.world.phys.HitResult;
 public final class DisplayRackInteractions {
     private DisplayRackInteractions() {}
 
-    // Vanilla suppresses block use when sneaking with an item in the off hand. Handle that one lock chord.
+    // Vanilla suppresses block use while sneaking with an item in either hand. Handle the
+    // hotfix2 lock chord (empty main hand) before that suppression; other chords stay vanilla.
     public static InteractionResult use(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.getMainHandItem().getItem() instanceof IGun
-                || !(player.getOffhandItem().getItem() instanceof IGun) || player.isSpectator() || !player.isAlive()) return InteractionResult.PASS;
+        if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()
+                || player.isSpectator() || !player.isAlive()) return InteractionResult.PASS;
         var pos = hit.getBlockPos();
         if (!player.mayBuild() || !player.isWithinBlockInteractionRange(pos, 0) || !level.hasChunkAt(pos)) return InteractionResult.PASS;
         var state = level.getBlockState(pos);
