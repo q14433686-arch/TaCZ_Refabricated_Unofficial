@@ -41,7 +41,7 @@ final class OpticInstallSmoke {
                         }).findFirst().orElseThrow(() -> new AssertionError("No direct default host for " + optic));
                 hosts.put(optic, host);
             }
-            if (hosts.size() != 39) throw new AssertionError("Expected 39 physical default optics, got " + hosts.size());
+            if (hosts.size() != 40) throw new AssertionError("Expected 40 physical default optics, got " + hosts.size());
             return hosts;
         });
         var slots = server.computeOnServer(s -> {
