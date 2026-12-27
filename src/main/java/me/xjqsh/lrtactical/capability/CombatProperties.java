@@ -342,7 +342,7 @@ public class CombatProperties {
             // origin/direction 仅作为客户端上报的参考，这里以服务端权威状态为准。
             Vec3 realOrigin = serverPlayer.getEyePosition();
             Vec3 realDirection = serverPlayer.getLookAngle().normalize();
-            weapon.performAttack(serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection, combo);
+            IMeleeWeapon.performAttackWithCombo(weapon, serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection, combo);
         }
     }
 

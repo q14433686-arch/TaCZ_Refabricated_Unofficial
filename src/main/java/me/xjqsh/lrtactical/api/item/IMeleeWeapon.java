@@ -189,6 +189,20 @@ public interface IMeleeWeapon extends ICustomItem {
     }
 
     /**
+     * 当前服务端线程正在结算的连招段序号。
+     *
+     * <p>上游 Fabric 的 {@code performAttack} 只有五参签名；TaCZTweaks 等附属模组的
+     * {@code @Inject(method = "performAttack")} 会匹配接口中所有同名方法。因此这里不能再声明
+     * 六参同名重载，只能通过线程上下文把连招段传给唯一的五参实现。</p>
+     */
+    final class ComboContext {
+        private static final ThreadLocal<Integer> CURRENT = ThreadLocal.withInitial(() -> 0);
+
+        private ComboContext() {
+        }
+    }
+
+    /**
      * 执行一次完整的近战攻击（索敌 + 结算）。
      *
      * <h2>【重要】与上游的分工不同 —— 全部在服务端完成</h2>
@@ -209,11 +223,14 @@ public interface IMeleeWeapon extends ICustomItem {
      *
      * @param origin    索敌起点（攻击者眼睛位置）
      * @param direction 索敌方向（单位向量）
-     * @param combo     连招序号，见 {@link #getAttackCoolDown}
      * @return 实际命中的目标数
+     * @implNote 连招段由 {@link #performAttackWithCombo} 通过线程上下文传入，默认 0；
+     * 本接口只保留上游这一个名为 performAttack 的签名，避免破坏 TaCZTweaks 等
+     * {@code @Inject(method = "performAttack")} 的同名重载匹配。
      */
     default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
-                              Vec3 origin, Vec3 direction, int combo) {
+                              Vec3 origin, Vec3 direction) {
+        int combo = ComboContext.CURRENT.get();
         MeleeWeaponIndex<?> index = getMeleeIndex(stack).orElse(null);
         if (index == null) {
             return 0;
@@ -263,10 +280,19 @@ public interface IMeleeWeapon extends ICustomItem {
         return hitCount;
     }
 
-    /** Compatibility entry point for callers which request the first combo segment. */
-    default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
-                              Vec3 origin, Vec3 direction) {
-        return performAttack(attacker, stack, action, origin, direction, 0);
+    /**
+     * 本模组连招调度入口：在保持 {@link #performAttack} 唯一签名的前提下传递 combo。
+     * 实际调用仍走 performAttack，TaCZTweaks 的 RETURN 注入照常执行。
+     */
+    static int performAttackWithCombo(IMeleeWeapon weapon, ServerPlayer attacker, ItemStack stack,
+                                      MeleeAction action, Vec3 origin, Vec3 direction, int combo) {
+        Integer previous = ComboContext.CURRENT.get();
+        ComboContext.CURRENT.set(combo);
+        try {
+            return weapon.performAttack(attacker, stack, action, origin, direction);
+        } finally {
+            ComboContext.CURRENT.set(previous);
+        }
     }
 
     /** {@link #hurtTarget} 的结果位。 */
