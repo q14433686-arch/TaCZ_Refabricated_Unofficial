@@ -106,7 +106,7 @@ jobs:
 
       - name: Verify server GameTest ran
         run: |
-          grep -F 'PORT_CATALOG: server loaded 229 indexes' build/run/gameTest/logs/latest.log
+          grep -F 'PORT_CATALOG: server loaded 232 indexes' build/run/gameTest/logs/latest.log
 
       - name: Install Mesa software Vulkan and OpenGL
         timeout-minutes: 10

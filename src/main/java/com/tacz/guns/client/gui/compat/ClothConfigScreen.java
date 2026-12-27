@@ -42,7 +42,9 @@ public class ClothConfigScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gui) {
-        this.extractBackground(gui);
+        // 26.1.2+: vanilla Screen#extractRenderState already extracts the (blurred)
+        // background exactly once per frame — never call extractBackground manually
+        // here (r13 / Issue #93 crash: "Can only blur once per frame").
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;
