@@ -87,7 +87,7 @@ final class HudPrecisionSmoke {
         frame(ctx, "ring_editor", false);
         ctx.clickScreenButton(UI + "page.share");
         String code = copy(ctx);
-        check(code.equals("TACZ-HUD2:DESIGNER,DOT_1,RING,ORIGINAL,5,FF00FF,16.00,4.00,2.00,1.75,100,2.99,255,0,9.37,7.25,1500"), "Fractional profile: " + code);
+        check(code.equals("TACZ-HUD3:DESIGNER,DOT_1,RING,ORIGINAL,5,FF00FF,16.00,4.00,2.00,1.75,100,2.99,255,0,9.37,7.25,1500,1.00,000000,255,35,2.00,10.00,1.00,90"), "Fractional profile: " + code);
         ctx.clickScreenButton(UI + "reset_hud"); paste(ctx, code); check(code.equals(copy(ctx)), "Ring round trip");
         saveHud(ctx, Mode.DESIGNER);
         ctx.runOnClient(mc -> check(fromDisk().base().get(Dimension.RADIUS.option) == 9.37 && fromDisk().base().get(Dimension.THICKNESS.option) == 1.75

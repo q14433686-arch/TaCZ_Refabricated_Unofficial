@@ -26,7 +26,7 @@ import static com.tacz.guns.test.ViewTuningSmoke.*;
 final class AccountHudSmoke {
     private static final String UI = "gui.tacz.view_tuning.";
     private static final String M320 = "tacz:m320", RPG7 = "tacz:rpg7";
-    private static final String TYPE = "TACZ-HUD2:DESIGNER,DOT_1,RING,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300";
+    private static final String TYPE = "TACZ-HUD3:DESIGNER,DOT_1,RING,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300,1.00,000000,255,35,2.00,10.00,1.00,90";
     private static final String EXACT = TYPE.replace(",RING,", ",LADDER,");
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext world, KeyMapping key, int scale) {
