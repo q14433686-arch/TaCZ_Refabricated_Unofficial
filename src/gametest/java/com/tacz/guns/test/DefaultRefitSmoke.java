@@ -34,7 +34,7 @@ final class DefaultRefitSmoke {
             var grip = recipe("attachments/grip_troy");
             if (!isHost(gun) || !(grip.getItem() instanceof IAttachment part) || !part.getAttachmentId(grip).equals(GRIP)
                     || !(recipe("attachments/grip_magpul_afg").getItem() instanceof IAttachment)) throw new AssertionError("Bad migrated workbench products");
-            if (SlotAdapterHelper.getAvailableSlotAdapters(gun, SCOPE).size() != 5 || SlotAdapterHelper.allowsDirectAttachment(gun, OPTIC))
+            if (SlotAdapterHelper.getAvailableSlotAdapters(gun, SCOPE).size() != 6 || SlotAdapterHelper.allowsDirectAttachment(gun, OPTIC))
                 throw new AssertionError("Wrong default adapter tag closure");
             player.setItemInHand(InteractionHand.MAIN_HAND, gun);
             inv.setItem((slot + 1) % 9, AttachmentItemBuilder.create().setId(OPTIC).build());
