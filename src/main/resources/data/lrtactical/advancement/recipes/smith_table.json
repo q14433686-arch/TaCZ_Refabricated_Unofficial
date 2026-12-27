@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipes": "lrtactical:smith_table"
+        "recipe": "lrtactical:smith_table"
       }
     }
   },
