@@ -261,6 +261,12 @@ public interface IMeleeWeapon extends ICustomItem {
         return hitCount;
     }
 
+    /** Compatibility entry point for callers which request the first combo segment. */
+    default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
+                              Vec3 origin, Vec3 direction) {
+        return performAttack(attacker, stack, action, origin, direction, 0);
+    }
+
     /** {@link #hurtTarget} 的结果位。 */
     int HIT = 1;
     int CRIT = 2;

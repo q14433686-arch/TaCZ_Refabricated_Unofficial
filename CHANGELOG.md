@@ -6,6 +6,8 @@
 
 ### 本次更新
 
+- 修复 `me.xjqsh.lrtactical.api.item.IMeleeWeapon` 缺少五参 `performAttack(ServerPlayer, ItemStack, MeleeAction, Vec3, Vec3)` 兼容重载的问题，恢复与 TaCZTweaks 2.14.2 近战兼容 Mixin 的启动兼容性。
+
 - 对齐 Neo 1.2.0 R1-hotfix 修复：
   - Lua 脚本沙箱安全加固：禁止脚本通过 `require` 等入口任意加载 Java 类，屏蔽 `load` / `loadfile` / `dofile` / `package`，单个脚本异常不再拖垮整体加载；补充 `ScriptManagerTest` 并更新 `ClientActionTasksTest`。
   - 低帧率连射：渲染帧 START 主动轮询待发射请求（`pollPendingShot()`），避免低帧率下扣扳机响应延迟。
