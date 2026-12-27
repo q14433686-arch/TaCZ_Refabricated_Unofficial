@@ -9,9 +9,9 @@ final class DefaultClientCatalogSmoke {
     static void client() {
         DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientGunIndex(), 70, "client gun");
         DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientAmmoIndex(), 25, "client ammo");
-        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientAttachmentIndex(), 126, "client attachment");
+        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientAttachmentIndex(), 128, "client attachment");
         DefaultCatalogSmoke.catalog(ClientIndexManager.getAllBlocks(), 3, "client block");
-        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientSlotAdapterIndex(), 5, "client adapter");
+        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientSlotAdapterIndex(), 6, "client adapter");
         checkPortIndexes();
         for (var entry : TimelessAPI.getAllClientGunIndex()) {
             if (!entry.getKey().getNamespace().equals("tacz")) continue;
@@ -22,7 +22,7 @@ final class DefaultClientCatalogSmoke {
         var display = TimelessAPI.getClientGunIndex(Identifier.parse("tacz:m1897")).orElseThrow().getDefaultDisplay();
         if (display.getShellModel() == null || !Identifier.parse("tacz:textures/shell/12g_copper_shell.png").equals(display.getShellTextureLocation()))
             throw new AssertionError("Gun-specific shell was replaced by the generic ammo shell");
-        GunMod.LOGGER.info("PORT_CATALOG: client loaded 229 indexes, all 70 first-person rigs/state machines and the shell override");
+        GunMod.LOGGER.info("PORT_CATALOG: client loaded 232 indexes, all 70 first-person rigs/state machines and the shell override");
     }
 
     static void checkPortIndexes() {
