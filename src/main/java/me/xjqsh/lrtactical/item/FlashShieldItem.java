@@ -162,8 +162,7 @@ public class FlashShieldItem extends Item implements IMeleeWeapon, com.tacz.guns
     }
 
     @Override
-    public int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction,
-                             int combo) {
+    public int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction) {
         if (action != MeleeAction.LEFT || !(attacker.level() instanceof ServerLevel level)) {
             return 0;
         }
