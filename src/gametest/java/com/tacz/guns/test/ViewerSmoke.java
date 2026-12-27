@@ -50,7 +50,7 @@ interface ViewerSmoke {
             var cache = CommonNetworkCache.INSTANCE;
             var samples = List.of(
                     new Sample("gun_smith_table", "gun/", 70, "ak47", GunItemBuilder.create().setId(EXISTING).build()),
-                    new Sample("attachment_workbench", "attachments/", 107, "scope_acog_ta31", AttachmentItemBuilder.create().setId(Identifier.parse("tacz:scope_acog_ta31")).build()),
+                    new Sample("attachment_workbench", "attachments/", 108, "scope_acog_ta31", AttachmentItemBuilder.create().setId(Identifier.parse("tacz:scope_acog_ta31")).build()),
                     new Sample("ammo_workbench", "ammo/", 25, "9mm", AmmoItemBuilder.create().setId(Identifier.parse("tacz:9mm")).build()));
             for (var sample : samples) {
                 var tableId = Identifier.parse("tacz:" + sample.table());
@@ -84,7 +84,7 @@ interface ViewerSmoke {
                     || !defaults.contains(Identifier.parse("tacz:ammo/12g")) || specialist.contains(Identifier.parse("tacz:ammo/12g"))
                     || defaults.contains(Identifier.parse("reload_smoke:shells")) != reloaded)
                 throw new AssertionError("Third-party or blacklisted recipe misclassified: default=" + defaults + ", specialist=" + specialist);
-            GunMod.LOGGER.info("PORT_WORKBENCH_VIEWER: 70 gun, 107 attachment, 25 ammo recipes match wire IDs; three output searches and specialist blacklist passed (reloaded={})", reloaded);
+            GunMod.LOGGER.info("PORT_WORKBENCH_VIEWER: 70 gun, 108 attachment, 25 ammo recipes match wire IDs; three output searches and specialist blacklist passed (reloaded={})", reloaded);
         });
     }
 

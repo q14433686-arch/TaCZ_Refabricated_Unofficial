@@ -134,7 +134,7 @@ def main():
     actual = set(graph(PACK))
     assert expected == actual, 'Reference graph changed: ' + '\n'.join(sorted(expected ^ actual)[:10])
     counts = Counter(p.parent.name for p in (PACK/'data/tacz/index').rglob('*.json'))
-    assert counts == {'guns': 70, 'ammo': 25, 'attachments': 126, 'slot_adapters': 5, 'blocks': 3}, counts
+    assert counts == {'guns': 70, 'ammo': 25, 'attachments': 128, 'slot_adapters': 6, 'blocks': 3}, counts
     for p in (PACK/'data/tacz/advancement').glob('*.json'):
         obj = read(p)
         if 'parent' in obj:
