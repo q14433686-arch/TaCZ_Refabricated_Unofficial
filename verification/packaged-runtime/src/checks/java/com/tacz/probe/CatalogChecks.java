@@ -42,9 +42,9 @@ public class CatalogChecks {
     static void server(MinecraftServer server) {
         catalog(server, TimelessAPI.getAllCommonGunIndex(), 70, "guns");
         catalog(server, TimelessAPI.getAllCommonAmmoIndex(), 25, "ammo");
-        catalog(server, TimelessAPI.getAllCommonAttachmentIndex(), 126, "attachments");
+        catalog(server, TimelessAPI.getAllCommonAttachmentIndex(), 128, "attachments");
         catalog(server, TimelessAPI.getAllCommonBlockIndex(), 3, "blocks");
-        catalog(server, TimelessAPI.getAllCommonSlotAdapterIndex(), 5, "slot_adapters");
+        catalog(server, TimelessAPI.getAllCommonSlotAdapterIndex(), 6, "slot_adapters");
         var advances = files(server.getResourceManager(), "advancement");
         long unlocks = advances.stream().filter(id -> id.getPath().startsWith("recipes/")).count();
         if (advances.size() - unlocks != 23 || unlocks != 17 || server.getAdvancements().get(Identifier.parse("lrtactical:recipes/smith_table")) == null)
@@ -67,7 +67,7 @@ public class CatalogChecks {
                 throw new AssertionError("Invalid ingredients or output for " + id + ": " + product);
             recipes++;
         }
-        if (recipes != 202) throw new AssertionError("Expected 202 default table recipes, got " + recipes);
-        GunMod.LOGGER.info("PORT_CATALOG: server loaded 229 live gun/ammo/attachment/table/adapter indexes, 202 typed recipes, 23 pack advancements and 18 crafting unlocks (native dye recipe)");
+        if (recipes != 203) throw new AssertionError("Expected 203 default table recipes, got " + recipes);
+        GunMod.LOGGER.info("PORT_CATALOG: server loaded 232 live gun/ammo/attachment/table/adapter indexes, 203 typed recipes, 23 pack advancements and 18 crafting unlocks (native dye recipe)");
     }
 }

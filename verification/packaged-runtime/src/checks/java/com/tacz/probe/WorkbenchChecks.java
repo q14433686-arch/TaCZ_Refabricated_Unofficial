@@ -63,8 +63,8 @@ public final class WorkbenchChecks {
                     "Wrong material balance or world product for "+id+" in "+menu.getBlockId());
             output.getFirst().discard(); counts.merge(group,1,Integer::sum);
         }
-        CatalogChecks.require(counts.equals(Map.of("gun",70,"attachments",107,"ammo",25)),"Unexercised stock products: "+counts);
-        GunMod.LOGGER.info("PORT_SETTLEMENT: 202 survival menu products {} with components/count and 202 one-short no-output/no-debit controls",counts);
+        CatalogChecks.require(counts.equals(Map.of("gun",70,"attachments",108,"ammo",25)),"Unexercised stock products: "+counts);
+        GunMod.LOGGER.info("PORT_SETTLEMENT: 203 survival menu products {} with components/count and 203 one-short no-output/no-debit controls",counts);
         test.succeed();
     }
     public static void ordinaryTableCraftsWorkbench(GameTestHelper helper) {

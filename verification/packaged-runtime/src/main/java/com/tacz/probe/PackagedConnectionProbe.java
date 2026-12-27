@@ -161,7 +161,7 @@ public final class PackagedConnectionProbe implements FabricClientGameTest {
 
     private static void checkIndexes() {
         var remote = CACHE.getAllSlotAdapters().stream().filter(e -> e.getKey().getNamespace().equals("tacz")).toList();
-        if (remote.size() != 5 || !remote.stream().allMatch(e -> TimelessAPI.getClientSlotAdapterIndex(e.getKey()).isPresent()))
+        if (remote.size() != 6 || !remote.stream().allMatch(e -> TimelessAPI.getClientSlotAdapterIndex(e.getKey()).isPresent()))
             throw new AssertionError("Default slot adapters missing after extended sync: " + remote);
         if (TimelessAPI.getAllClientGunIndex().stream().filter(e -> e.getKey().getNamespace().equals("tacz")).count() != 70)
             throw new AssertionError("Incomplete 1.2 client gun catalog");

@@ -78,7 +78,7 @@ def check_upgrade(instance, product, previous, old_fingerprint):
     [backup] = (instance/'tacz_backup/tacz_default_gun').glob('backup-*.zip')
     assert zip_hashes(backup) == previous, 'backup omitted or changed files'
     shipped = zip_hashes(product, PACK + '/')
-    assert len(shipped) == 4176 and tree_hashes(live) == shipped, 'not the complete shipped pack'
+    assert len(shipped) == 4198 and tree_hashes(live) == shipped, 'not the complete shipped pack'
     state = json.loads((live.parent/'.export-state.json').read_text())
     assert state['entries'][STATE_KEY] != old_fingerprint, 'upgrade did not advance the export state'
     note = live/'post-upgrade.txt'
