@@ -28,7 +28,8 @@ import java.util.UUID;
 /** One real launcher identity per production JVM. Only files from the game's profile directory travel to the next run. */
 public final class PresentationProbe implements FabricClientGameTest {
     private static final String UI = "gui.tacz.view_tuning.";
-    private static final String TYPE = "TACZ-HUD2:DESIGNER,DOT_1,RING,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300";
+    private static final String HUD2_TYPE = "TACZ-HUD2:DESIGNER,DOT_1,RING,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300";
+    private static final String TYPE = "TACZ-HUD3:DESIGNER,DOT_1,RING,ORIGINAL,1,FF00FF,16.00,8.00,3.00,1.00,100,2.00,255,0,6.00,3.00,300,1.00,000000,255,35,2.00,10.00,1.00,90";
     private static final String EXACT = TYPE.replace(",RING,", ",LADDER,");
     private static final String ZERO = "TACZ-POS1:0.000,0.000,0.000", POS_A = "TACZ-POS1:0.237,-0.113,-0.330", POS_B = "TACZ-POS1:-0.500,0.000,0.250";
 
@@ -64,7 +65,7 @@ public final class PresentationProbe implements FabricClientGameTest {
                     if (!mouse) {
                         // Assign the type through the picker, then change the inherited ring to a ladder on this gun only.
                         button(ctx, "crosshair"); button(ctx, "page.rules"); button(ctx, "scope.type"); button(ctx, "page.share");
-                        paste(ctx, TYPE); check(copy(ctx).equals(TYPE), "Type style didn't import");
+                        paste(ctx, HUD2_TYPE); check(copy(ctx).equals(TYPE), "Type style didn't import");
                         button(ctx, "page.rules"); button(ctx, "scope.gun"); button(ctx, "page.style"); button(ctx, "shape.ring");
                         button(ctx, "page.share"); check(copy(ctx).equals(EXACT), "Exact rule didn't start from type");
                     }
