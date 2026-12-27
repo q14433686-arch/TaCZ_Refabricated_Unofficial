@@ -37,11 +37,12 @@ public class EntityData {
      * 注意<b>不能</b>换成 {@code ParticleTypes.FLASH} 之类 —— 那类在 26.2 是
      * {@code ParticleType<ColorParticleOption>}，并非现成的 options 实例。
      *
-     * <p>该字段目前<b>不参与 JSON 反序列化</b>：Gson 没有 {@code ParticleOptions}
-     * 的适配器，写在 JSON 里会解析失败。上游同样没有注册该适配器，
-     * 因此实际行为是「永远取默认值」。此处保持一致，不擅自加解析逻辑。
+     * <p>由 {@code ParticleOptionsDeserializer} 按 {@code /particle} 语法解析（上游 1.21.1 同样注册了它；
+     * 此前本仓误以为上游没有适配器而把字段标成 transient，燃烧瓶的火焰尾迹因此丢失）。
+     * 写 {@code null} 表示不要尾迹。
      */
-    private final transient ParticleOptions tailParticles = ParticleTypes.SMOKE;
+    @SerializedName("tail_particles")
+    private ParticleOptions tailParticles = ParticleTypes.SMOKE;
 
     public int getLifeTime() {
         return lifeTime;

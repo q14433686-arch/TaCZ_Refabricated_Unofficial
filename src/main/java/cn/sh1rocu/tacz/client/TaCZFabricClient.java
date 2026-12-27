@@ -59,6 +59,7 @@ public class TaCZFabricClient implements ClientModInitializer {
         SelectItemModelProperties.ID_MAPPER.put(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
         NetworkHandler.registerS2CPackets();
         ClientSetupEvent.init();
+        me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.init();
         // 内置 TacZ Mesh Loader：注册 model_type=mesh 枪模构造器、geo 解析缓存失效监听器，
         // 以及 ScreenRenderTracker / ShaderStateTracker 两个状态追踪基建。
         // 必须在任何枪 display 资源加载（ClientAssetsManager 的 reload listener 触发）之前
@@ -92,6 +93,14 @@ public class TaCZFabricClient implements ClientModInitializer {
         // 挥空也会发包 -> 解决「AOE 必须先命中一个」与「右键没反应」。
         InputEvent.MouseButton.Post.EVENT.register(
                 me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMousePress);
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onMouseButtonPre);
+        ClientTickEvents.END_CLIENT_TICK.register(
+                me.xjqsh.lrtactical.client.input.MeleeAttackKeys::onClientTick);
+        InputEvent.MouseButton.Pre.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onMousePress);
+        InputEvent.Key.EVENT.register(
+                me.xjqsh.lrtactical.client.input.ConsumableToggleUse::onKeyPress);
         ParticleFactories.registerParticles();
         // All three blocks return RenderShape.INVISIBLE, so registration is mandatory:
         // without these renderers, placed tables/targets/statues are functional but invisible.
@@ -133,6 +142,7 @@ public class TaCZFabricClient implements ClientModInitializer {
         RenderTickEvent.EVENT.register(RefitTransform::tickInterpolation);
 
         ViewportEvent.CAMERA.register(CameraSetupEvent::applyLevelCameraAnimation);
+        ViewportEvent.CAMERA.register(me.xjqsh.lrtactical.client.camera.ScreenShake::onComputeCameraAngles);
         BeforeRenderHandEvent.CALLBACK.register(CameraSetupEvent::applyItemInHandCameraAnimation);
         ViewportEvent.FOV.register(CameraSetupEvent::applyScopeMagnification);
         ViewportEvent.FOV.register(CameraSetupEvent::applyGunModelFovModifying);
@@ -144,6 +154,8 @@ public class TaCZFabricClient implements ClientModInitializer {
         EntityKillByGunEvent.CALLBACK.register(ClientHitMark::onEntityKill);
 
         InputEvent.InteractionKeyMappingTriggered.EVENT.register(ClientPreventGunClick::onClickInput);
+        InputEvent.InteractionKeyMappingTriggered.EVENT.register(
+                me.xjqsh.lrtactical.client.input.LrClickBlocker::onClickInput);
 
         ClientPlayConnectionEvents.DISCONNECT.register(CommonNetworkCacheEvent::onDisconnect);
         ClientPlayerNetworkEvent.LOGGING_OUT.register(e -> CommonNetworkCacheEvent.onLocalLogout(e.getConnection()));

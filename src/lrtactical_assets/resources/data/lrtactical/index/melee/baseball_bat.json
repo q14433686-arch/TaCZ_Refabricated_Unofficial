@@ -1,0 +1,72 @@
+{
+  "sort": 1,
+  "name": "item.lrtactical.baseball_bat",
+  "tooltip": "item.lrtactical.baseball_bat.desc",
+  "type": "lrtactical:normal",
+  "base_item": "lrtactical:melee",
+  // 数据配置
+  "data": {
+    // 基础属性修饰，可参见原版的"实体属性"，属性的名称可在mcwiki查阅
+    // 注意此处的实际上是修饰符，也就是要加上实体自己的面板
+    "attributes": {
+      // 比如实体一般默认有1点的基础伤害，这里+11，所以没有其他buff的情况下这把武器的基础伤害是12
+      "generic.attack_damage": 11,
+      "minecraft:generic.movement_speed": {
+        "amount": -0.05,
+        "operation": "percent"
+      }
+    },
+    // tick
+    "draw_time": 24,
+    // tick
+    "put_away_time": 14,
+    "max_durability": 240,
+    "enchantment_value": 8,
+    "attack": {
+      "attack_left": {
+        // 伤害倍率
+        "factor": 1,
+        // 击退
+        "knockback": 0.25,
+        // 攻击冷却(tick)
+        "cooldown": 16,
+        // 延迟出伤(tick)
+        "delay": 7,
+        // 判定类型
+        "hitbox": {
+          // 圆锥区域
+          "type": "cone",
+          // 最大距离
+          "max_range": 4,
+          // 角度
+          "max_angle": 110,
+          // 排除自己
+          "exclude_self": true
+        },
+        // 如果攻击到实体的耐久度消耗
+        "durability_damage": 1
+      },
+      "attack_right": {
+        // 伤害倍率
+        "factor": 1.5,
+        // 击退
+        "knockback": 0.3,
+        // 攻击冷却(tick)
+        "cooldown": 36,
+        // 延迟出伤(tick)
+        "delay": 12,
+        // 判定类型
+        "hitbox": {
+          // 圆锥区域
+          "type": "cone",
+          // 最大距离
+          "max_range": 4,
+          // 角度
+          "max_angle": 60,
+          // 排除自己
+          "exclude_self": true
+        }
+      }
+    }
+  }
+}

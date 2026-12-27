@@ -117,14 +117,65 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
     /**
      * 右键开始「拔销」。
      *
-     * <p>这里必须让客户端与服务端对“能不能开始这一轮使用”做出尽量一致的决定。
-     * 否则客户端会先本地进入 using，服务端再因冷却拒绝，最终留下一个服务端并不存在的
-     * 假使用状态：读条卡死、姿势定格，直到玩家松手。</p>
+     * <h2>【本轮修复】为什么两端必须做出<b>相同</b>的决定</h2>
+     * 这里曾是「投出一颗后就再也投不出、必须等它炸掉」的根因。
      *
-     * <p>因此这里改成两端都查询各自那张冷却表：服务端查权威表，客户端查由
-     * {@code ServerMessageCustomCooldown} 驱动、并由 {@code ModCapabilities#init}
-     * 每 tick 推进的镜像表。客户端镜像表的偏差方向只会是“多拒一会儿”，
-     * 不会“少拒一次”导致再次分叉。</p>
+     * <p>客户端 {@code MultiPlayerGameMode#useItem} 会<b>本地预测</b>执行一次
+     * {@code ItemStack#use}（字节码确认走 {@code startPrediction}），
+     * 服务端 {@code ServerPlayerGameMode#useItem} 再真正执行一次。
+     * 两端<b>各自独立</b>地决定要不要 {@code startUsingItem}。
+     *
+     * <p>冷却的<b>判定</b>仍是纯服务端权威；客户端表现在由
+     * {@code ServerMessageCustomCooldown} 同步，仅用于图标遮罩。这里仍不能用客户端
+     * 预测结果拒绝 {@code startUsingItem}，否则网络延迟会让两端分叉。
+     * 因此旧写法必然分叉：
+     * <ul>
+     *   <li><b>服务端</b>：冷却中 → 不 {@code startUsingItem}；</li>
+     *   <li><b>客户端</b>：显示表可能因包延迟仍为空/已过期 → 照常
+     *       {@code startUsingItem}，进入“使用中”。</li>
+     * </ul>
+     *
+     * <p>客户端一旦进入「使用中」，{@code LivingEntity#startUsingItem} 开头那句
+     * {@code if (isUsingItem()) return;}（字节码 offset 14-20 确认）
+     * 就会<b>吞掉之后所有的右键</b>；而松手时服务端没有 {@code useItem} 可释放，
+     * 状态再也回不到一致，表现为「右键彻底没反应」。
+     *
+     * <p>之所以看起来像「世界上只允许存在一颗手雷」，是因为示例配置里
+     * {@code life_time}=60 tick(3秒) <b>远大于</b> {@code cooldown}=20 tick(1秒)：
+     * 玩家总是在手雷还在空中时重试，而那时冷却其实早就结束了。
+     * 真正的约束是<b>状态分叉</b>，与实体数量无关 —— 多人游戏同样会复现。
+     *
+     * <h2>【2026-08-27 更正】修法改成「两端都查各自的表」</h2>
+     * 这里曾长期写着「<b>只在服务端做冷却判定</b>，客户端一律放行」，理由是
+     * 「客户端表可能因包延迟仍为空/已过期，拿它当门禁会让两端分叉」。
+     * <b>那个结论把方向搞反了</b> —— 它恰好制造了它想避免的分叉：
+     * <ul>
+     *   <li>客户端放行 ⇒ 客户端总会 {@code startUsingItem}；</li>
+     *   <li>服务端在冷却中 ⇒ 服务端不 {@code startUsingItem}；</li>
+     *   <li>于是客户端进入一个<b>服务端根本不存在</b>的使用状态，
+     *       而本类 {@link #getUseDuration} 返回 72000，这轮使用永远不会自己结束
+     *       ⇒ 进度条读满后钉住、Lua 停在 {@code using_hold}（姿势定格），
+     *       只能靠松手恢复。这正是用户实测到的现象。</li>
+     * </ul>
+     *
+     * <p>客户端那份表为什么可以当门禁（逐条核对，不是想当然）：</p>
+     * <ol>
+     *   <li><b>它确实在走</b>：{@code ModCapabilities#init} 把
+     *       {@code coolDowns(player).tick()} 挂在 {@code PlayerTickEvent.START}，
+     *       而 {@code PlayerMixin} 注入的是 {@code Player#tick} 的 HEAD、不分端 ——
+     *       客户端玩家每游戏刻也会走一次（这条至关重要：早先漏掉 tick 调用时
+     *       {@code isOnCooldown} 恒为 true，才造成过「一局只能用一次手雷」）。</li>
+     *   <li><b>偏差方向是安全的</b>：客户端的 {@code startTime} 取自收到
+     *       {@code ServerMessageCustomCooldown} 那一刻的本地 tickCount，
+     *       必然<b>不早于</b>服务端的起点 ⇒ 客户端只会「多拒一会儿」，
+     *       不会「少拒」。多拒一次的代价是玩家再按一下；少拒一次的代价是卡死。</li>
+     *   <li><b>窗口还会被显式收口</b>：服务端冷却到期时 {@code onCooldownEnded}
+     *       会再发一条 {@code duration=0} 的消息，客户端立刻 {@code removeCooldown}，
+     *       两边对齐，多拒窗口≈一个单向延迟。</li>
+     * </ol>
+     *
+     * <p>服务端仍是<b>唯一权威</b>：真正投不投出由 {@link #releaseUsing} 里那份
+     * 服务端判定说了算，这里客户端的判定只负责「别凭空起一轮」。
      */
     @Override
     public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
@@ -132,6 +183,8 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             return InteractionResult.FAIL;
         }
         ItemStack stack = player.getItemInHand(hand);
+        // 两端都查各自那张表（服务端 SERVER_COOL_DOWNS / 客户端 CLIENT_COOL_DOWNS，
+        // 由 ModCapabilities#coolDowns 按端选）。判定依据与偏差方向见方法注释。
         CustomItemCoolDowns coolDowns = ModCapabilities.coolDowns(player);
         boolean onCooldown = getThrowableIndex(stack)
                 .map(index -> index.getData().getCooldownCategory())
@@ -164,15 +217,13 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
 
         // 预燃（cook）：按住越久，飞出去后剩余引信越短。
         //
-        // 【必须先排除 life < 0】ThrowableItemEntity#tick 现在按 life >= 0 判超时，
-        // 负数 = 「永不自燃」（C4 / 遥控起爆的 life_time = -1）。
-        // 若照旧无条件 clamp 到 0，C4 一旦被标成 cookable 就会被这一行从 -1 抬成 0，
-        // 落地下一 tick 立刻自爆 —— 遥控起爆整个失效。
-        if (index.getData().isCookable() && throwable.getLife() >= 0) {
+        // 官方 0.4.3：夹到 0 就是「立刻炸」，不是「永不炸」。
+        // 实体侧的超时判定是 life >= 0 && tickCount >= life（见 ThrowableItemEntity#tick），
+        // 只有 life_time = -1 的遥控物（内置的 index/throwable/c4.json）
+        // 才会跳过超时引爆。两处必须一起改：只改本行会让满预燃的手雷落地后永不自爆。
+        if (index.getData().isCookable()) {
             int cooked = ticksUsingItem - index.getData().getPrepareTime();
-            if (cooked > 0) {
-                throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
-            }
+            throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
         }
         level.addFreshEntity(throwable);
 
@@ -202,6 +253,7 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             if (stack.isEmpty()) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, detonator);
             } else if (!player.getInventory().add(detonator)) {
+                // 26.2: 保留旧的两参 drop(ItemStack, boolean)；26.3 才改成必填 Prediction。
                 player.drop(detonator, false);
             }
         }
@@ -254,22 +306,19 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             if (!data.isCookable()) {
                 return;
             }
-            // 官方 0.4.3：手上引爆的门槛是 prepareTime + 完整 lifeTime，没有 10% 余量。
+            // 官方 0.4.3：预燃满 prepare + 完整 lifeTime 才在手上炸。
             //
-            // 旧写法 lifeTime * 0.9 是本移植自加的保险，代价是引信最后 10% 永远走不到：
-            // 玩家把进度条按满也只消耗掉 90% 的引信，剩下的 10% 又被
-            // onThrow 的 clamp 归零，两处一起制造了「满进度扔出去不炸」。
-            // 与 ThrowableItemEntity#tick 的 life >= 0 是同一个修复的两半。
-            int maxCookTime = data.getEntityData().getLifeTime();
-            if (maxCookTime <= 0) {
-                // life_time <= 0 = 「没有引信」（C4/遥控起爆写的是 -1）。
-                // 这类投掷物不存在「烧完就在手上炸」，直接不参与本判定。
-                // 旧的 *0.9 写法在 -1 上会算出 0，反而让 C4 一到 prepareTime 就炸；
-                // UsingProgressOverlay 的红条同样要求 life > 0，两边口径至此一致。
-                return;
-            }
+            // 旧移植留了 10% 余量（life * 0.9）。HUD 进度条当时用的是同一个 0.9 分母，
+            // 两者彼此自洽，但都与内容包 JSON 里写的 life_time 不一致 ——
+            // 手里能预燃的时长比面板值少 10%。改成完整 lifeTime 后，
+            // 「按住到进度条满」正好等于「剩余引信 0」，与官方 0.4.3 同义。
+            //
+            // 【26.2 顺序不能照抄官方】官方是 throw-then-stop；本仓必须先
+            // stopUsingItem 再 onThrow（否则无限递归 + 无限生成手雷，
+            // 完整调用链见本方法上方注释），所以蓄力 tick 数要提前取好显式传下去。
             int ticksUsingItem = entity.getTicksUsingItem();
-            if (ticksUsingItem >= data.getPrepareTime() + maxCookTime && !level.isClientSide()) {
+            if (ticksUsingItem >= data.getPrepareTime() + data.getEntityData().getLifeTime()
+                    && !level.isClientSide()) {
                 // 顺序至关重要：必须先 stopUsingItem 再 onThrow，理由见方法注释。
                 // 反过来（或改用 releaseUsingItem）会导致无限递归 + 无限生成手雷。
                 //

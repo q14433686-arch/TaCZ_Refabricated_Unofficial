@@ -20,7 +20,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 飞行中的投掷物实体渲染。
@@ -83,10 +82,10 @@ public class ThrowableEntityRenderer
         public float yRot;
         public float xRot;
         /**
-         * 内容包提供 display 时的官方 {@code entity_transform}；
-         * 没装内容包（走原版物品模型）时为 {@code null}，改用下面的占位姿态。
+         * 有 display（装了内容包）时为官方 0.4.3 的 {@code entity_transform}；
+         * 没有内容包时为 {@code null}，走下面 {@code submit} 里的占位姿态。
+         * 在 extract 阶段就解析好，避免 submit 时再查一次资源缓存。
          */
-        @Nullable
         public DisplayTransform.EntityTransform entityTransform;
     }
 
@@ -101,8 +100,6 @@ public class ThrowableEntityRenderer
         state.yRot = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
         state.xRot = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         state.stack = entity.getItem();
-        // 姿态在 extract 阶段就查好：submit 可能在别的线程/时刻跑，
-        // 那时再查 display 会撞上资源重载。查到的是不可变 record，快照安全。
         state.entityTransform = LrTacticalAPI.getThrowableDisplay(state.stack)
                 .map(ThrowableDisplayInstance::getEntityTransform)
                 .orElse(null);
@@ -118,16 +115,13 @@ public class ThrowableEntityRenderer
         poseStack.pushPose();
 
         if (state.entityTransform != null) {
-            // 官方 0.4.3：先按飞行朝向定向，再套内容包的 entity_transform
-            //（默认 Z90 横躺 + 小偏移）。注意偏航用 YP 而非下面占位分支的 YN ——
-            // 官方那套姿态参数是照着 YP 调的，混用会让手雷左右反着躺。
+            // 官方 0.4.3：飞行朝向之后套 display 的 entity_transform（默认 Z90 + 偏移）
             poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot));
             poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot));
             state.entityTransform.apply(poseStack);
         } else {
-            // 没装内容包：保持本移植既有的占位姿态。
-            // 这条路径画的是【原版物品模型】（一张贴片），官方那套为 Bedrock 模型
-            // 调的偏移套上去会让贴片沉进地里，所以刻意不共用。
+            // 没装内容包：与上游一致的占位姿态 —— 先抬一点，再按飞行朝向旋转，
+            // 最后微调到手雷本体中心。保持原样，避免原版图标沉到地里。
             poseStack.translate(0, 0.15, 0);
             poseStack.mulPose(Axis.YN.rotationDegrees(state.yRot));
             poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot));

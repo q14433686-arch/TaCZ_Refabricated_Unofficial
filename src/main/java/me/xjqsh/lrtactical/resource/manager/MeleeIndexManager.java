@@ -114,7 +114,11 @@ public class MeleeIndexManager extends com.tacz.guns.resource.manager.JsonDataMa
         }
 
         JsonObject data = GsonHelper.getAsJsonObject(json, "data");
-        return deserialize(type, data, name, tooltip, id, item);
+        MeleeWeaponIndex<?> index = deserialize(type, data, name, tooltip, id, item);
+        if (index != null) {
+            index.setSort(GsonHelper.getAsInt(json, "sort", 0));
+        }
+        return index;
     }
 
     /**

@@ -69,8 +69,11 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
     @Nullable
     private Identifier slotTexture;
     private ItemTransforms transforms = ItemTransforms.NO_TRANSFORMS;
+    /** 官方 0.4.3 {@code display_offset}：方块单位的纯平移，施加在 transforms 之后。 */
     private Vector3f displayOffset = new Vector3f();
     private Map<String, Identifier> sounds;
+    @Nullable
+    private me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation;
 
     private MeleeDisplayInstance() {
     }
@@ -101,13 +104,17 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
     }
 
     /**
-     * 官方 0.4.3 的 {@code display_offset}：在 {@code transforms} 之后追加的一次平移。
-     *
-     * <p>内容包用它把模型原点从刀柄挪到手心，无需改模型。没配时是零向量，
-     * {@code DisplayTransform#applyOffset} 会直接跳过。
+     * 官方 0.4.3 的 {@code display_offset}。内容包没写时为 {@code (0,0,0)}，
+     * 因此调用方可以无条件施加，不必判空。
      */
     public Vector3f getDisplayOffset() {
         return displayOffset;
+    }
+
+    /** 第三人称动画配置（需要安装 Player Animation Library），没写时为 {@code null}。 */
+    @Nullable
+    public me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig getThirdPersonAnimation() {
+        return thirdPersonAnimation;
     }
 
     @Override
@@ -151,8 +158,11 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
         display.texture = DisplayPaths.toTexturePath(pojo.textureLocation);
         display.slotTexture = DisplayPaths.toTexturePath(pojo.slotTextureLocation);
         display.transforms = BlockTransformParser.parse(pojo.transforms);
+        // display_offset 可选：没写就是零向量（姊妹仓曾漏掉 record 组件导致编译不过，
+        // 这里 field / getter / record / create 四处一起改）。
         display.displayOffset = Objects.requireNonNullElseGet(pojo.displayOffset, Vector3f::new);
         display.sounds = Objects.requireNonNullElseGet(pojo.sounds, Maps::newHashMap);
+        display.thirdPersonAnimation = pojo.thirdPersonAnimation;
 
         return display;
     }
@@ -178,7 +188,9 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
             @SerializedName("display_offset")
             Vector3f displayOffset,
             @SerializedName("sounds")
-            Map<String, Identifier> sounds
+            Map<String, Identifier> sounds,
+            @SerializedName("third_person_animation")
+            me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation
     ) {
     }
 }

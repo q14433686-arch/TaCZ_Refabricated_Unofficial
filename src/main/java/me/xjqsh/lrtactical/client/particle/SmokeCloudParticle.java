@@ -16,7 +16,7 @@ import net.minecraft.world.level.LightLayer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 烟雾弹的烟雾粒子 —— 大体积、不受重力、无碰撞，按环境光采样（保底 2）。
+ * 烟雾弹的烟雾粒子 —— 大体积、不受重力、无碰撞，按环境光采样（下限 2）。
  *
  * <h2>26.2 移植要点：粒子系统整体重组（均字节码确认）</h2>
  * <table border="1">
@@ -69,39 +69,52 @@ public class SmokeCloudParticle extends SingleQuadParticle {
     }
 
     /**
-     * 按<b>环境光</b>采样，天光/块光各自保底 2。
+     * 环境光采样（官方 0.4.3）：天光/块光各自下限 2；两者都 ≤2 时再扫六个邻格取较大值。
      *
-     * <p>此前写死 15728880（= 0xF000F0，天光块光全满），理由是「烟雾不该在暗处变黑」。
-     * 但那让烟幕在夜里/洞里变成一团自发光的白雾，比变黑更违和。
-     * 官方 0.4.3 的做法是采环境光并加一个下限：两者都 ≤2 时再扫六个邻格取较大值
-     * —— 烟雾体积很大，粒子中心常常落在墙体/自身遮挡里，只采中心格会偏暗。
+     * <p><b>为什么不再返回 0xF000F0</b>：旧移植把烟雾写成全亮度，理由是「暗处不该变黑」。
+     * 代价是夜里/室内的烟幕自己发光，看起来像一团白雾贴在画面上，
+     * 与官方观感不符 —— 官方 0.4.3 用的正是「采环境光 + 下限 2」这套折中：
+     * 暗处仍然看得见烟，但不会自发光。</p>
      *
-     * <h2>26.2 差异（字节码确认）</h2>
-     * <ul>
-     *   <li>方法名是 {@code getLightCoords(float)}，不是 1.21.1 的 {@code getLightColor(float)}；
-     *       在 {@code Particle} 上为 <b>protected</b>，这里保持同样可见性。</li>
-     *   <li>不走 {@code LevelRenderer.getLightColor}（签名已迁走），
-     *       改用 {@code BlockAndLightGetter#getBrightness(LightLayer, BlockPos)}
-     *       自己打包成 {@code sky << 20 | block << 4}，与原版
-     *       {@code LightTexture} 的编码一致。</li>
-     * </ul>
+     * <p><b>26.2 方法名</b>：上游覆写的是 {@code getLightColor(float)}，
+     * 26.2 的 {@code Particle} 上只有 {@code getLightCoords(float)}
+     * （本仓已核对：{@code protected int getLightCoords(F)I}），且在 {@code Particle}
+     * 上是 <b>protected</b> —— 这里保持同样的可见性。</p>
+     *
+     * <p><b>为什么不用 {@code LevelRenderer.getLightColor}</b>：26.2 该重载的签名已迁走。
+     * 改为自己打包：{@code sky << 20 | block << 4} 就是原版 light coords 的排布，
+     * 亮度值来自 {@code Level#getBrightness(LightLayer, BlockPos)}
+     * （该方法不在 {@code Level} 上声明，是 {@code BlockAndLightGetter} 的默认方法，
+     * 经 {@code LevelAccessor → LevelReader} 继承而来；参数顺序是先 {@code LightLayer}
+     * 后 {@code BlockPos}，均已按本地 26.2 jar 字节码核对）。</p>
      */
     @Override
     protected int getLightCoords(float partialTick) {
         BlockPos pos = BlockPos.containing(this.x, this.y, this.z);
-        int sky = this.level.getBrightness(LightLayer.SKY, pos);
-        int block = this.level.getBrightness(LightLayer.BLOCK, pos);
+        int packed = packedLight(pos);
+        int sky = packed >> 20 & 15;
+        int block = packed >> 4 & 15;
+        if (sky <= 2) {
+            sky = 2;
+        }
+        if (block <= 2) {
+            block = 2;
+        }
+        // 两个通道都贴在下限时才扫邻格：烟幕中心往往是暗格，但边缘常紧邻亮格，
+        // 取邻格最大值能让烟不至于在暗处整块发黑。
         if (sky <= 2 && block <= 2) {
-            // 中心格几乎全黑：极可能是被自身/墙体遮住，扫一圈邻格取最亮的
             for (Direction direction : Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                sky = Math.max(sky, this.level.getBrightness(LightLayer.SKY, neighbor));
-                block = Math.max(block, this.level.getBrightness(LightLayer.BLOCK, neighbor));
+                int neighbor = packedLight(pos.relative(direction));
+                sky = Math.max(sky, neighbor >> 20 & 15);
+                block = Math.max(block, neighbor >> 4 & 15);
             }
         }
-        // 下限 2：完全的漆黑会让烟幕彻底消失，玩家看不出自己被烟住了
-        sky = Math.max(sky, 2);
-        block = Math.max(block, 2);
+        return sky << 20 | block << 4;
+    }
+
+    private int packedLight(BlockPos pos) {
+        int block = this.level.getBrightness(LightLayer.BLOCK, pos);
+        int sky = this.level.getBrightness(LightLayer.SKY, pos);
         return sky << 20 | block << 4;
     }
 

@@ -1,0 +1,9 @@
+{
+  "_comment": [
+    "动态渲染的 base 模型，必须无 parent，理由见 melee_dynamic.json。"
+  ],
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  }
+}

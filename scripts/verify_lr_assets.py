@@ -34,6 +34,16 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = REPO / "src/main/resources/assets/lrtactical"
+# 2026-12: the LRTactical art set lives in its own resource root (see scripts/port_lrtactical_assets.py);
+# both roots end up in the same jar, so a referenced file may be in either.
+RESOURCE_ROOTS = [REPO / "src/main/resources", REPO / "src/lrtactical_assets/resources"]
+
+
+def find_resource(rel: str) -> pathlib.Path | None:
+    for root in RESOURCE_ROOTS:
+        if (root / rel).exists():
+            return root / rel
+    return None
 NS = "lrtactical"
 
 problems: list[str] = []
@@ -64,17 +74,19 @@ def check_sounds_json() -> None:
             problems.append(f"{path.name} 的 {key!r} 没有 sounds 数组")
             continue
         for entry in sounds:
-            name = entry.get("name") if isinstance(entry, dict) else None
+            # Both forms are valid Minecraft: {"name": "ns:path", ...} or the bare string "ns:path".
+            name = entry if isinstance(entry, str) else entry.get("name") if isinstance(entry, dict) else None
             if not isinstance(name, str):
                 problems.append(f"{path.name} 的 {key!r} 里有 sounds 项缺少 name")
                 continue
             ns, _, sound_path = name.partition(":")
             ns = ns or NS
-            ogg = REPO / "src/main/resources/assets" / ns / "sounds" / f"{sound_path}.ogg"
-            if not ogg.exists():
+            rel = f"assets/{ns}/sounds/{sound_path}.ogg"
+            ogg = find_resource(rel)
+            if ogg is None:
                 problems.append(
-                    f"{path.name} 的 {key!r} 指向 {name}，但找不到 "
-                    f"{ogg.relative_to(REPO)}（Minecraft 只接受 .ogg）")
+                    f"{path.name} 的 {key!r} 指向 {name}，但两个资源根里都找不到 "
+                    f"{rel}（Minecraft 只接受 .ogg）")
             else:
                 passes.append(f"{key} -> {name} ({ogg.stat().st_size} B)")
 
@@ -89,7 +101,7 @@ def check_effect_textures() -> None:
         problems.append("ModEffects 里没解析出任何 register(\"...\") 调用，检查正则")
         return
     for effect_id in ids:
-        png = ASSETS / "textures/mob_effect" / f"{effect_id}.png"
+        png = find_resource(f"assets/{NS}/textures/mob_effect/{effect_id}.png") or ASSETS / "textures/mob_effect" / f"{effect_id}.png"
         if png.exists():
             passes.append(f"mob_effect/{effect_id}.png ({png.stat().st_size} B)")
         else:

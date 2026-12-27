@@ -142,7 +142,11 @@ public class ThrowableIndexManager extends com.tacz.guns.resource.manager.JsonDa
         }
 
         JsonObject data = GsonHelper.getAsJsonObject(json, "data");
-        return deserialize(type, data, name, tooltip, id, item);
+        ThrowableIndex<?, ?> index = deserialize(type, data, name, tooltip, id, item);
+        if (index != null) {
+            index.setSort(GsonHelper.getAsInt(json, "sort", 0));
+        }
+        return index;
     }
 
     /**

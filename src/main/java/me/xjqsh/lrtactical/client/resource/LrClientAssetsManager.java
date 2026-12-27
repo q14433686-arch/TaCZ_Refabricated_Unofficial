@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonPrimitive;
 import com.tacz.guns.GunMod;
-import com.tacz.guns.client.resource.serialize.Vector3fSerializer;
 import me.xjqsh.lrtactical.client.resource.display.ConsumableDisplayInstance;
 import me.xjqsh.lrtactical.client.resource.display.MeleeDisplayInstance;
 import me.xjqsh.lrtactical.client.resource.display.ThrowableDisplayInstance;
@@ -16,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,6 +70,14 @@ public enum LrClientAssetsManager {
      * 外部包无法实例化；transforms 改由 {@code BlockTransformParser} 在
      * {@code create()} 阶段解析，POJO 里存原始 {@code JsonObject}。
      * 详见 {@link MeleeDisplayInstance} 的类注释。
+     *
+     * <p><b>但必须注册 {@code Vector3f}</b>：官方 0.4.3 的 {@code display_offset}
+     * 是一个三元素数组，反序列化目标类型是 {@code org.joml.Vector3f}。
+     * 不注册适配器时 Gson 会退化到反射构造 —— joml 的 {@code Vector3f} 有公开无参构造
+     * 与公开 {@code x/y/z} 字段，理论上也能凑合，但那依赖 joml 的内部字段名，
+     * 且与 TACZ 自己的 display 解析走的是两套规则。这里复用 TACZ 的
+     * {@code Vector3fSerializer}（它同时实现 {@code JsonDeserializer} 与
+     * {@code JsonSerializer}），与 TACZ 侧行为完全一致。
      */
     public static final Gson GSON = new GsonBuilder()
             .setStrictness(com.google.gson.Strictness.LENIENT)
@@ -81,12 +87,8 @@ public enum LrClientAssetsManager {
             .registerTypeAdapter(Identifier.class,
                     (com.google.gson.JsonSerializer<Identifier>) (src, type, ctx) ->
                             new JsonPrimitive(src.toString()))
-            // display_offset 是 [x, y, z] 数组。Gson 默认会把 Vector3f 当普通 bean 反射，
-            // 遇到数组直接抛 JsonSyntaxException —— 而 create() 的 catch 是按【整个文件】
-            // 粒度的，一把刀写了 display_offset 就会让那份 display 整份加载失败。
-            // 复用 TACZ 已有的 Vector3fSerializer（它同时实现了序列化与反序列化），
-            // 保证与枪械 display 的 JSON 写法完全一致。
-            .registerTypeAdapter(Vector3f.class, new Vector3fSerializer())
+            .registerTypeAdapter(org.joml.Vector3f.class,
+                    new com.tacz.guns.client.resource.serialize.Vector3fSerializer())
             .create();
 
     /**
@@ -120,9 +122,11 @@ public enum LrClientAssetsManager {
     private MeleeDisplayManager meleeDisplay;
     @Nullable
     private ConsumableDisplayManager consumableDisplay;
+    @Nullable
+    private me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager shieldDisplay;
 
     /**
-     * 建立并注册三个 display listener。
+     * 建立并注册两个 display listener。
      *
      * <p>调用点在 {@code TaCZFabricClient}，必须与 TACZ 自己的
      * {@code ClientAssetsManager.INSTANCE.reloadAndRegister} 用<b>同一个</b>
@@ -138,10 +142,12 @@ public enum LrClientAssetsManager {
             throwableDisplay = new ThrowableDisplayManager(GSON);
             meleeDisplay = new MeleeDisplayManager(GSON);
             consumableDisplay = new ConsumableDisplayManager(GSON);
+            shieldDisplay = new me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager(GSON);
         }
         register.accept(throwableDisplay);
         register.accept(meleeDisplay);
         register.accept(consumableDisplay);
+        register.accept(shieldDisplay);
     }
 
     @Nullable
@@ -150,7 +156,10 @@ public enum LrClientAssetsManager {
             return null;
         }
         ThrowableDisplayInstance exact = throwableDisplay.getData(id);
-        return exact != null ? exact : findUniqueThrowableDisplayByPath(id);
+        if (exact != null) {
+            return exact;
+        }
+        return findUniqueThrowableDisplayByPath(id);
     }
 
     @Nullable
@@ -159,7 +168,16 @@ public enum LrClientAssetsManager {
             return null;
         }
         MeleeDisplayInstance exact = meleeDisplay.getData(id);
-        return exact != null ? exact : findUniqueMeleeDisplayByPath(id);
+        if (exact != null) {
+            return exact;
+        }
+        return findUniqueMeleeDisplayByPath(id);
+    }
+
+    /** 盾牌 display（{@code display/shield}）。只做精确匹配：上游只认 {@code lrtactical:flash_shield}。 */
+    @Nullable
+    public me.xjqsh.lrtactical.client.resource.display.ShieldDisplayInstance getShieldDisplay(Identifier id) {
+        return shieldDisplay == null ? null : shieldDisplay.getData(id);
     }
 
     @Nullable
@@ -168,20 +186,26 @@ public enum LrClientAssetsManager {
             return null;
         }
         ConsumableDisplayInstance exact = consumableDisplay.getData(id);
-        return exact != null ? exact : findUniqueConsumableDisplayByPath(id);
+        if (exact != null) {
+            return exact;
+        }
+        return findUniqueConsumableDisplayByPath(id);
     }
 
     /**
-     * 有些组合枪包的服务端 index id 与客户端 display id 只在命名空间上不同
-     * （例如 {@code data/<pack_ns>/index/throwable/foo.json} 对应
-     * {@code assets/<other_ns>/display/throwable/foo.json}）。精确 id 查不到时，
-     * 只在 path 全局唯一的情况下回退，避免多个包都叫 m67/dagger 时串资源。
+     * 兼容部分组合枪包把 LRTactical 的 data 与 assets 放在不同命名空间的旧打包方式。
+     *
+     * <p>纯 LRTactical 内容包通常保持 {@code data/<ns>/index/...} 与
+     * {@code assets/<ns>/display/...} 同命名空间；但一些“枪包 + 少量刀/投掷物”的组合包
+     * 会把服务端索引挂在枪包主命名空间下，却仍沿用原 LRTactical 资源路径，或反过来。
+     * 旧版 NeoForge 环境下这些包常靠 {@code DisplayId} 或资源覆盖顺序碰巧工作；移植后若只做
+     * 精确 id 查询，就会找不到 display，进而回退到内置测试/占位表现。
+     *
+     * <p>这里仅在“同一路径全资源集中唯一”时回退，避免多个枪包都定义
+     * 类似 {@code m67} 这类常见路径名称时串包。
      */
     @Nullable
     private ThrowableDisplayInstance findUniqueThrowableDisplayByPath(Identifier id) {
-        if (throwableDisplay == null) {
-            return null;
-        }
         ThrowableDisplayInstance match = null;
         for (var entry : throwableDisplay.getAllData().entrySet()) {
             if (!entry.getKey().getPath().equals(id.getPath())) {
@@ -195,31 +219,9 @@ public enum LrClientAssetsManager {
         return match;
     }
 
-    /** 近战 display 的 path-only 唯一匹配回退，规则同投掷物。 */
-    @Nullable
-    private MeleeDisplayInstance findUniqueMeleeDisplayByPath(Identifier id) {
-        if (meleeDisplay == null) {
-            return null;
-        }
-        MeleeDisplayInstance match = null;
-        for (var entry : meleeDisplay.getAllData().entrySet()) {
-            if (!entry.getKey().getPath().equals(id.getPath())) {
-                continue;
-            }
-            if (match != null) {
-                return null;
-            }
-            match = entry.getValue();
-        }
-        return match;
-    }
-
-    /** 消耗品 display 的 path-only 唯一匹配回退，规则与投掷物完全相同。 */
+    /** 消耗品 display 的 path-only 唯一匹配回退，规则与投掷物完全一致（含「不唯一则不回退」）。 */
     @Nullable
     private ConsumableDisplayInstance findUniqueConsumableDisplayByPath(Identifier id) {
-        if (consumableDisplay == null) {
-            return null;
-        }
         ConsumableDisplayInstance match = null;
         for (var entry : consumableDisplay.getAllData().entrySet()) {
             if (!entry.getKey().getPath().equals(id.getPath())) {
@@ -233,11 +235,26 @@ public enum LrClientAssetsManager {
         return match;
     }
 
+    @Nullable
+    private MeleeDisplayInstance findUniqueMeleeDisplayByPath(Identifier id) {
+        MeleeDisplayInstance match = null;
+        for (var entry : meleeDisplay.getAllData().entrySet()) {
+            if (!entry.getKey().getPath().equals(id.getPath())) {
+                continue;
+            }
+            if (match != null) {
+                return null;
+            }
+            match = entry.getValue();
+        }
+        return match;
+    }
+
     /**
-     * 「必须排在这些 listener 之后」的完整清单，供三个 display manager 的
+     * 「必须排在这些 listener 之后」的完整清单，供两个 display manager 的
      * {@code getFabricDependencies()} 直接返回。
      *
-     * <p>集中在此定义，避免各 manager 各写一份、日后只改其中一份而另一份静默失序。
+     * <p>集中在此定义，避免两个 manager 各写一份、日后只改其中一份而另一份静默失序。
      */
     public static Collection<Identifier> taczAssetDependencies() {
         List<Identifier> deps = new ArrayList<>(TACZ_ASSET_MARKERS.length + 1);

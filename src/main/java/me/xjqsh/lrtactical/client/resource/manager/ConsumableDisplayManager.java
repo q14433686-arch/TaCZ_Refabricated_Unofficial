@@ -16,7 +16,16 @@ import java.util.Map;
 /**
  * 加载 {@code assets/<ns>/display/consumable/*.json}。
  *
- * <p>设计与 {@link MeleeDisplayManager} 完全一致，说明见该类注释。
+ * <p>设计与 {@link MeleeDisplayManager} 完全一致（含「单个文件解析失败不影响其它文件」），
+ * 说明见该类注释。</p>
+ *
+ * <p><b>与姊妹仓 TaCZ_Renovated 26.2 的一处刻意不同</b>：那边的同名类没有
+ * {@link #getFabricDependencies()}，因为 NeoForge 没有这个概念，重载顺序靠
+ * {@code AddClientReloadListenersEvent} 的注册顺序弱保证。本仓是 Fabric，
+ * 必须显式声明「排在 TACZ 的模型/动画/脚本之后」——
+ * {@code ConsumableDisplayInstance#create} 会<b>同步</b>去 {@code ClientAssetsManager}
+ * 取 geo 模型 / bedrock 动画 / Lua 脚本，顺序反了会全数取到 {@code null}，
+ * 报「no corresponding model found」，且因为资源重载是并行调度的，这种失败是<b>偶发</b>的。
  */
 public class ConsumableDisplayManager extends JsonDataManager<ConsumableDisplayInstance> {
     public ConsumableDisplayManager(Gson pGson) {
@@ -24,14 +33,6 @@ public class ConsumableDisplayManager extends JsonDataManager<ConsumableDisplayI
     }
 
     /**
-     * 声明「必须在 TACZ 的模型/动画/脚本加载完之后再跑」。
-     *
-     * <p><b>Fabric 侧必需，不能照抄 NeoForge 版把这个覆写省掉</b>：
-     * NeoForge 的资源重载是顺序的，Fabric 则并行调度，
-     * 缺了依赖声明时 {@code ConsumableDisplayInstance#create} 同步去
-     * {@code ClientAssetsManager} 取模型/动画/脚本会<b>偶发</b>取到 null，
-     * 表现为随机的 "no corresponding model found"。
-     *
      * @see MeleeDisplayManager#getFabricDependencies()
      */
     @Override

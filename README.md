@@ -17,10 +17,10 @@
 > - **每个版本是否仍有更新，请以 [Releases 页面](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases) 为准核对**：已发布的 Release 继续可用，Issue 仍可提交，但不承诺修复；
 > - 有意接手维护的开发者**可随意 fork**：代码为 GPL-3.0；默认枪包资源为 CC BY-NC-ND 4.0，fork 后再分发仍受其约束（见 [`LICENSES.md`](LICENSES.md)）。
 >
-> 本分支（26.1.2）属上述**已封存**分支；以下说明保持冻结，供仍在使用该线的玩家查阅。
+> 本分支（26.1.2）按上述公告视作者需要维护（不定时）。
 
 本分支把 [Sh1roCu/TACZ-Refabricated](https://github.com/Sh1roCu/TACZ-Refabricated)
- 的 1.2 内容基线，经已验收的 26.2 实现回移到 **Minecraft 26.1.2 Fabric**；本分支当前源码版本为 **`1.2.0+fabric.26.1.2.R1`**。
+ 的 1.2 内容基线，经已验收的 26.2 实现回移到 **Minecraft 26.1.2 Fabric**；本分支当前源码版本为 **`1.2.0+fabric.26.1.2.R2`**（R2 追平 26.3 R2 的 LRTactical 全量（含闪光盾 `flash_shield`）、HUD3 准星与 CS2 / 无畏契约准星码、PAL 第三人称、近战交互键与工作台展示，并保留本线原有热成像与瞄准镜 / PIP 渲染管线；同时对齐 Neo 1.2.0 R1-hotfix 的 Lua 沙箱加固、低帧率连射轮询、ClothConfig 背景去重与上游 1.2.0-hotfix2 展示柜 / 退弹修复，见[变更说明](CHANGELOG.md)）。
 
 [下载构建](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases)
 · [问题反馈](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/issues)
@@ -28,20 +28,20 @@
 · [直接上游](https://github.com/Sh1roCu/TACZ-Refabricated/tree/1.21.1)
 · [原始 TaCZ 项目](https://github.com/MCModderAnchor/TACZ)
 
-> 仓库源码已使用 R1 版本号；实际可下载版本及其发布日期以 Releases 页面为准。
+> 仓库源码已使用 R2 版本号；实际可下载版本及其发布日期以 Releases 页面为准。
 
 ### 选择你的 Minecraft 版本 / Pick your Minecraft version
 
 | Minecraft | 状态 | Java | 源码分支 | 已发布的文件 |
 |---|---|---|---|---|
-| **26.4.1** | 持续更新 · 最新版本线 | 25 | [`26.4.1`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4.1) | [1.2.0 R1](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1) |
-| **26.4** | 视作者需要维护（不定时） | 25 | [`26.4`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
-| **26.3** | 视作者需要维护（不定时） | 25 | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) | [1.2.0 R2-hotfix](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2_HOTFIX) |
-| **26.2** | **封存** | 25 | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
-| **26.1.2** | **封存** | 25 | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) | [R3-hotfix4](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.1.2%E7%9A%84mod%E6%96%87%E4%BB%B6_R3_HOTFIX-4) |
-| **1.21.11** | 持续更新 · 最旧版本线 | 21 | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/1.21.11%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
+| **26.4.1** | 持续更新 · 最新版本线 | 25 | [`26.4.1`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4.1) | [1.2.0 R1-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX-2) |
+| **26.4** | 视作者需要维护（不定时） | 25 | [`26.4`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.4) | [1.2.0 R2-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2_HOTFIX-2) |
+| **26.3** | 视作者需要维护（不定时） | 25 | [`26.3`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.3) | [1.2.0 R2-hotfix2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2_HOTFIX-2) |
+| **26.2** | 视作者需要维护（不定时） | 25 | [`26.2(main)`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.2%28main%29) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.2%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
+| **26.1.2** | 视作者需要维护（不定时） | 25 | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/26.1.2) | [1.2.0 R2](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.1.2%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2) |
+| **1.21.11** | 持续更新 · 最旧版本线 | 21 | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/1.21.11) | [1.2.0 R2-hotfix](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/1.21.11%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R2_HOTFIX) |
 
-本页面对应 **26.1.2** 分支（已封存）。源码版本不是 Release 公告。见[本线 1.2 回移与验收记录](docs/PORT_1_2_26_1_2.md)，不要用 26.2 的成品或画面代替本线回执。
+本页面对应 **26.1.2** 分支。源码版本不是 Release 公告。见[本线 1.2 回移与验收记录](docs/PORT_1_2_26_1_2.md)，不要用 26.2 的成品或画面代替本线回执。
 
 ---
 
@@ -52,9 +52,9 @@
 | Minecraft | **26.1.2** |
 | 加载器 | **Fabric Loader 0.19.3+** |
 | Java | **25+** |
-| Fabric API | **0.155.2+**；R1 构建使用 **0.155.2+26.1.2** |
+| Fabric API | **0.155.2+**；R2 构建使用 **0.155.2+26.1.2** |
 | Forge Config API Port | **26.1.5+，硬依赖** |
-| 本 mod | **`1.2.0+fabric.26.1.2.R1`** |
+| 本 mod | **`1.2.0+fabric.26.1.2.R2`** |
 
 这里只提供 Fabric 构建，不能与 Forge / NeoForge 版 TaCZ 或 LRTactical 混装。
 
@@ -187,7 +187,7 @@ gunpack.meta.json
 ### 版本约束
 
 枪包可以在 `gunpack.meta.json` 的 `dependencies` 中声明版本谓词。本分支用 `1.2.0`
-作为 SemVer 核心，`+fabric.26.1.2.R1` 是构建元数据，不参与 Fabric 的版本先后比较。
+作为 SemVer 核心，`+fabric.26.1.2.R2` 是构建元数据，不参与 Fabric 的版本先后比较。
 例如 `dependencies.tacz` 的 `>=1.2.0`、`[1.2.0]` 匹配，`[1.1.8,1.2.0)` 不匹配。`overlays.entries[].minecraft` 则匹配游戏版本（如 `[26.1.2]`）；匹配层从后向前优先于包根。内置包署名文件的版本不是模组依赖版本。
 
 ### 依赖 TacZ:Arcana 的内容

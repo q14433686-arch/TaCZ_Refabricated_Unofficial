@@ -48,7 +48,9 @@ public class ThrowableDisplayInstance implements ICustomSoundSupplier {
     @Nullable
     private Identifier slotTexture;
     private ItemTransforms transforms = ItemTransforms.NO_TRANSFORMS;
+    /** 官方 0.4.3 {@code display_offset}：物品渲染用的方块单位平移。 */
     private Vector3f displayOffset = new Vector3f();
+    /** 官方 0.4.3 {@code entity_transform}：手雷<b>飞行实体</b>的姿态，仅投掷物有。 */
     private DisplayTransform.EntityTransform entityTransform = DisplayTransform.DEFAULT_ENTITY;
     private Map<String, Identifier> sounds;
 
@@ -80,17 +82,14 @@ public class ThrowableDisplayInstance implements ICustomSoundSupplier {
         return transforms;
     }
 
-    /** 官方 0.4.3 的 {@code display_offset}，语义见 {@link MeleeDisplayInstance#getDisplayOffset()}。 */
+    /** 官方 0.4.3 {@code display_offset}；未配置时为零向量。 */
     public Vector3f getDisplayOffset() {
         return displayOffset;
     }
 
     /**
-     * 官方 0.4.3 的 {@code entity_transform}：<b>飞行中</b>的手雷姿态。
-     *
-     * <p>只被 {@code ThrowableEntityRenderer} 读取，与手持渲染无关。
-     * 内容包没写时是 {@link DisplayTransform#DEFAULT_ENTITY}（横躺 Z90），
-     * 因此该 getter 永不返回 {@code null}。
+     * 官方 0.4.3 {@code entity_transform}；未配置时为 {@link DisplayTransform#DEFAULT_ENTITY}。
+     * 供 {@code ThrowableEntityRenderer} 摆放飞行中的手雷。
      */
     public DisplayTransform.EntityTransform getEntityTransform() {
         return entityTransform;

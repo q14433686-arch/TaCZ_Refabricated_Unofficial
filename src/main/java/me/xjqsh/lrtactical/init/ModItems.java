@@ -20,8 +20,10 @@ import net.minecraft.world.item.Item;
  * 带上注册键，否则注册期直接报错。故此处提供 {@link #itemProps(String)} helper，
  * 与 TACZ 侧同名方法作用相同。
  *
- * <p>当前注册并接通四个数据驱动基础物品：投掷物、近战武器、消耗品与遥控起爆器。
- * 原作的 {@code flash_shield} 仍未移植，因此这里不注册一个无法使用的空壳物品。</p>
+ * <h2>当前注册状态（2026-08-12 复核）</h2>
+ * {@code throwable / melee / consumable / detonator} 均已注册并有对应逻辑；
+ * 旧注释仍停留在“只注册 THROWABLE”的早期步骤，已经过时。上游五个基础物品中
+ * 只剩 {@code flash_shield} 尚未移植，因此没有预注册一个不可用空壳。
  */
 public final class ModItems {
     public static final ThrowableItem THROWABLE =
@@ -35,6 +37,10 @@ public final class ModItems {
 
     public static final me.xjqsh.lrtactical.item.ConsumableItem CONSUMABLE =
             register("consumable", new me.xjqsh.lrtactical.item.ConsumableItem(itemProps("consumable")));
+
+    /** 上游 0.4.4 的闪光盾；渲染与动画走 {@code display/shield/flash_shield.json}。 */
+    public static final me.xjqsh.lrtactical.item.FlashShieldItem FLASH_SHIELD =
+            register("flash_shield", new me.xjqsh.lrtactical.item.FlashShieldItem(itemProps("flash_shield")));
 
     private ModItems() {
     }

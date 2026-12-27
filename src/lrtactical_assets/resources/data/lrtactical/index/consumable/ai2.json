@@ -1,0 +1,17 @@
+{
+  "sort": 1,
+  "name": "item.lrtactical.ai2",
+  "tooltip": "item.lrtactical.ai2.desc",
+  "base_item": "lrtactical:consumable",
+  "data": {
+    "use_duration": 93,
+    "cooldown": 60,
+    "cooldown_category": "lrtactical:medical",
+    "stack_size": 2,
+    "max_durability": 0,
+    "draw_time": 14,
+    "put_away_time": 6,
+    "heal": 12.0,
+    "use_mode": "toggle"
+  }
+}

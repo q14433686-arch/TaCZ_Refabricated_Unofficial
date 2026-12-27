@@ -83,6 +83,10 @@ public class ConsumableIndexManager extends com.tacz.guns.resource.manager.JsonD
             throw new JsonParseException("Unknown base_item \"" + baseItemName + "\"");
         }
         JsonObject data = GsonHelper.getAsJsonObject(json, "data");
-        return ConsumableIndex.deserialize(data, name, tooltip, id, item);
+        ConsumableIndex index = ConsumableIndex.deserialize(data, name, tooltip, id, item);
+        if (index != null) {
+            index.setSort(GsonHelper.getAsInt(json, "sort", 0));
+        }
+        return index;
     }
 }

@@ -1,23 +1,26 @@
 package me.xjqsh.lrtactical.api.animation;
 
 /**
- * 消耗品动画上下文。
+ * 消耗品（药品 / 食物）动画上下文。
  *
- * <p>这些 public 方法就是内容包 Lua 脚本的 API 表面，
- * <b>方法名与官方 0.4.3 逐字一致</b>（{@code getStackCount / isUsing / getUsingTick}）——
- * 改名会让第三方内容包的 {@code .lua} 静默失效（Lua 调不存在的方法只得到 nil）。
+ * <p>方法名是内容包 Lua 的 API 表面，与官方 0.4.3 一致：
+ * {@code getCurrentItem / getStackCount / isUsing / getUsingTick}
+ * （以及从 {@link BaseAnimationStateContext} 继承的 {@code getPrepareTime} 与全部输入查询）。
+ * 本仓自带的 {@code assets/lrtactical/scripts/consumable_state_machine.lua}
+ * 用到的正是 {@code getStackCount} 与 {@code isUsing}。</p>
  *
- * <h2>为什么继承 {@link BaseAnimationStateContext} 而不是直接继承
- * {@code ItemAnimationStateContext}</h2>
- * 官方那边消耗品与近战是两条平行分支，各自重复声明了 {@code currentItem}。
- * 本仓已在 {@code BaseAnimationStateContext} 里把 {@code currentItem}、
- * {@code getStackCount()} 以及全套输入查询（{@code isInputUp} 等）收敛好，
- * 这里复用即可，只新增「是否正在使用 / 已使用多少 tick」两个量。
- * 对 Lua 而言可见方法名是超集，官方脚本原样可跑。
+ * <h2>与姊妹仓的一处刻意不同</h2>
+ * 姊妹仓 TaCZ_Renovated 26.2 的 {@code ConsumableAnimationStateContext} 直接
+ * {@code extends ItemAnimationStateContext}，把 {@code currentItem/using/usingTick}
+ * 又写了一遍。本仓不照抄，改为 {@code extends BaseAnimationStateContext} ——
+ * 理由与 {@link ThrowableAnimationStateContext} 类注释里记的完全相同：
+ * 上游把同一组字段在两个平行类里各写一遍，属于重复定义；
+ * 继承 Base 后 Lua 侧可见的方法名一个不少，还白拿
+ * {@code isOnGround}、{@code isCrouching}、{@code isInputUp/Down/Left/Right} 与
+ * {@code getWalkDist} 这些通用查询。
  *
- * <p>与 {@link ThrowableAnimationStateContext} 结构相同、语义不同：
- * 投掷物的 {@code using} 指「拔销蓄力中」，消耗品的指「正在喝/正在打针」。
- * 两者不合并是为了让内容包脚本能各自独立演进（官方也是分开的）。
+ * <p><b>判定依据是 Lua 可见面而不是类层次</b>：脚本只按方法名调用，
+ * 换成继承不会改变任何脚本的行为。</p>
  */
 @SuppressWarnings("unused")
 public class ConsumableAnimationStateContext extends BaseAnimationStateContext {

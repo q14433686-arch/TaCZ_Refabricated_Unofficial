@@ -37,11 +37,13 @@ import java.util.OptionalInt;
  *   <li><b>一次性喷溅</b>：立即对范围内目标施加效果（类似喷溅药水）。</li>
  * </ul>
  *
- * <h2>26.2 移植要点</h2>
+ * <h2>26.2 / 26.1.2 移植要点</h2>
  * <ol>
- *   <li><b>{@code MobEffect#isInstantenous} 拼写修正为 {@code isInstantaneous}</b>，
+ *   <li><b>{@code MobEffect#isInstantenous} 在 26.2 起修正拼写为 {@code isInstantaneous}</b>，
  *       且 {@code applyInstantenousEffect} → <b>{@code applyInstantaneousEffect}</b>
  *       并<b>新增 {@code ServerLevel} 首参</b>（字节码确认）。
+ *       <b>26.1.2 仍是旧拼写 {@code isInstantenous()} / {@code applyInstantenousEffect(ServerLevel, ...)}</b>，
+ *       本线必须保留旧拼写（2026-12-25 从 26.3 LR 回拷时曾被覆盖，已按 26.1.2 改回）。
  *       这个拼写改动很隐蔽 —— 光看方法名相似很容易直接照抄过来编译失败。</li>
  *   <li><b>{@code PotionContents.getColor(List)} 这个静态重载已不存在</b>，
  *       26.2 是 {@code getColorOptional(Iterable)} 返回 {@code OptionalInt}

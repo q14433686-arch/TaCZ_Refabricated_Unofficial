@@ -60,6 +60,14 @@ public class JumpSwayUtil {
     private JumpSwayUtil() {
     }
 
+    /** 26.2 tacz 的 ClientGunTimeLifecycle 在会话切换/时间跳变时调用，重置起跳/落地摆动状态。 */
+    public static void resetTimestamps() {
+        jumpingSwayProgress = 0;
+        lastOnGround = false;
+        jumpingTimeStamp = -1;
+        JUMPING_DYNAMICS.reset(0);
+    }
+
     public static void applyJumpingSway(BedrockAnimatedModel model, float partialTicks) {
         if (jumpingTimeStamp == -1) {
             jumpingTimeStamp = System.currentTimeMillis();

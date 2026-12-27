@@ -66,12 +66,12 @@ import java.util.function.Function;
  * <p>这样做的好处是<b>不改 PAL、不加 mixin</b>，只用它公开的字段与继承点，
  * PAL 将来修好这个 NPE 也不会与本类冲突（届时 {@code seen} 恒为 true，本类退化为透明包装）。</p>
  */
-final class SafeAdjustmentModifier extends AdjustmentModifier {
+public final class SafeAdjustmentModifier extends AdjustmentModifier {
 
     /** {@code tick}/{@code setupAnim} 是否已至少跑过一次 —— 即父类的 {@code data} 是否非 null。 */
     private boolean dataReady = false;
 
-    SafeAdjustmentModifier(Function<String, Optional<PartModifier>> source) {
+    public SafeAdjustmentModifier(Function<String, Optional<PartModifier>> source) {
         super(source);
     }
 
