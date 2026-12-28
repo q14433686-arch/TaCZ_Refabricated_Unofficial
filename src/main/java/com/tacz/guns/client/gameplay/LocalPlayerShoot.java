@@ -284,7 +284,11 @@ public class LocalPlayerShoot {
             long now = GunTime.nowMillis();
             if (!GunTime.shouldTick() || now < due[0]) return true;
             runClientShootCycle(display, iGun, held, gunData, count, maxCount, chargeProgress);
-            due[0] = now + period;
+            // Advance on the fixed gameplay-time phase instead of resetting from the execution time.
+            // Setting due = now + period pushes due past the next timer wake and skips a burst beat.
+            do {
+                due[0] += period;
+            } while (due[0] <= now);
             return count.get() < maxCount;
         });
     }
