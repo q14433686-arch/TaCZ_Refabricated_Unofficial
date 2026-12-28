@@ -72,13 +72,13 @@ public class LocalPlayerDataHolder {
     }
     public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
     final ClientActionTasks shots = new ClientActionTasks();
+    /** Last client-side shot effect time on the gameplay clock, for cross-group spacing. */
+    long lastClientShotEffectTime = -1L;
     final ClientActionTasks draws = new ClientActionTasks();
     public boolean hasPendingShoot() { return shots.pending(); }
     public void pollPendingShot() {
-        // 点射后续几发的动画仍由定时器触发。
-        if (!isShootRecorded) {
-            shots.pollSingleShot();
-        }
+        // 每组第一发后 isShootRecorded 即恢复 true，后续几发仍需每帧轮询推进。
+        shots.pollSingleShot();
     }
     public void cancelPendingActions() {
         hudShotEnvelope.clear();

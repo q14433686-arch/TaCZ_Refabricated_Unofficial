@@ -146,6 +146,7 @@ public class TaCZFabricClient implements ClientModInitializer {
             if (event.phase == RenderTickEvent.Phase.START) {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.player != null && mc.gameMode != null) {
+                    ShootKey.pollBurstFrame(mc);
                     IClientPlayerGunOperator.fromLocalPlayer(mc.player).getDataHolder().pollPendingShot();
                 }
             }
